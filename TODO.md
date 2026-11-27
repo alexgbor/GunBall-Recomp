@@ -61,9 +61,10 @@ block starts with `m68k_block(cycles)`), not in `translate.py`: as DonPachi Reco
 the decompiler's C, timed, and that C is checked against gref (M6's readable names come on top of it).
 
 - [~] `tools/decompile.py` (the core's `decompile.py` with `DECOMPILER = "m68000.decompile"`, `TIMING_MODEL`,
-      `FRAME_WAIT` 00022A) into `src/`: `--check` walks every function the analysis finds; 9 problems left, all
-      functions that set or leave the stack pointer as the C cannot follow (00A340, 04E0CA, 055782, 05AF1A, 05B19E,
-      067AA4, 06B86C, 074AC2, 077C90 the reset)
+      `FRAME_WAIT` 00022A) into `src/`: `--check` walks every function the analysis finds with no problem left
+- [x] The stack pointer set from the reset vector where the program starts its main loop again (`movea.l $0.w,
+      A7`): a constant of the ROM, the same stack each time (`tools/stack_constants.py`, installed by
+      `tools/decompile.py`); five more traps that would leave the stack unbalanced (`STACK_TRAPS`)
 - [x] The tables of BRA the program calls into through an indexed register (`jsr (A6,D0.w)`): their slots as code
       in symbols.txt (`tools/find_branch_tables.py`), the decompiler taught their targets (`tools/branch_tables.py`,
       installed by `tools/decompile.py`)

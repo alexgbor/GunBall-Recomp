@@ -65,6 +65,14 @@ BRANCHES_INSIDE = {
 }
 
 
+# The traps whose target is code, but taken would leave the stack unbalanced: after a check of the DECO 146 the branch
+# skips a "move.l A0, -(A7)" that a "movea.l (A7)+, A0" further on pops (04E182, 0558F4; 05AFE4, 05B032 and 05B20E
+# are the BRA of a "beq ok / bra trap" into code past the push). The C's stack is the 68000's only where the pushes
+# and pops pair up, so these are seen as branches to themselves too: never taken on a working board (none of them
+# runs in gref's runs; the decompiler's stack analysis finds them: "SP 0 and -4 meet", "returns with SP +8")
+STACK_TRAPS = {0x04E182, 0x0558F4, 0x05AFE4, 0x05B032, 0x05B20E}
+
+
 def is_trap_kind(instruction):
     """A branch a trap can be: a Bcc or DBcc, or a BRA (the traps that read "beq ok / bra trap")"""
     return instruction.target is not None and (
@@ -80,7 +88,8 @@ def install():
     def decode(mem, address):
         instruction = original(mem, address)
         if (is_trap_kind(instruction) and instruction.target != instruction.address
-                and (address in BRANCHES_INSIDE or original(mem, instruction.target).flow == dis.FLOW_INVALID)):
+                and (address in BRANCHES_INSIDE or address in STACK_TRAPS
+                     or original(mem, instruction.target).flow == dis.FLOW_INVALID)):
             instruction.target = instruction.address
             TRAPS.add(instruction.address)
         return instruction
