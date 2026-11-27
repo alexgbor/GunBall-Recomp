@@ -60,11 +60,15 @@ MAME, vertical (ROT270). Details and findings: `docs/hardware.md`.
 | `tools/game_profile.py` | what the core's modules ask of the game |
 | `tools/core/` | arcade-decomp (submodule): 68000 frontend (disassembler, analysis, lift, timing, translate, decompile), the IR, the decompiler |
 | `tools/reference/mame/` | MAME 0.289's vendored sources (BSD-3-Clause, headers kept): never in the game |
+| `tools/disassemble.py` | the static analysis (the core's `m68000/analysis.py`): `build/listing/gunball.s`, `report.txt`; `--trace FILE` checks it against executed addresses |
+| `runtime/` | the board model in C: `board.c` (the bus, memories, DMAs, IRQ 6, the VBLANK's times as MAME's), `deco146.c` and `deco146_table.c` (the DECO 146; the table written by `tools/make_deco146_table.py` from MAME's) |
+| `tools/reference/gref.cpp` | the reference: the original program on MAME's 68000 core (`tools/core/konami/reference/mame/m68000`) against `runtime/`; `stub/emu.h` this project's copy of the core's stand-in for MAME's framework, with MAME's access delays (the autovectors' E clock) |
+| `tools/mame/trace.lua`, `tools/mame_trace.py` | MAME itself traced (state hash, PC, IRQs, sound latch) and compared with gref frame by frame |
+| `tests/controls/` | input scripts ("FRAME PORT VALUE"), `make_*.py` write them |
 | `docs/hardware.md` | the board as MAME describes it and what the program and the ROM set were found to do |
 
 (More rows as the milestones of `TODO.md` add them, following Makaimura Recomp's layout: `tools/h6280/`,
-`tools/reference/gref.cpp`, `tools/mame/trace.lua`, `tools/mame_trace.py`, `tools/check_translation.py`,
-`runtime/`, `ports/headless/`, `ports/sdl2/`, `tests/controls/`.)
+`tools/check_translation.py`, `ports/headless/`, `ports/sdl2/`.)
 
 ## Working
 
@@ -73,6 +77,13 @@ MAME, vertical (ROT270). Details and findings: `docs/hardware.md`.
   tools/gunball_rom.py --extract build/gunball.regions` writes the regions the tools read.
 - MAME 0.289 (the official Windows build, outside the repository) is at `D:/repositories/mame0289/mame.exe` (or the
   `MAME` environment variable): `mame gunball -rompath rom`. It verifies the set as good.
+- Build and check: `python tools/gunball_rom.py --extract build/gunball.regions`, `cmake -S . -B build/msvc && cmake
+  --build build/msvc --config Release`, then `python tools/mame_trace.py --frames N [--inputs FILE]` (gref against
+  MAME) after any change to the board model. `--dumps FROM:COUNT` keeps a range of frames' states (192 KB a frame:
+  the disk is not large, keep ranges short).
+- Input scripts are "FRAME PORT VALUE" (PORT: INPUTS, SYSTEM, DSW, DSW3; the value as the board reads it, active
+  low), applied at that frame's VBLANK; a negative frame is a setting from power-on (the DIPs); "FRAME mADDR VALUE"
+  writes a work RAM byte (gref only: a test's cheat).
 - Python 3.10+, run tools from the repository root. Python that reads untrusted downloads runs with `-I`.
 - C: CMake 3.20+ and MSVC (Visual Studio 2022 Build Tools are installed) or gcc/clang. C11 for the runtime, C++20
   only in the reference tools (MAME's cores).

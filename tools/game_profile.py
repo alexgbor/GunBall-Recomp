@@ -26,7 +26,8 @@ GUARD = "GUNBALL"
 REFERENCE = None            # gref, once it exists (TODO.md, M1)
 ANALYSIS = "m68000.analysis"
 DISASSEMBLER = "m68000.disassembler"
-# 000000-0003FF are the 256 vectors; where the code starts after them is settled by the analysis (TODO.md, M1)
-CODE_START = 0x000400
+# 000000-0000FF are the 64 vectors the 68000 uses (reset, exceptions, autovectors, traps); the program's code
+# starts right after them, at 000100 (the traps' handler; IRQ 6's at 00015A), where the vectors 64-255 would be
+CODE_START = 0x000100
 # the whole program runs in supervisor mode (SSP only; checked as M1 reads it)
 SUPERVISOR_CODE = [(0x000000, 0x100000)]

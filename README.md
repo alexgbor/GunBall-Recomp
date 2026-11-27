@@ -11,7 +11,9 @@ translator, timing and decompiler).
 **Status: the start.** The board is identified and described ([docs/hardware.md](docs/hardware.md)): Data East's
 DE-0358-3, a 68000 with a DECO 146 protection chip, two DECO16IC tilemap chips, two sprite chips (one
 alpha-blended), and a HuC6280 sound CPU with a YM2151 and two OKI M6295s. The ROM set is read and its graphics
-decrypted the same as MAME. The plan is in [TODO.md](TODO.md).
+decrypted the same as MAME. The board's model in C (`runtime/`) runs the original 68000 program on MAME's 68000
+core (`gref`) the same as MAME 0.289 itself, at every frame checked: the memory, the CPU's place, every interrupt
+and every sound command, to the cycle. The plan is in [TODO.md](TODO.md).
 
 MAME's emulation of this game is marked imperfect (its sprites' priorities are a guess, the board's priority PROM is
 not used). The port will match MAME first, and then aim at the real board's picture as a second, switchable mode,
@@ -26,6 +28,9 @@ from the evidence there is (the PROM's contents, recordings of the board).
 git clone --recursive <this repository>
 python tools/gunball_rom.py                                   # what of the set is found in rom/
 python tools/gunball_rom.py --extract build/gunball.regions   # its regions, the graphics decrypted, for the tools
+cmake -S . -B build/msvc && cmake --build build/msvc --config Release   # the board model, gref, the oracles
+python tools/disassemble.py                                   # the static analysis: build/listing/gunball.s
+python tools/mame_trace.py --frames 2000                      # gref against MAME 0.289 (MAME env. variable)
 ```
 
 ## License

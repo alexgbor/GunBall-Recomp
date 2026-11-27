@@ -21,21 +21,35 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
 
 ## M1. The 68000 program, read
 
-- [ ] The core's 68000 frontend on this program: `m68000.disassembler` checked against MAME's (`oracle_m68k`,
-      `konami/reference/compare_m68k_with_mame.py`) at every even offset of the 1 MB
+- [x] The core's 68000 frontend on this program: `m68000.disassembler` checked against MAME's (`build/bin/oracle_m68k`,
+      `python tools/core/konami/reference/compare_m68k_with_mame.py`): the same at all 524288 even offsets of the 1 MB
+      and at the 1321600 of the image of every opcode
 - [~] Static analysis (`m68000.analysis` through `tools/disassemble.py`: `build/listing/gunball.s`, `report.txt`)
       from the vectors (SSP FFC000, reset PC 077C90, IRQ 6 at 00015A, the other autovectors 000108, traps 000100),
-      with no symbols yet: 58610 instructions (231 KB of the 1 MB), 756 functions, 270 code tables (4442 entries);
-      to do: `symbols.txt`, the jumps through registers, checked against the reference's executed addresses
+      the code from 000100 (the unused vectors 64-255 hold code), with no symbols yet: 62957 instructions (250 KB of
+      the 1 MB), 917 functions, 278 code tables (4477 entries). Against gref's executed addresses (attract 20000
+      frames, walk_fire, two_players: `--trace`): 15547 of 15927 found (97.6%), 380 missing, 16 executed addresses
+      inside instructions it decoded (data read as code); to do: `symbols.txt` for the jumps through registers
+      (`gref --jumps`: 520 of them) until none is missing
 - [ ] `symbols.txt`: the boot, the IRQ 6 handler, the main loop, the DECO 146's accesses, the object handlers
-- [ ] The reference, `gref`: the original program on MAME 0.289's 68000 core against this project's board model
-      (MAME's video and sound devices vendored around it, as the core's `kref`/`s32ref`): each frame's state hash,
-      the addresses executed, the jumps through registers
-- [ ] The DECO 146 modelled (after `deco146.cpp`: its tables, the address scramble, the magic read XOR, the latch)
-      and checked: gref's boot and attract mode the same as MAME's (`tools/mame/trace.lua`, `tools/mame_trace.py`:
-      the bus at every VBLANK)
-- [ ] Input scripts (`tests/controls/*.txt`): a coin and a game, two players, three players (DIP), the service
-      mode, the DIPs; then scenes for the code never run (coverage), as Makaimura's
+- [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
+      DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
+      71428571428, the VBLANK 529 us) and the DECO 146 (`deco146.c`, after deco146.cpp: its RAM banks, latch, XOR and
+      mask, the reversed lines, the magic read XOR; its read table `deco146_table.c`, written from MAME's by
+      `tools/make_deco146_table.py`)
+- [x] The reference, `gref` (`tools/reference/gref.cpp`): the original program on MAME 0.289's 68000 core
+      (`tools/core`'s copy) against the board model, run to each VBLANK's cycle as MAME's scheduler does; the
+      autovector acknowledge waiting for the E clock as MAME's default map makes it (vpa_sync, vpa_after: this
+      project's copy of the core's stub, `tools/reference/stub/emu.h`, with MAME's access delays); each frame's
+      state hash, the IRQs' cycles, the sound latch, the addresses executed, the jumps through registers
+- [x] gref against MAME itself (`tools/mame/trace.lua`, `python tools/mame_trace.py`: the state of the work RAM,
+      the playfields, rowscroll, sprite RAM and palette at every VBLANK, the PC, every IRQ's cycle, every sound latch
+      write's cycle): the same in every frame of the attract mode (20000 frames: 19991 IRQs, 2225 latch writes),
+      `walk_fire.txt` and `two_players.txt` (9000 frames each, played)
+- [~] Input scripts (`tests/controls/*.txt`, `make_basic.py`): a coin and a one-player game (walk_fire), two players
+      (two_players); to do: three players (DIP), the service mode, the DIPs, then scenes for the code never run
+      (coverage), as Makaimura's. MAME takes a script's value one notifier early (its ports change at its frame
+      update)
 - [ ] Coverage of the program ROM: every address the reference runs is found statically
 
 ## M2. The translation (the program as C, an instruction at a time)

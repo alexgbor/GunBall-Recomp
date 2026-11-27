@@ -16,7 +16,7 @@ ROMs (`jc00`-`jc05-3`). MAME flags it `MACHINE_IMPERFECT_GRAPHICS`: "blending, p
 | Main CPU | MC68000 (Data East custom 59), 14 MHz (28/2). IRQ 6 at each VBLANK, asserted until acknowledged (`irq6_line_assert`; the ack: a write to 320004) |
 | Sound CPU | HuC6280 (Hudson), MAME's clock 2.685 MHz (32.22/4/3: "8.050 MHz is XIN on pin 10", verified on the PCB per MAME); IRQ1 from the YM2151, IRQ2(input 0) from the DECO 146's sound latch. Its internal PSG is not connected |
 | Sound chips | YM2151 at 3.58 MHz (32.22/9), its CT port banking the OKIs; OKI M6295 #1 at 1.006875 MHz (32.22/32), #2 at 2.01375 MHz (32.22/16), both pin 7 high (/132). Mono in MAME (`speaker` 2 channels routed the same) |
-| Screen | MAME: 58 Hz, VBLANK 529 µs, 320×256 with 320×240 visible (lines 8-247). No raw timing (`set_refresh_hz`): the board's real dot clock and totals are unknown. Rotated 270° (vertical monitor) |
+| Screen | MAME: 58 Hz (a frame 17241379310344827 attoseconds, 1e18/58 rounded down: about 241379.3 68000 cycles, MAME's scheduler running the 68000 to floor(k × frame / cycle) for the k-th VBLANK), VBLANK 529 µs, 320×256 with 320×240 visible (lines 8-247). No raw timing (`set_refresh_hz`): the board's real dot clock and totals are unknown. Rotated 270° (vertical monitor) |
 
 ## Main CPU map (`nitrobal_map`)
 
@@ -52,6 +52,15 @@ Program vectors (found in the ROM): SSP 00FFC000, reset PC 077C90; IRQ 6 (VBLANK
 Found in the program: the boot (077C90) also writes FE0400 (0x000D), 390000 (2) and 320002 (3), places MAME's map
 leaves unmapped or ignores; it sets both tilegens' 8 control registers, then clears the work RAM (FEC000-FF3FFF,
 FF8000-FFFFFF) and the playfields.
+
+## Timing as MAME has it (checked: gref against MAME, `TODO.md` M1)
+
+- The first VBLANK is at 1/58 s (the screen's VBLANK starts at time 0 with the reset, then each frame period).
+- The VBLANK bit (SYSTEM bit 3, through the 146) is set from each VBLANK's start for 529 µs: a 68000 cycle n reads
+  it set while n × 71428571428 attoseconds is before the VBLANK's end.
+- IRQ 6's autovector acknowledge waits for the 68000's E clock (MAME's default map: `vpa_sync`, a 10-cycle E period,
+  then one cycle more): gref takes every IRQ at MAME's cycle only with it.
+- A port's change from MAME's input system reaches the board at MAME's next frame update.
 
 ## The DECO 146 (`deco146.cpp`)
 
