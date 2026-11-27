@@ -26,11 +26,13 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       and at the 1321600 of the image of every opcode
 - [~] Static analysis (`m68000.analysis` through `tools/disassemble.py`: `build/listing/gunball.s`, `report.txt`)
       from the vectors (SSP FFC000, reset PC 077C90, IRQ 6 at 00015A, the other autovectors 000108, traps 000100),
-      the code from 000100 (the unused vectors 64-255 hold code), with no symbols yet: 62957 instructions (250 KB of
-      the 1 MB), 917 functions, 278 code tables (4477 entries). Against gref's executed addresses (attract 20000
-      frames, walk_fire, two_players: `--trace`): 15547 of 15927 found (97.6%), 380 missing, 16 executed addresses
-      inside instructions it decoded (data read as code); to do: `symbols.txt` for the jumps through registers
-      (`gref --jumps`: 520 of them) until none is missing
+      the code from 000100 (the unused vectors 64-255 hold code), with `symbols.txt` (the state handlers' table at
+      00E456 the code reaches through FF9060, and four tables of BRA the code jumps into through a register):
+      64729 instructions (258 KB of the 1 MB), 929 functions, 279 code tables (4594 entries). Against gref's
+      executed addresses (attract 20000 frames, walk_fire, two_players: `--trace`): all 15927 found. 16 executed
+      addresses fall inside an instruction also decoded at a false start (branches of paths never run that land
+      mid-instruction): dead code in the translation (each instruction is its own goto target), harmless; to do:
+      more scripts (coverage) and the jumps they find
 - [ ] `symbols.txt`: the boot, the IRQ 6 handler, the main loop, the DECO 146's accesses, the object handlers
 - [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
       DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
