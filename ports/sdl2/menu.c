@@ -11,6 +11,7 @@
 #include "menu.h"
 
 #include "crt.h"
+#include "updater.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -21,9 +22,9 @@
 #endif
 
 enum {
-	IT_HEADER, IT_BLANK, IT_RESUME, IT_GAME_PAGE, IT_VIDEO_PAGE, IT_CONTROLS_PAGE, IT_REPLAYS_PAGE,
-	IT_RESET, IT_QUIT, IT_BACK, IT_DIP, IT_ACCURACY, IT_SPEEDRUN, IT_KEEP_REPLAYS, IT_HIGH_SCORES,
-	IT_ASPECT, IT_SCALING, IT_SMOOTH, IT_CRT, IT_FULLSCREEN, IT_PANELS, IT_SYNC, IT_VOLUME,
+	IT_HEADER, IT_BLANK, IT_RESUME, IT_SAVE_STATE, IT_LOAD_STATE, IT_GAME_PAGE, IT_VIDEO_PAGE, IT_CONTROLS_PAGE, IT_REPLAYS_PAGE,
+	IT_UPDATE, IT_RESET, IT_QUIT, IT_BACK, IT_DIP, IT_ACCURACY, IT_SPEEDRUN, IT_KEEP_REPLAYS, IT_HIGH_SCORES, IT_CHECK_UPDATES,
+	IT_ASPECT, IT_SCALING, IT_SMOOTH, IT_CRT, IT_RECORDING, IT_FULLSCREEN, IT_PANELS, IT_SYNC, IT_VOLUME,
 	IT_ACTION, IT_HOTKEY, IT_DEFAULTS, IT_REPLAY, IT_KEEP_REP, IT_DROP_REP
 };
 
@@ -33,7 +34,8 @@ typedef struct {
 	const char *label;
 } menu_item;
 
-static menu_item main_items[16], game_items[24], video_items[16], ctrl_items[48], rep_items[MENU_REPLAYS + 4], q_items[6];
+static menu_item main_items[18], game_items[26], video_items[18], ctrl_items[48], rep_items[MENU_REPLAYS + 4], q_items[6];
+static char update_label[32];
 static int main_count, game_count, video_count, ctrl_count, rep_count, q_count;
 static char rep_labels[MENU_REPLAYS][16], rep_values[MENU_REPLAYS][16];
 static int rep_chosen, confirming = -1;
@@ -99,10 +101,18 @@ static void build_pages(void)
 	add_item(main_items, &main_count, IT_HEADER, 0, "GUN BALL V" GUNBALL_VERSION);
 	add_item(main_items, &main_count, IT_BLANK, 0, "");
 	add_item(main_items, &main_count, IT_RESUME, 0, "RESUME");
+	add_item(main_items, &main_count, IT_SAVE_STATE, 0, "SAVE STATE");
+	add_item(main_items, &main_count, IT_LOAD_STATE, 0, "LOAD STATE");
 	add_item(main_items, &main_count, IT_GAME_PAGE, 0, "GAME OPTIONS");
 	add_item(main_items, &main_count, IT_VIDEO_PAGE, 0, "PICTURE & SOUND");
 	add_item(main_items, &main_count, IT_CONTROLS_PAGE, 0, "CONTROLS");
 	add_item(main_items, &main_count, IT_REPLAYS_PAGE, 0, "REPLAYS");
+	const int ust = updater_state();
+	if (ust == UPDATER_AVAILABLE || ust == UPDATER_DOWNLOADING || ust == UPDATER_READY || ust == UPDATER_FAILED)
+	{
+		snprintf(update_label, sizeof(update_label), "UPDATE V%s", updater_latest());
+		add_item(main_items, &main_count, IT_UPDATE, 0, update_label);
+	}
 	add_item(main_items, &main_count, IT_BLANK, 0, "");
 	add_item(main_items, &main_count, IT_RESET, 0, "RESET BOARD");
 	add_item(main_items, &main_count, IT_QUIT, 0, "QUIT");
@@ -113,6 +123,7 @@ static void build_pages(void)
 	add_item(game_items, &game_count, IT_SPEEDRUN, 0, "SPEEDRUN TIMER");
 	add_item(game_items, &game_count, IT_KEEP_REPLAYS, 0, "KEEP REPLAYS");
 	add_item(game_items, &game_count, IT_HIGH_SCORES, 0, "HIGH SCORES");
+	add_item(game_items, &game_count, IT_CHECK_UPDATES, 0, "AUTO UPDATES");
 	add_item(game_items, &game_count, IT_HEADER, 0, "DIP SWITCHES");
 	static const char *const dip_labels[10] = {
 		"LIVES", "DIFFICULTY", "PLAYERS", "COIN A", "COIN B",
@@ -129,6 +140,7 @@ static void build_pages(void)
 	add_item(video_items, &video_count, IT_SCALING, 0, "SCALING");
 	add_item(video_items, &video_count, IT_SMOOTH, 0, "PIXELS");
 	add_item(video_items, &video_count, IT_CRT, 0, "CRT");
+	add_item(video_items, &video_count, IT_RECORDING, 0, "RECORDING");
 	add_item(video_items, &video_count, IT_FULLSCREEN, 0, "FULL SCREEN");
 	add_item(video_items, &video_count, IT_PANELS, 0, "SIDE PANELS");
 	add_item(video_items, &video_count, IT_SYNC, 0, "SYNC");
@@ -143,7 +155,7 @@ static void build_pages(void)
 		"SERVICE"
 	};
 	static const char *const hk_labels[HOTKEYS] = {
-		"MENU", "PAUSE", "RESET", "FULL SCREEN", "RECORD", "QUIT"
+		"MENU", "PAUSE", "SAVE STATE", "LOAD STATE", "STATE SLOT", "RESET", "FULL SCREEN", "RECORD", "QUIT"
 	};
 	ctrl_count = 0;
 	add_item(ctrl_items, &ctrl_count, IT_HEADER, 0, "PLAYER 1");
@@ -166,8 +178,7 @@ static void build_pages(void)
 
 void menu_open(void)
 {
-	if (!main_count)
-		build_pages();
+	build_pages();
 	show_page(main_items, main_count, main_selected);
 }
 
@@ -224,15 +235,21 @@ static void adjust_item(settings *s, int dir, int *changed)
 	const menu_item it = cur_items[selected];
 	switch (it.kind)
 	{
+	case IT_SAVE_STATE:
+	case IT_LOAD_STATE:
+		s->state_slot = ((s->state_slot - 1 + dir + STATE_SLOTS) % STATE_SLOTS) + 1;
+		break;
 	case IT_DIP:          settings_dip_step(s, it.arg, dir); break;
 	case IT_ACCURACY:     s->accuracy = !s->accuracy; *changed |= MENU_CHANGED_ACCURACY; break;
 	case IT_SPEEDRUN:     s->speedrun_timer = !s->speedrun_timer; break;
-	case IT_KEEP_REPLAYS: s->keep_replays = !s->keep_replays; break;
-	case IT_HIGH_SCORES:  s->keep_high_scores = !s->keep_high_scores; break;
-	case IT_ASPECT:       s->aspect = (s->aspect + dir + ASPECTS) % ASPECTS; break;
-	case IT_SCALING:      s->scaling = (s->scaling + dir + SCALINGS) % SCALINGS; break;
-	case IT_SMOOTH:       s->smooth = !s->smooth; break;
-	case IT_CRT:          s->crt = (s->crt + dir + CRT_STYLES) % CRT_STYLES; break;
+	case IT_KEEP_REPLAYS:  s->keep_replays = !s->keep_replays; break;
+	case IT_HIGH_SCORES:   s->keep_high_scores = !s->keep_high_scores; break;
+	case IT_CHECK_UPDATES: s->check_updates = !s->check_updates; break;
+	case IT_ASPECT:        s->aspect = (s->aspect + dir + ASPECTS) % ASPECTS; break;
+	case IT_SCALING:       s->scaling = (s->scaling + dir + SCALINGS) % SCALINGS; break;
+	case IT_SMOOTH:        s->smooth = !s->smooth; break;
+	case IT_CRT:           s->crt = (s->crt + dir + CRT_STYLES) % CRT_STYLES; break;
+	case IT_RECORDING:     s->recording = (s->recording + dir + RECORDINGS) % RECORDINGS; break;
 	case IT_FULLSCREEN:   s->fullscreen = !s->fullscreen; *changed |= MENU_CHANGED_FULLSCREEN; break;
 	case IT_PANELS:       s->panels = !s->panels; break;
 	case IT_SYNC:         s->sync = (s->sync + dir + SYNCS) % SYNCS; break;
@@ -351,6 +368,8 @@ int menu_event(const SDL_Event *ev, settings *s, int *changed)
 	switch (it.kind)
 	{
 	case IT_RESUME:        return MENU_RESUME;
+	case IT_SAVE_STATE:    return MENU_SAVE_STATE;
+	case IT_LOAD_STATE:    return MENU_LOAD_STATE;
 	case IT_RESET:         return MENU_RESET;
 	case IT_QUIT:          return MENU_QUIT;
 	case IT_KEEP_REP:      return MENU_KEEP_REPLAY;
@@ -359,6 +378,10 @@ int menu_event(const SDL_Event *ev, settings *s, int *changed)
 	case IT_VIDEO_PAGE:    main_selected = selected; show_page(video_items, video_count, 0); break;
 	case IT_CONTROLS_PAGE: main_selected = selected; show_page(ctrl_items, ctrl_count, 0); break;
 	case IT_REPLAYS_PAGE:  main_selected = selected; show_page(rep_items, rep_count, 0); break;
+	case IT_UPDATE:
+		if (updater_state() == UPDATER_AVAILABLE || updater_state() == UPDATER_FAILED)
+			updater_download();
+		break;
 	case IT_BACK:          show_page(main_items, main_count, main_selected); break;
 	case IT_ACTION:
 	case IT_HOTKEY:        capturing = 1; break;
@@ -414,6 +437,8 @@ static void item_value(const menu_item it, const settings *s, char *out, size_t 
 	out[0] = '\0';
 	switch (it.kind)
 	{
+	case IT_SAVE_STATE:
+	case IT_LOAD_STATE:   snprintf(out, sz, "SLOT %d", s->state_slot); break;
 	case IT_DIP:
 	{
 		const char *v = settings_dip_value(s, it.arg);
@@ -426,12 +451,20 @@ static void item_value(const menu_item it, const settings *s, char *out, size_t 
 	}
 	case IT_ACCURACY:     snprintf(out, sz, "%s", s->accuracy ? "BOARD" : "MAME 1:1"); break;
 	case IT_SPEEDRUN:     snprintf(out, sz, "%s", s->speedrun_timer ? "ON" : "OFF"); break;
-	case IT_KEEP_REPLAYS: snprintf(out, sz, "%s", s->keep_replays ? "ON" : "OFF"); break;
-	case IT_HIGH_SCORES:  snprintf(out, sz, "%s", s->keep_high_scores ? "ON" : "OFF"); break;
-	case IT_ASPECT:       snprintf(out, sz, "%s", settings_aspect_names[s->aspect]); break;
-	case IT_SCALING:      snprintf(out, sz, "%s", settings_scaling_names[s->scaling]); break;
-	case IT_SMOOTH:       snprintf(out, sz, "%s", s->smooth ? "SMOOTH" : "SHARP"); break;
-	case IT_CRT:          snprintf(out, sz, "%s", settings_crt_names[s->crt]); break;
+	case IT_KEEP_REPLAYS:  snprintf(out, sz, "%s", s->keep_replays ? "ON" : "OFF"); break;
+	case IT_HIGH_SCORES:   snprintf(out, sz, "%s", s->keep_high_scores ? "ON" : "OFF"); break;
+	case IT_CHECK_UPDATES: snprintf(out, sz, "%s", s->check_updates ? "ON" : "OFF"); break;
+	case IT_UPDATE:
+		if (updater_state() == UPDATER_DOWNLOADING) snprintf(out, sz, "%d%%", updater_progress());
+		else if (updater_state() == UPDATER_READY)  snprintf(out, sz, "INSTALLING");
+		else if (updater_state() == UPDATER_FAILED) snprintf(out, sz, "RETRY");
+		else snprintf(out, sz, "DOWNLOAD");
+		break;
+	case IT_ASPECT:        snprintf(out, sz, "%s", settings_aspect_names[s->aspect]); break;
+	case IT_SCALING:       snprintf(out, sz, "%s", settings_scaling_names[s->scaling]); break;
+	case IT_SMOOTH:        snprintf(out, sz, "%s", s->smooth ? "SMOOTH" : "SHARP"); break;
+	case IT_CRT:           snprintf(out, sz, "%s", settings_crt_names[s->crt]); break;
+	case IT_RECORDING:     snprintf(out, sz, "%s", settings_recording_names[s->recording]); break;
 	case IT_FULLSCREEN:   snprintf(out, sz, "%s", s->fullscreen ? "ON" : "OFF"); break;
 	case IT_PANELS:       snprintf(out, sz, "%s", s->panels ? "ON" : "OFF"); break;
 	case IT_SYNC:         snprintf(out, sz, "%s", s->sync == SYNC_DISPLAY ? "DISPLAY" : "BOARD 58HZ"); break;
@@ -536,6 +569,8 @@ void menu_help(const char **title, const char **text)
 	switch (it.kind)
 	{
 	case IT_RESUME:        *text = "RETURN TO THE GAME."; break;
+	case IT_SAVE_STATE:    *text = "SAVE BOARD AND SOUND STATE TO THE CHOSEN SLOT (LEFT/RIGHT TO PICK SLOT 1-8)."; break;
+	case IT_LOAD_STATE:    *text = "LOAD THE SAVED STATE FROM THE CHOSEN SLOT (LEFT/RIGHT TO PICK SLOT 1-8)."; break;
 	case IT_GAME_PAGE:     *text = "ACCURACY MODE, DIP SWITCHES, SPEEDRUN TIMER, REPLAYS AND HIGH SCORES."; break;
 	case IT_VIDEO_PAGE:    *text = "ASPECT RATIO, SCALING, CRT LOOK, SIDE PANELS, SYNC AND AUDIO VOLUME."; break;
 	case IT_CONTROLS_PAGE: *text = "BIND KEYBOARD AND GAMEPAD CONTROLS FOR PLAYERS 1, 2 AND 3."; break;
@@ -547,6 +582,9 @@ void menu_help(const char **title, const char **text)
 	case IT_SPEEDRUN:      *text = "SHOW THE BOARD-FRAME SPEEDRUN TIMER IN THE LEFT SIDE PANEL."; break;
 	case IT_KEEP_REPLAYS:  *text = "ASK AT GAME OVER WHETHER TO KEEP THE RUN AS A REPLAY."; break;
 	case IT_HIGH_SCORES:   *text = "PERSIST TOP SCORES IN GUNBALL.HI BETWEEN SESSIONS."; break;
+	case IT_CHECK_UPDATES: *text = "CHECK GITHUB RELEASES ON STARTUP FOR NEWER VERSIONS."; break;
+	case IT_UPDATE:        *text = "DOWNLOAD AND INSTALL THE NEWEST GITHUB RELEASE, KEEPING SETTINGS AND ROMS."; break;
+	case IT_RECORDING:     *text = "F12 FORMAT: 1080P OR 1440P MP4 (WITH PANELS/CRT), OR LOSSLESS BOARD AVI."; break;
 	case IT_ASPECT:        *text = "3:4 FOR VERTICAL ARCADE MONITOR SHAPE, OR SQUARE 240X320 PIXELS."; break;
 	case IT_SCALING:       *text = "FIT TO WINDOW, INTEGER MULTIPLES ONLY, OR STRETCH TO FILL."; break;
 	case IT_SMOOTH:        *text = "SHARP INTEGER PRESCALE OR SMOOTH BILINEAR FILTERING."; break;

@@ -17,7 +17,7 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       `build/gunball.regions`, its 10 regions the same as MAME's in memory byte for byte (dumped by a Lua script)
 - [x] MAME 0.289 at `D:/repositories/mame0289` (official x64 build, SHA-256 checked): "romset gunball [nitrobal]
       is good"; the attract mode runs
-- [ ] `README.md` grows with the project (building, playing) as Makaimura's did
+- [x] `README.md` grows with the project (building, playing, verification, release packaging) as Makaimura's did
 
 ## M1. The 68000 program, read
 
@@ -142,8 +142,11 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
       60-frame IRQ 6 slowdown graph, contextual menu help), all 10 DIP switches, replays (`replays/*.inp`), high score
       persistence (`gunball.hi`), TATE vertical CRT (`scanlines`, `arcade`, `pvm`), lossless AVI recording (`F12`),
       and the ROM drag-and-drop window (`rom_drop.c`)
-- [ ] Remaining M5 polish (as needed): save states (coroutine/stack state), MP4 Media Foundation encoder, auto-updater,
-      and release scripts (`tools/make_release.ps1` / Linux)
+- [x] M5 polish (at parity with Makaimura Recomp): deterministic save states (`runtime/src/state.c`, 8 slots
+      `F5`/`F6`/`F7`, `tools/check_states.py`: 800/800 frames, 22649 YM2151 writes, 558 OKI writes, 0 diffs),
+      MP4 window recording (`ports/sdl2/view.c`, `encoder.c`: H.264 + stereo AAC 1080p/1440p via Windows Media
+      Foundation or ffmpeg, plus lossless `BOARD AVI`), GitHub Releases auto-updater (`ports/sdl2/updater.c`),
+      and Windows release packaging (`tools/make_release.ps1`, `CHANGELOG.md`, `ports/sdl2/release/`)
 
 ## M6. The readable C
 

@@ -369,9 +369,9 @@ static void draw_right_panel(const gb_video *v, uint32_t *p, const hud_info *inf
 	enum { SEC_BOARD, SEC_SLOW, SEC_STATUS, SEC_KEYS, SEC_COUNT };
 	const int heights[SEC_COUNT] = {
 		TITLE_H + 3 * LINE + PAD,
-		TITLE_H + 2 * LINE + 24 + PAD,
+		TITLE_H + 2 * LINE + 22 + PAD,
 		TITLE_H + 2 * LINE + PAD,
-		TITLE_H + HUD_HOTKEYS * LINE + PAD,
+		TITLE_H + HUD_HOTKEYS * (LINE - 1) + PAD,
 	};
 	sec_layout at[SEC_COUNT];
 	spread(at, heights, SEC_COUNT);
@@ -416,19 +416,20 @@ static void draw_right_panel(const gb_video *v, uint32_t *p, const hud_info *inf
 	text(v, p, y, info->paused ? "PAUSED" : (info->replay ? "REPLAY" : "RUNNING"),
 		info->paused ? COL_YELLOW : (info->replay ? COL_CYAN : COL_GREEN));
 	if (info->recording)
-		text(v, p, y + LINE, "RECORDING", COL_RED);
-	else
-		text(v, p, y + LINE, "58 HZ VERTICAL", COL_GREY);
+		right_text(v, p, y, "REC", COL_RED);
+	text(v, p, y + LINE, "STATE SLOT", COL_GREY);
+	snprintf(buf, sizeof(buf), "%d", info->state_slot > 0 ? info->state_slot : 1);
+	right_text(v, p, y + LINE, buf, COL_WHITE);
 
 	/* 4. Keys */
-	static const char *const klabels[HUD_HOTKEYS] = { "MENU", "PAUSE", "RESET", "FULL", "REC" };
+	static const char *const klabels[HUD_HOTKEYS] = { "MENU", "PAUSE", "SAVE", "LOAD", "SLOT", "RESET", "REC" };
 	section(v, p, at[SEC_KEYS].top, at[SEC_KEYS].height, "KEYS", COL_YELLOW);
 	y = at[SEC_KEYS].content;
 	for (int i = 0; i < HUD_HOTKEYS; i++)
 	{
 		text(v, p, y, klabels[i], COL_GREY);
 		right_text(v, p, y, info->hot_keys[i][0] ? info->hot_keys[i] : "-", COL_WHITE);
-		y += LINE;
+		y += LINE - 1;
 	}
 }
 

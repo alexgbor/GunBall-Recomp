@@ -14,6 +14,8 @@ foreach(CONFIG Debug Release RelWithDebInfo MinSizeRel)
 	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG_UPPER} ${CMAKE_SOURCE_DIR}/build/bin)
 endforeach()
 if(MSVC)
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	add_compile_options(/utf-8)
 	add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 endif()
 
@@ -42,6 +44,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 	add_library(gunball_program STATIC
 		${GUNBALL_PROGRAM_SOURCES}
 		runtime/src/game_program.c
+		runtime/src/state.c
 		runtime/src/tasks.c
 	)
 	target_include_directories(gunball_program PUBLIC ${CMAKE_SOURCE_DIR}/src runtime/include)
@@ -62,6 +65,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 			ports/sdl2/main.c
 			ports/sdl2/audio_out.c
 			ports/sdl2/crt.c
+			ports/sdl2/encoder.c
 			ports/sdl2/hud.c
 			ports/sdl2/menu.c
 			ports/sdl2/recorder.c
@@ -70,6 +74,8 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 			ports/sdl2/rom_drop.c
 			ports/sdl2/settings.c
 			ports/sdl2/speedrun.c
+			ports/sdl2/updater.c
+			ports/sdl2/view.c
 		)
 		target_link_libraries(gunball PRIVATE gunball_program SDL2::SDL2)
 		if(TARGET SDL2::SDL2main)
@@ -77,6 +83,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 		endif()
 		target_compile_definitions(gunball PRIVATE GUNBALL_VERSION="${PROJECT_VERSION}")
 		if(WIN32)
+			target_link_libraries(gunball PRIVATE winhttp mfplat mfreadwrite mfuuid ole32)
 			set_target_properties(gunball PROPERTIES WIN32_EXECUTABLE TRUE)
 			add_custom_command(TARGET gunball POST_BUILD
 				COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL2::SDL2> $<TARGET_FILE_DIR:gunball>)

@@ -26,7 +26,7 @@
 /* 20 chars wide x 64 rows high (5:16 aspect, fits cleanly beside a 3:4 vertical screen on 16:9/16:10 displays) */
 #define HUD_W 160
 #define HUD_H 512
-#define HUD_HOTKEYS 5
+#define HUD_HOTKEYS 7
 
 typedef struct hud_info {
 	double fps;
@@ -44,7 +44,8 @@ typedef struct hud_info {
 	uint16_t inputs;       /* INPUTS port (active low: P1 bits 0..7, P2 bits 8..15) */
 	uint16_t system;       /* SYSTEM port (active low: coin1 bit 0, coin2 bit 1, service bit 2) */
 	uint16_t dsw3;         /* DSW3 port (active low: P3 bits 0..7) */
-	char hot_keys[HUD_HOTKEYS][8]; /* MENU, PAUSE, RESET, FULL, REC */
+	char hot_keys[HUD_HOTKEYS][8]; /* MENU, PAUSE, SAVE, LOAD, SLOT, RESET, REC */
+	int state_slot;
 	bool timer;
 	int timer_status;
 	uint64_t timer_frames;

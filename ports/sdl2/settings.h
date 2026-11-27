@@ -37,6 +37,9 @@ enum {
 enum {
 	HOTKEY_MENU,
 	HOTKEY_PAUSE,
+	HOTKEY_SAVE_STATE,
+	HOTKEY_LOAD_STATE,
+	HOTKEY_STATE_SLOT,
 	HOTKEY_RESET,
 	HOTKEY_FULLSCREEN,
 	HOTKEY_RECORD,
@@ -44,10 +47,13 @@ enum {
 	HOTKEYS
 };
 
+#define STATE_SLOTS 8
+
 #define BINDINGS_MAX 4
 
 enum { ASPECT_MONITOR, ASPECT_PIXELS, ASPECTS };                 /* 3:4 vertical monitor; square 240x320 pixels */
 enum { SCALING_FIT, SCALING_INTEGER, SCALING_STRETCH, SCALINGS };
+enum { RECORD_1080, RECORD_1440, RECORD_BOARD, RECORDINGS };
 enum { SYNC_BOARD, SYNC_DISPLAY, SYNCS };
 enum { PAD_NONE, PAD_BUTTON, PAD_TRIGGER };
 
@@ -62,6 +68,7 @@ typedef struct settings {
 	int accuracy;           /* 0 = MAME 1:1, 1 = Board mode */
 	bool keep_high_scores;
 	bool keep_replays;
+	bool check_updates;
 	bool speedrun_timer;
 	/* [window] */
 	int scale;              /* default window height in 320-pixel multiples (e.g. 3 -> 960p) */
@@ -71,6 +78,7 @@ typedef struct settings {
 	int scaling;
 	bool smooth;
 	int crt;                /* crt.h CRT_* */
+	int recording;          /* RECORD_1080, RECORD_1440, RECORD_BOARD */
 	bool vsync;
 	bool panels;            /* side HUD gadgets in wide windows */
 	int sync;               /* SYNC_BOARD (58 Hz exact) or SYNC_DISPLAY */
@@ -87,6 +95,8 @@ typedef struct settings {
 	pad_input menu_buttons[BINDINGS_MAX];
 	bool left_stick;
 	int stick_dead;         /* % */
+	/* Runtime-only (not written to ini) */
+	int state_slot;         /* 1..STATE_SLOTS */
 } settings;
 
 extern const char *const settings_action_names[ACTIONS];
@@ -94,6 +104,7 @@ extern const char *const settings_hotkey_names[HOTKEYS];
 extern const char *const settings_aspect_names[ASPECTS];
 extern const char *const settings_scaling_names[SCALINGS];
 extern const char *const settings_crt_names[4];
+extern const char *const settings_recording_names[RECORDINGS];
 
 int settings_dip_count(void);
 const char *settings_dip_name(int dip);

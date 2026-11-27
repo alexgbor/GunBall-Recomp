@@ -9,9 +9,11 @@
  *    license:BSD-3-Clause
  */
 #include "gunball/board.h"
+#include "gunball/inflate.h"
 #include "gunball/program.h"
 #include "gunball/regions.h"
 #include "gunball/sound.h"
+#include "gunball/state.h"
 #include "gunball/video.h"
 
 #include <stdint.h>
@@ -154,7 +156,8 @@ int main(int argc, char **argv)
 	const char *hashes_path = NULL, *dumps_path = NULL, *dump_path = NULL;
 	const char *irqs_path = NULL, *latch_path = NULL, *inputs_path = NULL, *pictures_path = NULL;
 	const char *sound_hashes_path = NULL, *ym_writes_path = NULL, *oki_writes_path = NULL, *wav_path = NULL;
-	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1;
+	const char *save_state_path = NULL, *load_state_path = NULL;
+	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1, save_state_frame = -1;
 	bool no_stack = false;
 
 	for (int i = 1; i < argc; i++)
@@ -176,6 +179,8 @@ int main(int argc, char **argv)
 		else if (strcmp(a, "--ym-writes") == 0 && i + 1 < argc) ym_writes_path = argv[++i];
 		else if (strcmp(a, "--oki-writes") == 0 && i + 1 < argc) oki_writes_path = argv[++i];
 		else if (strcmp(a, "--wav") == 0 && i + 1 < argc) wav_path = argv[++i];
+		else if (strcmp(a, "--save-state") == 0 && i + 2 < argc) { save_state_frame = atoi(argv[++i]); save_state_path = argv[++i]; }
+		else if (strcmp(a, "--load-state") == 0 && i + 1 < argc) load_state_path = argv[++i];
 		else if (strcmp(a, "--no-slowdown") == 0) gb_program_set_slowdown(false);
 		else if (strcmp(a, "--no-stack") == 0) no_stack = true;
 		else { fprintf(stderr, "gb_headless: unknown option %s\n", a); return 1; }
@@ -202,7 +207,7 @@ int main(int argc, char **argv)
 		video_ready = true;
 	}
 	gb_sound sound;
-	if (sound_hashes_path || ym_writes_path || oki_writes_path || wav_path)
+	if (sound_hashes_path || ym_writes_path || oki_writes_path || wav_path || save_state_path || load_state_path)
 	{
 		gb_sound_roms sroms;
 		if (gb_regions_sound(&reg, &sroms) != 0)
@@ -230,12 +235,37 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
+	gb_input_log ilog;
+	gb_input_log_init(&ilog);
+	const uint32_t prog_crc = gb_crc32(reg.maincpu, GB_PROGRAM_SIZE);
+
 	input_change *changes = NULL;
 	size_t change_count = 0, next_change = 0;
 	if (inputs_path)
 		changes = load_inputs(inputs_path, &change_count);
 	while (next_change < change_count && changes[next_change].frame < 0)
 		apply(&changes[next_change++]);
+	gb_input_log_reset(&ilog, gb.dsw);
+
+	int start_frame = 0;
+	if (load_state_path)
+	{
+		uint64_t loaded_f = 0;
+		uint32_t loaded_acc = 0;
+		const char *serr = gb_state_load(load_state_path, &ilog, g_sound, &loaded_f, &loaded_acc, prog_crc);
+		if (serr)
+		{
+			fprintf(stderr, "gb_headless: load-state %s: %s\n", load_state_path, serr);
+			return 1;
+		}
+		start_frame = (int)loaded_f;
+		while (next_change < change_count && changes[next_change].frame < start_frame)
+		{
+			if (changes[next_change].frame == start_frame - 1)
+				apply(&changes[next_change]);
+			next_change++;
+		}
+	}
 
 	FILE *hashes = hashes_path ? fopen(hashes_path, "w") : NULL;
 	FILE *dumps = dumps_path ? fopen(dumps_path, "wb") : NULL;
@@ -251,8 +281,18 @@ int main(int argc, char **argv)
 
 	static uint8_t state[GB_STATE_SIZE];
 	static uint32_t framebuffer[GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT];
-	for (int frame = 0; frame < frames; frame++)
+	for (int frame = start_frame; frame < frames; frame++)
 	{
+		if (save_state_path && frame == save_state_frame)
+		{
+			const char *serr = gb_state_save(save_state_path, &ilog, g_sound, (uint64_t)frame, 0u, prog_crc);
+			if (serr)
+			{
+				fprintf(stderr, "gb_headless: save-state %s: %s\n", save_state_path, serr);
+				return 1;
+			}
+		}
+		gb_input_log_record(&ilog, (uint64_t)frame, gb.inputs, gb.system, gb.dsw3);
 		gb_program_run_frame();
 		if (g_sound)
 		{
@@ -293,6 +333,7 @@ int main(int argc, char **argv)
 	if (g_oki_writes) fclose(g_oki_writes);
 	if (g_wav) { write_wav_header(g_wav, g_wav_frames, GB_YM_SAMPLE_RATE); fclose(g_wav); }
 	g_sound = NULL;
+	gb_input_log_free(&ilog);
 	free(changes);
 	if (video_ready) gb_video_free(&video);
 	gb_regions_free(&reg);

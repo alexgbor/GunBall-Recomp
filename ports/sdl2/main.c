@@ -21,11 +21,15 @@
 #include "rom_drop.h"
 #include "settings.h"
 #include "speedrun.h"
+#include "updater.h"
+#include "view.h"
 
 #include "gunball/board.h"
+#include "gunball/inflate.h"
 #include "gunball/program.h"
 #include "gunball/rom_set.h"
 #include "gunball/sound.h"
+#include "gunball/state.h"
 #include "gunball/video.h"
 
 #ifdef _WIN32
@@ -51,12 +55,24 @@
 #define GUNBALL_VERSION "0.1.0"
 #endif
 #define WINDOW_TITLE "Gun Ball Recomp v" GUNBALL_VERSION
+#define UPDATE_REPOSITORY "alexgbor/GunBall-Recomp"
+#ifdef _WIN32
+#define UPDATE_PACKAGE "-win64.zip"
+#else
+#define UPDATE_PACKAGE "-linux-x86_64.tar.gz"
+#endif
 
 static settings options;
 static char base_dir[1024];
+static char base_dir_sep[1024];
 static char settings_path[1024];
 static char replays_dir[1024];
+static char states_dir[1024];
 static char hiscore_path[1024];
+static gb_input_log state_log;
+static uint32_t program_crc;
+static int update_restart;
+static int update_test;
 
 static gb_rom_set rom_set;
 static gb_video video;
@@ -345,6 +361,50 @@ static void reset_board(void)
 		while (script_next < script_count && script[script_next].frame < 0)
 			apply_script_entry(&script[script_next++]);
 	}
+	gb_input_log_reset(&state_log, gb.dsw);
+}
+
+static void save_state_slot(int slot)
+{
+	MKDIR(states_dir);
+	char p[1024];
+	snprintf(p, sizeof(p), "%s/slot%d.state", states_dir, slot);
+	const uint32_t acc = (uint32_t)(accuracy_override >= 0 ? accuracy_override : options.accuracy);
+	const char *err = gb_state_save(p, &state_log, &sound_board, current_frame, acc, program_crc);
+	char msg[48];
+	if (err)
+		snprintf(msg, sizeof(msg), "SAVE FAILED");
+	else
+		snprintf(msg, sizeof(msg), "STATE %d SAVED", slot);
+	show_notice(msg);
+}
+
+static void rotate_raw_to_upright(void);
+
+static void load_state_slot(int slot)
+{
+	char p[1024];
+	snprintf(p, sizeof(p), "%s/slot%d.state", states_dir, slot);
+	uint64_t f = 0;
+	uint32_t acc = 0;
+	const char *err = gb_state_load(p, &state_log, &sound_board, &f, &acc, program_crc);
+	char msg[48];
+	if (err)
+	{
+		snprintf(msg, sizeof(msg), "NO STATE %d", slot);
+		show_notice(msg);
+		return;
+	}
+	current_frame = f;
+	lost_frames_total = 0;
+	memset(lost_ring, 0, sizeof(lost_ring));
+	speedrun_clear();
+	free_script();
+	replay_capture_stop(false);
+	gb_video_render(&video, raw_pixels, current_frame > 0 ? current_frame - 1u : 0u);
+	rotate_raw_to_upright();
+	snprintf(msg, sizeof(msg), "STATE %d LOADED", slot);
+	show_notice(msg);
 }
 
 /* --- Controls polling (3 players, keyboard + 3 gamepads) ----------------------------------------------------- */
@@ -506,16 +566,21 @@ static SDL_Rect picture_rect(int win_w, int win_h)
 	return r;
 }
 
-static void draw_side_panels(SDL_Rect place, int win_w, int win_h)
+static view_style current_view_style(void)
 {
-	const int side_l = place.x;
-	const int side_r = win_w - (place.x + place.w);
-	if (!options.panels || side_l < 100 || side_r < 100)
-		return;
+	view_style vs;
+	vs.monitor_aspect = (options.aspect == ASPECT_MONITOR);
+	vs.smooth = options.smooth ? 1 : 0;
+	vs.crt = crt_override >= 0 ? crt_override : options.crt;
+	vs.panels = options.panels ? 1 : 0;
+	return vs;
+}
 
+static void fill_panels(int for_recording)
+{
 	hud_info hi;
 	memset(&hi, 0, sizeof(hi));
-	hi.fps = measured_fps;
+	hi.fps = for_recording ? FRAME_RATE : measured_fps;
 	hi.board_mode = (accuracy_override >= 0 ? accuracy_override : options.accuracy) == GB_ACCURACY_BOARD;
 	hi.three_players = (gb.dsw & 0x2000u) == 0;
 	hi.lost_frames = lost_frames_total;
@@ -527,10 +592,10 @@ static void draw_side_panels(SDL_Rect place, int win_w, int win_h)
 		recent += lost_ring[idx];
 	}
 	hi.recent_lost = recent;
-	hi.recording = recorder_on() != 0;
-	hi.paused = paused != 0;
+	hi.recording = !for_recording && recorder_on() != 0;
+	hi.paused = !for_recording && paused != 0;
 	hi.replay = replay_playing != 0;
-	hi.menu = (menu_shown || (menu_frame >= 0 && (long)current_frame == menu_frame));
+	hi.menu = !for_recording && (menu_shown || (menu_frame >= 0 && (long)current_frame == menu_frame));
 	if (hi.menu)
 		menu_help(&hi.help_title, &hi.help_text);
 	hi.inputs = gb.inputs;
@@ -541,7 +606,10 @@ static void draw_side_panels(SDL_Rect place, int win_w, int win_h)
 	hi.timer_status = sv.status;
 	hi.timer_frames = sv.frames;
 
-	static const int hks[HUD_HOTKEYS] = { HOTKEY_MENU, HOTKEY_PAUSE, HOTKEY_RESET, HOTKEY_FULLSCREEN, HOTKEY_RECORD };
+	static const int hks[HUD_HOTKEYS] = {
+		HOTKEY_MENU, HOTKEY_PAUSE, HOTKEY_SAVE_STATE, HOTKEY_LOAD_STATE, HOTKEY_STATE_SLOT, HOTKEY_RESET, HOTKEY_RECORD
+	};
+	hi.state_slot = options.state_slot;
 	for (int i = 0; i < HUD_HOTKEYS; i++)
 	{
 		const SDL_Scancode sc = options.hot_keys[hks[i]][0];
@@ -553,6 +621,16 @@ static void draw_side_panels(SDL_Rect place, int win_w, int win_h)
 	}
 
 	hud_draw(&video, panel_pixels[0], panel_pixels[1], &hi);
+}
+
+static void draw_side_panels(SDL_Rect place, int win_w, int win_h)
+{
+	const int side_l = place.x;
+	const int side_r = win_w - (place.x + place.w);
+	if (!options.panels || side_l < 100 || side_r < 100)
+		return;
+
+	fill_panels(0);
 
 	const int margin = 12;
 	const int avail_w = (side_l < side_r ? side_l : side_r) - 2 * margin;
@@ -740,6 +818,7 @@ int main(int argc, char **argv)
 		else if (strcmp(argv[i], "--menu") == 0 && i + 1 < argc) menu_frame = atol(argv[++i]);
 		else if (strcmp(argv[i], "--menu-keys") == 0 && i + 1 < argc) menu_keys = argv[++i];
 		else if (strcmp(argv[i], "--record") == 0 && i + 1 < argc) record_path = argv[++i];
+		else if (strcmp(argv[i], "--update-test") == 0) update_test = 1;
 		else if (strcmp(argv[i], "--accuracy") == 0 && i + 1 < argc)
 		{
 			const char *m = argv[++i];
@@ -774,16 +853,30 @@ int main(int argc, char **argv)
 		snprintf(base_dir, sizeof(base_dir), ".");
 	}
 
+	snprintf(base_dir_sep, sizeof(base_dir_sep), "%s%c", base_dir,
+#ifdef _WIN32
+		'\\'
+#else
+		'/'
+#endif
+	);
+	updater_cleanup(base_dir_sep);
+
 	snprintf(settings_path, sizeof(settings_path), "%s", cli_settings ? cli_settings : "");
 	if (!settings_path[0])
 		snprintf(settings_path, sizeof(settings_path), "%s/gunball.ini", base_dir);
 	snprintf(replays_dir, sizeof(replays_dir), "%s/replays", base_dir);
+	snprintf(states_dir, sizeof(states_dir), "%s/states", base_dir);
 	snprintf(hiscore_path, sizeof(hiscore_path), "%s/gunball.hi", base_dir);
+	gb_input_log_init(&state_log);
 
 	settings_defaults(&options);
 	bool wrote_ini = false;
 	settings_load(&options, settings_path, &wrote_ini);
 	hiscore_load_file();
+
+	if (!hidden && (options.check_updates || update_test))
+		updater_check(base_dir_sep, UPDATE_REPOSITORY, UPDATE_PACKAGE, update_test ? "0.0.0" : GUNBALL_VERSION);
 
 	if (!find_roms(cli_rom))
 	{
@@ -807,6 +900,7 @@ int main(int argc, char **argv)
 	gb_program_on_irq = on_irq6;
 
 	const char *err = gb_program_start(rom_set.maincpu);
+	program_crc = gb_crc32(rom_set.maincpu, GB_PROGRAM_SIZE);
 	if (err)
 	{
 		fprintf(stderr, "gunball: %s\n", err);
@@ -876,7 +970,13 @@ int main(int argc, char **argv)
 		sound_active = audio_out_open(options.volume, options.latency);
 
 	if (record_path)
-		recorder_start(record_path, UPRIGHT_W, UPRIGHT_H, 58, GB_YM_SAMPLE_RATE);
+	{
+		const view_style vs = current_view_style();
+		const int rh = options.recording == RECORD_1440 ? 1440 : 1080;
+		char why[160] = "";
+		if (!recorder_open(record_path, rh, &vs, why, sizeof(why)))
+			fprintf(stderr, "gunball: cannot record %s: %s\n", record_path, why[0] ? why : "error");
+	}
 
 	refresh_gamepads();
 	reset_board();
@@ -918,6 +1018,20 @@ int main(int argc, char **argv)
 					menu_shown = 0;
 					audio_out_pause(paused);
 					settings_save(&options, settings_path);
+				}
+				else if (act == MENU_SAVE_STATE)
+				{
+					save_state_slot(options.state_slot);
+					menu_shown = 0;
+					audio_out_pause(paused);
+				}
+				else if (act == MENU_LOAD_STATE)
+				{
+					load_state_slot(options.state_slot);
+					menu_shown = 0;
+					paused = 0;
+					audio_out_pause(0);
+					next_tick = SDL_GetPerformanceCounter();
 				}
 				else if (act == MENU_RESET)
 				{
@@ -992,6 +1106,22 @@ int main(int argc, char **argv)
 					paused = !paused;
 					audio_out_pause(paused);
 				}
+				else if (is_hotkey(sc, HOTKEY_SAVE_STATE))
+				{
+					save_state_slot(options.state_slot);
+				}
+				else if (is_hotkey(sc, HOTKEY_LOAD_STATE))
+				{
+					load_state_slot(options.state_slot);
+					next_tick = SDL_GetPerformanceCounter();
+				}
+				else if (is_hotkey(sc, HOTKEY_STATE_SLOT))
+				{
+					options.state_slot = (options.state_slot % STATE_SLOTS) + 1;
+					char msg[32];
+					snprintf(msg, sizeof(msg), "STATE SLOT %d", options.state_slot);
+					show_notice(msg);
+				}
 				else if (is_hotkey(sc, HOTKEY_RESET))
 				{
 					replay_capture_stop(false);
@@ -1008,19 +1138,24 @@ int main(int argc, char **argv)
 				{
 					if (recorder_on())
 					{
-						recorder_stop();
+						recorder_close();
 						show_notice("RECORDING STOPPED");
 					}
 					else
 					{
 						time_t now = time(NULL);
 						struct tm *tm = localtime(&now);
-						char p[1024];
-						snprintf(p, sizeof(p), "%s/gunball-%04d%02d%02d-%02d%02d%02d.avi",
+						const bool avi = (options.recording == RECORD_BOARD);
+						const int rh = (options.recording == RECORD_1440) ? 1440 : 1080;
+						char p[1024], why[160] = "";
+						snprintf(p, sizeof(p), "%s/gunball-%04d%02d%02d-%02d%02d%02d.%s",
 							base_dir, tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday,
-							tm->tm_hour, tm->tm_min, tm->tm_sec);
-						if (recorder_start(p, UPRIGHT_W, UPRIGHT_H, 58, GB_YM_SAMPLE_RATE))
-							show_notice("RECORDING AVI");
+							tm->tm_hour, tm->tm_min, tm->tm_sec, avi ? "avi" : "mp4");
+						const view_style vs = current_view_style();
+						if (recorder_open(p, rh, &vs, why, sizeof(why)))
+							show_notice(avi ? "RECORDING AVI" : (rh >= 1440 ? "RECORDING 1440P" : "RECORDING 1080P"));
+						else
+							show_notice("CANNOT RECORD");
 					}
 				}
 				else if (is_hotkey(sc, HOTKEY_QUIT))
@@ -1039,6 +1174,19 @@ int main(int argc, char **argv)
 						audio_out_pause(1);
 						break;
 					}
+			}
+		}
+
+		if (updater_state() == UPDATER_READY)
+		{
+			if (updater_install())
+			{
+				update_restart = 1;
+				quit_requested = 1;
+			}
+			else
+			{
+				show_notice("UPDATE FAILED");
 			}
 		}
 
@@ -1062,6 +1210,7 @@ int main(int argc, char **argv)
 				replay_capture_log();
 			}
 
+			gb_input_log_record(&state_log, current_frame, gb.inputs, gb.system, gb.dsw3);
 			irqs_this_frame = 0;
 			gb_program_run_frame();
 			gb_sound_run_until_68k(&sound_board, gb_vblank_cycle(current_frame + 1u));
@@ -1069,7 +1218,17 @@ int main(int argc, char **argv)
 			rotate_raw_to_upright();
 
 			if (recorder_on())
-				recorder_video_frame(upright_pixels);
+			{
+				const view_style vs = current_view_style();
+				if (recorder_is_video() && vs.panels)
+					fill_panels(1);
+				if (!recorder_frame(raw_pixels, upright_pixels,
+					vs.panels ? panel_pixels[0] : NULL, vs.panels ? panel_pixels[1] : NULL, &vs))
+				{
+					recorder_close();
+					show_notice("RECORDING ERROR");
+				}
+			}
 			if (sound_active)
 				audio_out_frame(speed);
 
@@ -1167,9 +1326,10 @@ int main(int argc, char **argv)
 	}
 
 	replay_capture_stop(false);
-	recorder_stop();
+	recorder_close();
 	audio_out_close();
 	settings_save(&options, settings_path);
+	gb_input_log_free(&state_log);
 	free_script();
 	for (int i = 0; i < 3; i++)
 		if (pads[i]) SDL_GameControllerClose(pads[i]);
@@ -1184,5 +1344,7 @@ int main(int argc, char **argv)
 	gb_video_free(&video);
 	gb_rom_set_free(&rom_set);
 	SDL_Quit();
+	if (update_restart)
+		updater_restart(argv);
 	return 0;
 }

@@ -25,12 +25,13 @@ const char *const settings_action_names[ACTIONS] = {
 };
 
 const char *const settings_hotkey_names[HOTKEYS] = {
-	"menu", "pause", "reset", "fullscreen", "record", "quit"
+	"menu", "pause", "save_state", "load_state", "state_slot", "reset", "fullscreen", "record", "quit"
 };
 
 const char *const settings_aspect_names[ASPECTS] = { "3:4", "pixels" };
 const char *const settings_scaling_names[SCALINGS] = { "fit", "integer", "stretch" };
 const char *const settings_crt_names[4] = { "off", "scanlines", "arcade", "pvm" };
+const char *const settings_recording_names[RECORDINGS] = { "1080p", "1440p", "board" };
 static const char *const sync_names[SYNCS] = { "board", "display" };
 
 /* --- Gun Ball DIP switches (mame gunball -listxml) ----------------------------------------------------------- */
@@ -137,6 +138,7 @@ void settings_defaults(settings *s)
 	s->accuracy = GB_ACCURACY_MAME;
 	s->keep_high_scores = true;
 	s->keep_replays = true;
+	s->check_updates = true;
 	s->speedrun_timer = true;
 
 	s->scale = 3;
@@ -145,6 +147,7 @@ void settings_defaults(settings *s)
 	s->scaling = SCALING_FIT;
 	s->smooth = false;
 	s->crt = 0;
+	s->recording = RECORD_1080;
 	s->vsync = true;
 	s->panels = true;
 	s->sync = SYNC_BOARD;
@@ -189,10 +192,14 @@ void settings_defaults(settings *s)
 	/* Hotkeys */
 	set_keys(s->hot_keys[HOTKEY_MENU],       SDL_SCANCODE_ESCAPE, SDL_SCANCODE_F1);
 	set_keys(s->hot_keys[HOTKEY_PAUSE],      SDL_SCANCODE_P, SDL_SCANCODE_PAUSE);
+	set_keys(s->hot_keys[HOTKEY_SAVE_STATE], SDL_SCANCODE_F5, 0);
+	set_keys(s->hot_keys[HOTKEY_LOAD_STATE], SDL_SCANCODE_F7, 0);
+	set_keys(s->hot_keys[HOTKEY_STATE_SLOT], SDL_SCANCODE_F6, 0);
 	set_keys(s->hot_keys[HOTKEY_RESET],      SDL_SCANCODE_F3, 0);
 	set_keys(s->hot_keys[HOTKEY_FULLSCREEN], SDL_SCANCODE_F11, 0);
 	set_keys(s->hot_keys[HOTKEY_RECORD],     SDL_SCANCODE_F12, 0);
 	set_keys(s->hot_keys[HOTKEY_QUIT],       0, 0);
+	s->state_slot = 1;
 
 	/* Gamepads (each player uses their own gamepad 0/1/2) */
 	for (int p = 0; p < 3; p++)
@@ -379,6 +386,7 @@ const char *settings_load(settings *s, const char *path, bool *written)
 			}
 			else if (ieq(k, "keep_high_scores")) parse_bool(v, &s->keep_high_scores);
 			else if (ieq(k, "keep_replays"))     parse_bool(v, &s->keep_replays);
+			else if (ieq(k, "check_updates"))    parse_bool(v, &s->check_updates);
 			else if (ieq(k, "speedrun_timer"))   parse_bool(v, &s->speedrun_timer);
 			else
 			{
@@ -403,6 +411,7 @@ const char *settings_load(settings *s, const char *path, bool *written)
 			if (ieq(k, "aspect") && (idx = find_choice(v, settings_aspect_names, ASPECTS)) >= 0) s->aspect = idx;
 			else if (ieq(k, "scaling") && (idx = find_choice(v, settings_scaling_names, SCALINGS)) >= 0) s->scaling = idx;
 			else if (ieq(k, "crt") && (idx = find_choice(v, settings_crt_names, 4)) >= 0) s->crt = idx;
+			else if (ieq(k, "recording") && (idx = find_choice(v, settings_recording_names, RECORDINGS)) >= 0) s->recording = idx;
 			else if (ieq(k, "sync") && (idx = find_choice(v, sync_names, SYNCS)) >= 0) s->sync = idx;
 			else if (ieq(k, "smooth")) parse_bool(v, &s->smooth);
 			else if (ieq(k, "vsync"))  parse_bool(v, &s->vsync);
@@ -480,6 +489,7 @@ const char *settings_save(const settings *s, const char *path)
 		fprintf(f, "%s = %s\n", dips[i].name, settings_dip_value(s, i));
 	fprintf(f, "keep_high_scores = %s\n", s->keep_high_scores ? "on" : "off");
 	fprintf(f, "keep_replays = %s\n", s->keep_replays ? "on" : "off");
+	fprintf(f, "check_updates = %s\n", s->check_updates ? "on" : "off");
 	fprintf(f, "speedrun_timer = %s\n", s->speedrun_timer ? "on" : "off");
 
 	fprintf(f, "\n[window]\n");
@@ -491,6 +501,7 @@ const char *settings_save(const settings *s, const char *path)
 	fprintf(f, "scaling = %s\n", settings_scaling_names[s->scaling]);
 	fprintf(f, "smooth = %s\n", s->smooth ? "on" : "off");
 	fprintf(f, "crt = %s\n", settings_crt_names[s->crt]);
+	fprintf(f, "recording = %s\n", settings_recording_names[s->recording]);
 	fprintf(f, "vsync = %s\n", s->vsync ? "on" : "off");
 	fprintf(f, "panels = %s\n", s->panels ? "on" : "off");
 	fprintf(f, "sync = %s\n", sync_names[s->sync]);
