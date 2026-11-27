@@ -13,7 +13,8 @@
         powershell -ExecutionPolicy Bypass -File tools\make_release.ps1
 #>
 param(
-    [string]$Version = ""
+    [string]$Version = "",
+    [switch]$Linux
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +63,14 @@ foreach ($from in $files.Keys) {
 $changes = Get-Content "CHANGELOG.md" -Raw
 if ($changes -notmatch "(?m)^## v$([regex]::Escape($Version))\b") {
     throw "CHANGELOG.md has no '## v$Version' section"
+}
+
+# ---- Linux package via Docker (tools/linux) ----
+if ($Linux) {
+    docker build -t gunball-linux tools/linux
+    if ($LASTEXITCODE -ne 0) { throw "Failed to build Docker image gunball-linux (is Docker Desktop running?)" }
+    docker run --rm -v "${root}:/work" gunball-linux sh -c "sed 's/\r$//' /work/tools/linux/make_release.sh | sh -s -- $Version"
+    exit $LASTEXITCODE
 }
 
 # Ensure gunball.exe is newer than all C/H sources

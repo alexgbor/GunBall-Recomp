@@ -43,18 +43,15 @@ static uint8_t read_wram8(uint32_t addr)
 	return *(const uint8_t *)gb_work_ram_at(addr, 1u);
 }
 
-static uint32_t read_wram32_be(uint32_t addr)
+static uint16_t read_wram16_be(uint32_t addr)
 {
-	return ((uint32_t)read_wram8(addr) << 24)
-		| ((uint32_t)read_wram8(addr + 1u) << 16)
-		| ((uint32_t)read_wram8(addr + 2u) << 8)
-		| (uint32_t)read_wram8(addr + 3u);
+	return (uint16_t)(((uint16_t)read_wram8(addr) << 8) | read_wram8(addr + 1u));
 }
 
 bool hud_is_playing(void)
 {
-	const uint32_t state_tbl = read_wram32_be(0xFF9060u);
-	return state_tbl == 0x0000E48Eu;
+	/* game_in_progress (0xFEC54A) is nonzero across all 5 gameplay stages; attract_demo_active (0xFF9DDE) is 0. */
+	return read_wram16_be(0xFEC54Au) != 0 && read_wram16_be(0xFF9DDEu) == 0;
 }
 
 static void put_char(const gb_video *v, uint32_t *pixels, int x0, int y0, char c, uint32_t colour)

@@ -151,9 +151,10 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
       and the ROM drag-and-drop window (`rom_drop.c`)
 - [x] M5 polish (at parity with Makaimura Recomp): deterministic save states (`runtime/src/state.c`, 8 slots
       `F5`/`F6`/`F7`, `tools/check_states.py`: 800/800 frames, 22649 YM2151 writes, 558 OKI writes, 0 diffs),
-      MP4 window recording (`ports/sdl2/view.c`, `encoder.c`: H.264 + stereo AAC 1080p/1440p via Windows Media
-      Foundation or ffmpeg, plus lossless `BOARD AVI`), GitHub Releases auto-updater (`ports/sdl2/updater.c`),
-      and Windows release packaging (`tools/make_release.ps1`, `CHANGELOG.md`, `ports/sdl2/release/`)
+      Practice / Stage Select mode (all 5 stages with custom lives & balls), MP4 window recording
+      (`ports/sdl2/view.c`, `encoder.c`: H.264 + stereo AAC 1080p/1440p via Windows Media Foundation or ffmpeg,
+      plus lossless `BOARD AVI`), GitHub Releases auto-updater (`ports/sdl2/updater.c`), and Windows + Linux Docker
+      release packaging (`tools/make_release.ps1`, `tools/linux/`, `CHANGELOG.md`, `ports/sdl2/release/`)
 
 ## M6. The readable C
 

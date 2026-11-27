@@ -22,7 +22,8 @@
 #endif
 
 enum {
-	IT_HEADER, IT_BLANK, IT_RESUME, IT_SAVE_STATE, IT_LOAD_STATE, IT_GAME_PAGE, IT_VIDEO_PAGE, IT_CONTROLS_PAGE, IT_REPLAYS_PAGE,
+	IT_HEADER, IT_BLANK, IT_RESUME, IT_SAVE_STATE, IT_LOAD_STATE, IT_PRACTICE_PAGE, IT_PRACTICE_STAGE, IT_PRACTICE_LIVES,
+	IT_PRACTICE_BALLS, IT_PRACTICE_START, IT_GAME_PAGE, IT_VIDEO_PAGE, IT_CONTROLS_PAGE, IT_REPLAYS_PAGE,
 	IT_UPDATE, IT_RESET, IT_QUIT, IT_BACK, IT_DIP, IT_ACCURACY, IT_SPEEDRUN, IT_KEEP_REPLAYS, IT_HIGH_SCORES, IT_CHECK_UPDATES,
 	IT_ASPECT, IT_SCALING, IT_SMOOTH, IT_CRT, IT_RECORDING, IT_FULLSCREEN, IT_PANELS, IT_SYNC, IT_VOLUME,
 	IT_ACTION, IT_HOTKEY, IT_DEFAULTS, IT_REPLAY, IT_KEEP_REP, IT_DROP_REP
@@ -34,9 +35,10 @@ typedef struct {
 	const char *label;
 } menu_item;
 
-static menu_item main_items[18], game_items[26], video_items[18], ctrl_items[48], rep_items[MENU_REPLAYS + 4], q_items[6];
+static menu_item main_items[20], prac_items[10], game_items[26], video_items[18], ctrl_items[48], rep_items[MENU_REPLAYS + 4], q_items[6];
 static char update_label[32];
-static int main_count, game_count, video_count, ctrl_count, rep_count, q_count;
+static int main_count, prac_count, game_count, video_count, ctrl_count, rep_count, q_count;
+static practice_setup practice = { 0, 0, 0 };
 static char rep_labels[MENU_REPLAYS][16], rep_values[MENU_REPLAYS][16];
 static int rep_chosen, confirming = -1;
 
@@ -103,6 +105,7 @@ static void build_pages(void)
 	add_item(main_items, &main_count, IT_RESUME, 0, "RESUME");
 	add_item(main_items, &main_count, IT_SAVE_STATE, 0, "SAVE STATE");
 	add_item(main_items, &main_count, IT_LOAD_STATE, 0, "LOAD STATE");
+	add_item(main_items, &main_count, IT_PRACTICE_PAGE, 0, "PRACTICE");
 	add_item(main_items, &main_count, IT_GAME_PAGE, 0, "GAME OPTIONS");
 	add_item(main_items, &main_count, IT_VIDEO_PAGE, 0, "PICTURE & SOUND");
 	add_item(main_items, &main_count, IT_CONTROLS_PAGE, 0, "CONTROLS");
@@ -116,6 +119,16 @@ static void build_pages(void)
 	add_item(main_items, &main_count, IT_BLANK, 0, "");
 	add_item(main_items, &main_count, IT_RESET, 0, "RESET BOARD");
 	add_item(main_items, &main_count, IT_QUIT, 0, "QUIT");
+
+	prac_count = 0;
+	add_item(prac_items, &prac_count, IT_HEADER, 0, "PRACTICE");
+	add_item(prac_items, &prac_count, IT_BLANK, 0, "");
+	add_item(prac_items, &prac_count, IT_PRACTICE_STAGE, 0, "STAGE");
+	add_item(prac_items, &prac_count, IT_PRACTICE_LIVES, 0, "LIVES");
+	add_item(prac_items, &prac_count, IT_PRACTICE_BALLS, 0, "BALLS");
+	add_item(prac_items, &prac_count, IT_BLANK, 0, "");
+	add_item(prac_items, &prac_count, IT_PRACTICE_START, 0, "START");
+	add_item(prac_items, &prac_count, IT_BACK, 0, "BACK");
 
 	game_count = 0;
 	add_item(game_items, &game_count, IT_HEADER, 0, "GAME OPTIONS");
@@ -182,6 +195,11 @@ void menu_open(void)
 	show_page(main_items, main_count, main_selected);
 }
 
+practice_setup menu_practice_setup(void)
+{
+	return practice;
+}
+
 void menu_replays(int count, const char labels[][16], const char values[][16])
 {
 	if (count > MENU_REPLAYS) count = MENU_REPLAYS;
@@ -238,6 +256,15 @@ static void adjust_item(settings *s, int dir, int *changed)
 	case IT_SAVE_STATE:
 	case IT_LOAD_STATE:
 		s->state_slot = ((s->state_slot - 1 + dir + STATE_SLOTS) % STATE_SLOTS) + 1;
+		break;
+	case IT_PRACTICE_STAGE:
+		practice.stage = (practice.stage + dir + PRACTICE_STAGES) % PRACTICE_STAGES;
+		break;
+	case IT_PRACTICE_LIVES:
+		practice.lives = (practice.lives + dir + PRACTICE_MOST_LIVES + 1) % (PRACTICE_MOST_LIVES + 1);
+		break;
+	case IT_PRACTICE_BALLS:
+		practice.balls = (practice.balls + dir + PRACTICE_MOST_BALLS + 1) % (PRACTICE_MOST_BALLS + 1);
 		break;
 	case IT_DIP:          settings_dip_step(s, it.arg, dir); break;
 	case IT_ACCURACY:     s->accuracy = !s->accuracy; *changed |= MENU_CHANGED_ACCURACY; break;
@@ -370,10 +397,12 @@ int menu_event(const SDL_Event *ev, settings *s, int *changed)
 	case IT_RESUME:        return MENU_RESUME;
 	case IT_SAVE_STATE:    return MENU_SAVE_STATE;
 	case IT_LOAD_STATE:    return MENU_LOAD_STATE;
+	case IT_PRACTICE_START: return MENU_PRACTICE;
 	case IT_RESET:         return MENU_RESET;
 	case IT_QUIT:          return MENU_QUIT;
 	case IT_KEEP_REP:      return MENU_KEEP_REPLAY;
 	case IT_DROP_REP:      return MENU_DROP_REPLAY;
+	case IT_PRACTICE_PAGE: main_selected = selected; show_page(prac_items, prac_count, 0); break;
 	case IT_GAME_PAGE:     main_selected = selected; show_page(game_items, game_count, 0); break;
 	case IT_VIDEO_PAGE:    main_selected = selected; show_page(video_items, video_count, 0); break;
 	case IT_CONTROLS_PAGE: main_selected = selected; show_page(ctrl_items, ctrl_count, 0); break;
@@ -439,6 +468,22 @@ static void item_value(const menu_item it, const settings *s, char *out, size_t 
 	{
 	case IT_SAVE_STATE:
 	case IT_LOAD_STATE:   snprintf(out, sz, "SLOT %d", s->state_slot); break;
+	case IT_PRACTICE_STAGE:
+	{
+		static const char *const snames[PRACTICE_STAGES] = {
+			"1 COMBAT", "2 FOOTBALL", "3 GHOST", "4 ALIENS", "5 SPACE"
+		};
+		snprintf(out, sz, "%s", snames[practice.stage % PRACTICE_STAGES]);
+		break;
+	}
+	case IT_PRACTICE_LIVES:
+		if (!practice.lives) snprintf(out, sz, "DIP");
+		else snprintf(out, sz, "%d", practice.lives);
+		break;
+	case IT_PRACTICE_BALLS:
+		if (!practice.balls) snprintf(out, sz, "DIP");
+		else snprintf(out, sz, "%d", practice.balls);
+		break;
 	case IT_DIP:
 	{
 		const char *v = settings_dip_value(s, it.arg);
@@ -571,6 +616,11 @@ void menu_help(const char **title, const char **text)
 	case IT_RESUME:        *text = "RETURN TO THE GAME."; break;
 	case IT_SAVE_STATE:    *text = "SAVE BOARD AND SOUND STATE TO THE CHOSEN SLOT (LEFT/RIGHT TO PICK SLOT 1-8)."; break;
 	case IT_LOAD_STATE:    *text = "LOAD THE SAVED STATE FROM THE CHOSEN SLOT (LEFT/RIGHT TO PICK SLOT 1-8)."; break;
+	case IT_PRACTICE_PAGE: *text = "START A PRACTICE RUN AT ANY OF THE 5 STAGES WITH CUSTOM LIVES AND BALLS."; break;
+	case IT_PRACTICE_STAGE:*text = "CHOOSE THE STARTING STAGE: COMBAT FIELD, FOOTBALL, GHOST TOWN, ALIENS OR SPACE."; break;
+	case IT_PRACTICE_LIVES:*text = "PLAYER 1 LIVES FOR PRACTICE, OR DIP TO USE THE BOARD DIP SWITCH SETTING."; break;
+	case IT_PRACTICE_BALLS:*text = "PLAYER 1 BOMBS/BALLS FOR PRACTICE, OR DIP FOR THE DEFAULT (2)."; break;
+	case IT_PRACTICE_START:*text = "LAUNCH IMMEDIATELY INTO THE CHOSEN STAGE ON THE LIVE BOARD."; break;
 	case IT_GAME_PAGE:     *text = "ACCURACY MODE, DIP SWITCHES, SPEEDRUN TIMER, REPLAYS AND HIGH SCORES."; break;
 	case IT_VIDEO_PAGE:    *text = "ASPECT RATIO, SCALING, CRT LOOK, SIDE PANELS, SYNC AND AUDIO VOLUME."; break;
 	case IT_CONTROLS_PAGE: *text = "BIND KEYBOARD AND GAMEPAD CONTROLS FOR PLAYERS 1, 2 AND 3."; break;
@@ -578,7 +628,7 @@ void menu_help(const char **title, const char **text)
 	case IT_RESET:         *text = "POWER-CYCLE THE BOARD AND APPLY CHANGED DIP SWITCHES."; break;
 	case IT_QUIT:          *text = "SAVE SETTINGS AND EXIT GUN BALL RECOMP."; break;
 	case IT_DIP:           *text = settings_dip_help(it.arg); break;
-	case IT_ACCURACY:      *text = "MAME 1:1 MATCHES MAME 0.289 EXACTLY. BOARD MODE IS RESERVED FOR REAL PCB FIXES."; break;
+	case IT_ACCURACY:      *text = "MAME 1:1 MATCHES MAME 0.289 EXACTLY. BOARD MODE USES THE REAL JN-00.17L PRIORITY PROM."; break;
 	case IT_SPEEDRUN:      *text = "SHOW THE BOARD-FRAME SPEEDRUN TIMER IN THE LEFT SIDE PANEL."; break;
 	case IT_KEEP_REPLAYS:  *text = "ASK AT GAME OVER WHETHER TO KEEP THE RUN AS A REPLAY."; break;
 	case IT_HIGH_SCORES:   *text = "PERSIST TOP SCORES IN GUNBALL.HI BETWEEN SESSIONS."; break;

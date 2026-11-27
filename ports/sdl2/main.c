@@ -119,6 +119,7 @@ static long menu_frame = -1;
 static const char *menu_keys;
 static int crt_override = -1;
 static int accuracy_override = -1;
+static int practice_stage_cli = 0; /* 1..5 when --practice N is passed */
 static int no_sound_flag;
 static const char *record_path;
 
@@ -404,6 +405,109 @@ static void load_state_slot(int slot)
 	gb_video_render(&video, raw_pixels, current_frame > 0 ? current_frame - 1u : 0u);
 	rotate_raw_to_upright();
 	snprintf(msg, sizeof(msg), "STATE %d LOADED", slot);
+	show_notice(msg);
+}
+
+static uint16_t read_wram16_be(uint32_t addr)
+{
+	const uint8_t hi = *(const uint8_t *)gb_work_ram_at(addr, 1u);
+	const uint8_t lo = *(const uint8_t *)gb_work_ram_at(addr + 1u, 1u);
+	return (uint16_t)(((uint16_t)hi << 8) | lo);
+}
+
+static uint32_t read_wram32_be(uint32_t addr)
+{
+	return ((uint32_t)read_wram16_be(addr) << 16) | read_wram16_be(addr + 2u);
+}
+
+static void write_wram8(uint32_t addr, uint8_t v)
+{
+	*(uint8_t *)gb_work_ram_at(addr, 1u) = v;
+}
+
+static void write_wram16_be(uint32_t addr, uint16_t v)
+{
+	write_wram8(addr, (uint8_t)(v >> 8));
+	write_wram8(addr + 1u, (uint8_t)(v & 0xffu));
+}
+
+static void practice_step_frame(void)
+{
+	gb_program_run_frame();
+	gb_sound_run_until_68k(&sound_board, gb_vblank_cycle(current_frame + 1u));
+	current_frame++;
+}
+
+static void start_practice(practice_setup ps)
+{
+	if (ps.stage < 0) ps.stage = 0;
+	if (ps.stage >= PRACTICE_STAGES) ps.stage = PRACTICE_STAGES - 1;
+
+	free_script();
+	replay_capture_stop(false);
+	const int prev_sound = sound_active;
+	sound_active = 0;
+
+	reset_board();
+
+	/* Run through boot, insert 2 coins (works for 1C and 2C DIPs), and press Start1+Shot1 (works for 2P/3P/Shot-to-Start) */
+	for (int i = 0; i < 2200; i++)
+	{
+		gb.system = (i >= 900 && i < 906) || (i >= 920 && i < 926) ? (uint16_t)(GB_SYSTEM_IDLE & ~1u) : GB_SYSTEM_IDLE;
+		gb.inputs = (i >= 1000 && i < 1006) ? (uint16_t)(GB_INPUTS_IDLE & ~0x0090u) : GB_INPUTS_IDLE;
+		gb.dsw3 = GB_DSW3_IDLE;
+		practice_step_frame();
+		if (i > 1050 && read_wram16_be(0xFEC54Au) != 0 && read_wram32_be(0xFF9060u) == 0x0000E48Eu)
+			break;
+	}
+	gb.inputs = GB_INPUTS_IDLE;
+	gb.system = GB_SYSTEM_IDLE;
+	gb.dsw3 = GB_DSW3_IDLE;
+
+	if (ps.stage > 0)
+	{
+		/* Trigger authentic stage-clear transition (func_008D62 increments unk_FEC57E by 4 -> ps.stage * 4) */
+		for (int k = 0; k < 2; k++)
+			practice_step_frame();
+		const uint16_t target_idx = (uint16_t)(ps.stage * 4);
+		write_wram16_be(0xFEC57Eu, (uint16_t)((ps.stage - 1) * 4));
+		write_wram16_be(0xFEC55Eu, 1u);
+		for (int i = 0; i < 3200; i++)
+		{
+			/* Pulse P1 Shot every 40 frames to breeze through the bonus tally */
+			gb.inputs = (i >= 80 && (i % 40) < 6) ? (uint16_t)(GB_INPUTS_IDLE & ~0x0010u) : GB_INPUTS_IDLE;
+			practice_step_frame();
+			if (read_wram16_be(0xFEC57Eu) == target_idx && read_wram16_be(0xFEC55Eu) == 0)
+				break;
+		}
+		gb.inputs = GB_INPUTS_IDLE;
+	}
+
+	/* Let the stage intro fade finish cleanly */
+	for (int k = 0; k < 50; k++)
+		practice_step_frame();
+
+	/* Reset P1 score to 0 and apply chosen practice lives/balls */
+	for (uint32_t k = 0; k < 4; k++)
+	{
+		write_wram8(0xFF2810u + k, 0u);
+		write_wram8(0xFF284Cu + k, 0u);
+	}
+	if (ps.lives > 0)
+		write_wram8(0xFF2803u, (uint8_t)(ps.lives - 1));
+	if (ps.balls > 0)
+		write_wram8(0xFF2827u, (uint8_t)ps.balls);
+
+	sound_active = prev_sound;
+	lost_frames_total = 0;
+	memset(lost_ring, 0, sizeof(lost_ring));
+	speedrun_clear();
+	was_playing_rep = true; /* do not prompt to save practice runs as replays */
+	gb_video_render(&video, raw_pixels, current_frame > 0 ? current_frame - 1u : 0u);
+	rotate_raw_to_upright();
+
+	char msg[48];
+	snprintf(msg, sizeof(msg), "PRACTICE STAGE %d", ps.stage + 1);
 	show_notice(msg);
 }
 
@@ -818,6 +922,7 @@ int main(int argc, char **argv)
 		else if (strcmp(argv[i], "--menu") == 0 && i + 1 < argc) menu_frame = atol(argv[++i]);
 		else if (strcmp(argv[i], "--menu-keys") == 0 && i + 1 < argc) menu_keys = argv[++i];
 		else if (strcmp(argv[i], "--record") == 0 && i + 1 < argc) record_path = argv[++i];
+		else if (strcmp(argv[i], "--practice") == 0 && i + 1 < argc) practice_stage_cli = atoi(argv[++i]);
 		else if (strcmp(argv[i], "--update-test") == 0) update_test = 1;
 		else if (strcmp(argv[i], "--accuracy") == 0 && i + 1 < argc)
 		{
@@ -980,6 +1085,13 @@ int main(int argc, char **argv)
 
 	refresh_gamepads();
 	reset_board();
+	if (practice_stage_cli >= 1 && practice_stage_cli <= PRACTICE_STAGES)
+	{
+		practice_setup ps = { practice_stage_cli - 1, 0, 0 };
+		start_practice(ps);
+		if (shot_frame >= 0)
+			shot_frame = (long)current_frame + shot_frame;
+	}
 
 	const Uint64 freq = SDL_GetPerformanceFrequency();
 	const double frame_ticks = (double)freq / FRAME_RATE;
@@ -1028,6 +1140,14 @@ int main(int argc, char **argv)
 				else if (act == MENU_LOAD_STATE)
 				{
 					load_state_slot(options.state_slot);
+					menu_shown = 0;
+					paused = 0;
+					audio_out_pause(0);
+					next_tick = SDL_GetPerformanceCounter();
+				}
+				else if (act == MENU_PRACTICE)
+				{
+					start_practice(menu_practice_setup());
 					menu_shown = 0;
 					paused = 0;
 					audio_out_pause(0);

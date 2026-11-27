@@ -26,11 +26,22 @@ enum {
 	MENU_QUIT,
 	MENU_SAVE_STATE,
 	MENU_LOAD_STATE,
+	MENU_PRACTICE,
 	MENU_REPLAY,
 	MENU_DELETE_REPLAY,
 	MENU_KEEP_REPLAY,
 	MENU_DROP_REPLAY
 };
+
+#define PRACTICE_STAGES     5
+#define PRACTICE_MOST_LIVES 9
+#define PRACTICE_MOST_BALLS 9
+
+typedef struct practice_setup {
+	int stage;   /* 0..PRACTICE_STAGES-1 (Stage 1..5) */
+	int lives;   /* 0 = DIP default, 1..9 */
+	int balls;   /* 0 = DIP default, 1..9 */
+} practice_setup;
 
 enum {
 	MENU_CHANGED_NONE       = 0,
@@ -40,6 +51,7 @@ enum {
 };
 
 void menu_open(void);
+practice_setup menu_practice_setup(void);
 void menu_replays(int count, const char labels[][16], const char values[][16]);
 int menu_replay_chosen(void);
 void menu_show_replays(int entry);

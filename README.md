@@ -17,8 +17,9 @@ sample against MAME 0.289. Not an emulator, not a remake.
 - **Side HUD panels:** rendered in Gun Ball's own 8x8 ROM font with live P1/P2/P3 status, hi-score, credits,
   speedrun timer, input display, slowdown meter, hotkeys, and contextual menu help.
 - **3-player support & arcade DIPs:** keyboard + 3 gamepads, all 10 board DIP switches, `gunball.ini`.
-- **Save states, replays, high scores:** 8 deterministic save-state slots (`F5`/`F6`/`F7`), frame-exact replay
-  capture/playback, and persistent high scores (`gunball.hi`).
+- **Save states, practice, replays, high scores:** 8 deterministic save-state slots (`F5`/`F6`/`F7`), Practice
+  Stage Select for all 5 stages (custom lives and balls), frame-exact replay capture/playback, and persistent high
+  scores (`gunball.hi`).
 - **Video recording (`F12`):** 1080p/1440p H.264 + stereo AAC MP4 of the full window view (via Windows Media
   Foundation or ffmpeg), or lossless `BOARD AVI`.
 - **ROM drag-and-drop & self-updater:** first-run ROM drop screen (`gunball.zip` + `nitrobal.zip`, CRC-32 verified,
@@ -63,10 +64,12 @@ python tools/check_sound.py --frames 2000                    # HuC6280 + YM2151 
 python tools/check_states.py                                 # deterministic save state round-trip
 ```
 
-To package a Windows release archive (`release/GunBall-<version>-win64.zip`, strictly allow-listed with zero ROM data):
+To package Windows (`release/GunBall-<version>-win64.zip`) or Linux (`release/GunBall-<version>-linux-x86_64.tar.gz`,
+via Docker) release archives, strictly allow-listed with zero ROM data:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\make_release.ps1
+powershell -ExecutionPolicy Bypass -File tools\make_release.ps1 -Linux
 ```
 
 ## Documentation

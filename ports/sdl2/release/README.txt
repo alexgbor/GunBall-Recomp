@@ -17,6 +17,10 @@ FIRST RUN
 Windows: unzip the package somewhere you can write to (not inside Program Files) and run gunball.exe. Windows may
 say "Windows protected your PC" because the program is not signed: More info, then Run anyway.
 
+Linux (x86-64, glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, SteamOS 3 and later): unpack the .tar.gz
+somewhere you can write to and run ./gunball from its folder. It bundles its own SDL2 (libSDL2-2.0.so.0 beside it)
+and works on X11 or Wayland, with PulseAudio, PipeWire or ALSA. MP4 recording uses ffmpeg if installed.
+
 The first time, a window asks for the ROM set: drag gunball.zip and nitrobal.zip onto it (both at once, or one after
 the other). The game copies them into a "rom" folder beside it and finds them there from then on. Merged and split
 MAME sets both work, and a folder of the set's loose files too; the files are known by their contents (CRC-32),
@@ -54,6 +58,8 @@ THE MENU
 Esc pauses the game and opens the menu:
 
   SAVE STATE, LOAD STATE   the whole board in one of 8 slots (Left, Right: choose slot)
+  PRACTICE                 jump directly to any of the 5 stages (Combat Field, Strange Football, Ghost Town,
+                           Aliens World, Space Station) with custom starting lives and balls
   REPLAYS                  the games you kept, played again frame for frame (Delete, then Enter: delete one)
   GAME OPTIONS             the board's DIP switches (lives, difficulty, 2 or 3 players, coinage, demo sounds,
                            flip screen), speedrun timer, high scores, replays, and automatic update checks

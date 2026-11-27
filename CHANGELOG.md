@@ -19,9 +19,14 @@ The first release.
   10 arcade DIP switches.
 - **ROM drag-and-drop:** drop `gunball.zip` and `nitrobal.zip` onto the first-run window (CRC-32 verified, direct
   ZIP/DECO 56/DECO 74 decryption in C11).
+- **Board mode (`jn-00.17l` priority PROM):** switchable `MAME 1:1` vs `BOARD` accuracy mode, with Board mode
+  driving sprite/playfield priority and 50% alpha blending directly from the physical `jn-00.17l` bipolar PROM.
+- **Practice / Stage Select:** jump directly into any of the 5 stages (*Combat Field*, *Strange Football*,
+  *Ghost Town*, *Aliens World*, *Space Station*) from the menu with customizable starting lives and balls.
 - **Save states, replays, and high scores:** 8 deterministic save-state slots (`F5`/`F6`/`F7`), automatic replay
   capture and frame-exact playback, and persistent high scores (`gunball.hi`).
 - **Video recording (`F12`):** full window view H.264 + stereo AAC MP4 (`1080p` / `1440p` via Windows Media
   Foundation or ffmpeg) or lossless uncompressed `BOARD AVI`.
-- **Automatic updates:** checks GitHub Releases on startup and offers in-menu download, verification, and in-place
-  update while preserving your ROMs, settings, save states, replays, and high scores.
+- **Windows and Linux packages:** standalone 64-bit Windows (`.zip`, static CRT + bundled `SDL2.dll`) and Linux
+  x86-64 (`.tar.gz`, glibc 2.35+ + bundled `libSDL2-2.0.so.0`) release archives with automatic GitHub Releases
+  updates.
