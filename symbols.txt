@@ -3,7 +3,7 @@
 #   ADDRESS func|code|data NAME [layout]
 #   ADDRESS var|io NAME TYPE
 
-# ---- Core vectors, boot, VBLANK, main loop, DECO 146 I/O, and state/stage routines ----
+# ---- Core vectors, boot, VBLANK, video/tilemap/palette, and DECO 146 I/O ----
 000100 func trap_halt
 000108 func unused_irq_rte
 00015A func vblank_irq6
@@ -13,27 +13,197 @@
 000662 func vblank_update_pf_enable
 0006B6 func vblank_screen_shake
 000814 func vblank_scroll_override
+0008BE func clear_bg_tilemaps
+0008CA func clear_pf1_tilemap
+0008D4 func clear_pf2_tilemap
+0008DE func clear_pf3_tilemap
+0008E8 func clear_pf4_tilemap
+0008FE func init_stage_bg_tilemaps
+000920 func upload_palette_entries
 000936 func copy_palette_block
 000942 func init_game_defaults
+000A0A func show_title_splash
+000A5E func load_title_splash_gfx
 000AC0 func copy_tilemap_rect
 000AD2 func next_rng
 000AE4 func send_sound_command
+
+# ---- Object pool, Z-sorting, math, collision, and PF1/palette utilities ----
+00102A func spawn_object_forward_rel
+00112C func spawn_object_forward_abs
+00124A func spawn_object_reverse_rel
+001318 func spawn_object_reverse_abs
+0013D4 func count_active_objects_in_pool
+001416 func vblank_scroll_mode_dispatch
+0015F6 func init_object_sort_table
+001620 func sort_objects_by_depth
+00165E func update_object_depth_key
+0016F6 func reset_object_depth_key
+001704 func set_object_depth_front
+0019B8 func load_bg_palette_list_indexed
+0019BC func load_bg_palette_list
+0019DE func load_sprite_palette_list
+0019FC func load_bg_palette_entry
+001A10 func load_sprite_palette_entry
+001B78 func calc_velocity_with_difficulty
+001B86 func calc_velocity_from_angle
+0021E2 func calc_angle_between_points
+0021FC func calc_aspect_angle_between_points
+002220 func atan2_lookup
+002268 func stamp_object_bg_collision
+002276 func stamp_hitbox_bg_collision
+002322 func clear_object_bg_collision
+002330 func clear_hitbox_bg_collision
+002DD2 func award_object_score_and_hit
+0036B8 func stamp_pf2_tile_block
+0036D4 func stamp_tile_block_from_table
+00411C func load_bg_palette_slot
+0041B2 func load_sprite_palette_slot
+004AA4 func spring_damped_move_x
+004B02 func spring_damped_move_y
+004BFC func despawn_object_to_front
+004C0C func step_angle_toward_target
+00575A func draw_pf1_tiles_from_list
+0057CE func draw_pf1_bordered_box
+005878 func clear_all_rowscroll_ram
+0058BC func draw_pf1_large_text
+0058F0 func draw_pf1_large_glyph
+005956 func fill_pf1_rect_at_cursor
+005974 func fill_pf1_rect
+00598A func copy_pf1_rect_at_cursor
+0059A8 func copy_pf1_rect
+005ADE func draw_pf1_string_at_cursor
+005B5E func draw_pf1_vertical_tiles_at_cursor
+005B7C func draw_pf1_vertical_tiles
+005B92 func convert_u32_to_decimal_digits
+0065DE func step_object_anim_dual
+00671C func update_enemy_damage_and_ai
+007110 func mark_object_hit_state
+007226 func spawn_score_popup_by_index
+007482 func find_nearest_active_player
+007646 func clear_all_object_ids
+00787C func advance_object_anim_script
+00788A func tick_object_anim_timer
+0078CA func step_object_anim_frame
 007900 func init_stage_collision
 00794C func update_stage_tilemap_scroll
+007A4C func scroll_collision_map_strip
+007B86 func decompress_collision_strip
+007CB4 func check_players_bg_collision
+007D10 func check_objects_bg_collision
 007E98 func lookup_collision_tile
-0093A2 func init_stage_priority20_a
-009D2A func init_stage_space_station
+008300 func query_bg_collision_at_object
+
+# ---- Stage flow, boss areas, players, and object pool dispatchers ----
+008A12 func stop_music_command
+008A1E func run_stage_start_countdown
+008AF8 func enable_stage_gameplay_controls
+008B42 func init_new_game
+008B98 func check_stage_clear_music
+008BE4 func check_all_players_dead
+008BF6 func run_game_over_sequence
+008CB0 func reset_stage_timer_tick
+008CBA func trigger_stage_clear_freeze
+008D46 func wait_stage_clear_delay
+008D62 func advance_next_stage
+008D72 func preserve_players_between_stages
+008DF6 func reset_video_for_bonus_screen
+008E80 func show_game_over_banner
+008E9A func run_bonus_stage_sequence
+009180 func init_bonus_stage_area
+009192 func init_bonus_area_football
+00929A func init_bonus_area_combat
+0093A2 func init_bonus_area_aliens
+0094BA func init_bonus_area_ghost
+0095CA func init_bonus_area_space
+0096DC func reset_stage_flags
+00976A func init_current_stage
+00977E func clear_stage_work_ram
+0099B6 func update_player_count_difficulty
+0099F0 func init_stage_strange_football
+009B9A func init_stage_combat_field
+009D2A func init_stage_aliens_world
+009ECC func init_stage_ghost_town
+00A080 func init_stage_space_station
+00A33E func nop_stage_end
+00A340 func run_ending_sequence
+00A3EA func update_all_players
+00A548 func update_player_post_move
+00A68E func apply_player_input_lock
+00A6E8 func sync_player_velocity_to_state
+00A822 func count_active_players
+00A85A func update_player_camera_push
+00A8DA func update_player_scroll_clamp
+00A9FA func update_player_special_mode
+00AABC func clamp_player_to_screen
+00C062 func dispatch_player_state
+00DCC8 func update_all_object_pools
+00DCE8 func update_object_pool_primary
+00DD70 func update_object_pool_enemies
+00DDC2 func update_object_pool_effects
+00DDEC func update_object_pool_bullets_a
+00DE2A func update_object_pool_pickups
+00DE54 func update_object_pool_bullets_b
+00DE82 func update_object_pool_shots
+00DEAC func update_object_pool_overlay
+00DEDE func update_object_pool_projectiles
+00DF08 func update_object_pool_particles
+00DF38 func check_player_ball_slots
+00E2B8 func update_camera_scroll_bounds
 00E428 func dispatch_game_state
+
+# ---- Collision passes, player lifecycle, BG streaming, sprites, and bonus ----
+01A0A4 func run_collision_passes
+01A3A0 func run_object_pool_hitboxes
+01A540 func zero_all_object_slots
+01A672 func handle_player_join_requests
+01A708 func handle_player_respawn_requests
+01A788 func handle_player_continue_requests
+01A808 func update_player_continue_timers
+01AFBE func spawn_player_object
+01AFFE func fill_pf2_scroll_columns
+01B050 func fill_pf34_scroll_columns
+01B0A2 func stream_bg_tilemaps_on_scroll
+01B0F8 func update_pf2_scroll_strip
+01B138 func update_pf34_scroll_strip
+025CA0 func build_sprite_ram_lists
+025EAC func clear_sprite_ram
+026006 func build_sprite_ram_lists_gameplay
+0271BE func set_object_facing_offset
+02BFEA func free_object_slot
+04AFE0 func run_stage_clear_bonus
+
+# ---- Attract, title, main loop, HUD prompts, name entry, inputs, and boot ----
 067A8C func run_attract_demo
+067AA4 func run_attract_demo_loop
+067CE0 func clear_low_work_ram
+06A44A func run_high_score_table_screen
+06B2D6 func init_title_screen
+06B558 func clear_title_screen_state
+06B86C func main_game_loop
+06CAA8 func run_title_screen
+06CBC2 func init_player_select_timers
+06CF28 func draw_p1_hud_prompt
+06CFA0 func draw_p2_hud_prompt
+06D018 func draw_p3_hud_prompt
+06DB6C func tick_hud_blink_timer
+06DBE8 func fade_out_pf1_screen
+06DCB4 func fade_in_pf1_screen
+06E0A8 func draw_game_over_text
+06E13C func update_all_player_hud_prompts
+06E3A8 func animate_cycle_palette_entry
+075F7E func run_name_entry_screen
 077108 func poll_start_buttons
 07717E func update_player_inputs
 077186 func read_player_inputs
 0771DE func read_attract_demo_inputs
 07737E func poll_coins_and_credits
+077700 func poll_midgame_join_in
 077BD2 func spend_one_credit_bcd
 077C0A func spend_two_credits_bcd
 077C42 func tick_coin_lockout_timer
 077C90 func boot_reset
+07BEC6 func run_data_east_logo_screen
 
 # ---- Key hardware registers (DE-0358-3 + DECO 146) ----
 320000 io video_priority_reg u16
@@ -55,11 +225,61 @@ FEC028 var screen_shake_state u16
 FEC02A var scroll_override_state u16
 FEC03A var screen_shake_delta u32
 FEC046 var rng_state u16
+FEC048 var active_object_pool_idx u16
+FEC1C2 var stage_palette_index u16
+FEC1C4 var decimal_digit_buf u32
 FEC1C7 var credit_count u8
+FEC1D0 var pf1_cursor_row u16
+FEC1D2 var pf1_cursor_col u16
 FEC540 var collision_ring_offset u16
+FEC544 var collision_origin_x u16
+FEC546 var collision_origin_y u16
 FEC54A var game_in_progress u16
+FEC552 var stage_timer_subtick u16
+FEC558 var game_over_flag u16
+FEC55E var stage_clear_flag u16
+FEC56E var stage_clear_state_flags u8
+FEC570 var stage_theme_index u16
+FEC574 var bonus_stage_active u16
+FEC576 var bonus_stage_earned u16
+FEC57E var current_stage_index u16
+FEC58E var p1_input_lock_timer u16
+FEC590 var p2_input_lock_timer u16
+FEC592 var p3_input_lock_timer u16
+FEC59C var active_player_count u16
+FEC5A8 var players_alive_mask u8
+FEC5A9 var players_joined_mask u8
+FEC5AA var players_continue_mask u8
+FEC5AB var players_continue_req_mask u8
+FEC5AC var players_join_req_mask u8
+FEC5AD var players_respawn_req_mask u8
 FEC5BA var camera_scroll_y u16
 FEC5BE var camera_scroll_x u16
+FEC5C2 var camera_scroll_y_prev u32
+FEC5C6 var camera_scroll_x_prev u32
+FEC5D2 var camera_push_up_vel u32
+FEC5D6 var camera_push_down_vel u32
+FEC5EA var screen_center_y u16
+FEC5EE var screen_center_x u16
+FEC606 var scroll_lock_up u16
+FEC608 var scroll_lock_down u16
+FEC60A var scroll_lock_right u16
+FEC60C var stage_scroll_limit_x u16
+FEC60E var stage_scroll_min_y u16
+FEC610 var stage_scroll_max_y u16
+FEC61A var scroll_mode_flags u8
+FEC61E var collision_pass_counter u16
+FEC620 var p1_object u16
+FEC680 var p2_object u16
+FEC6E0 var p3_object u16
+FF2800 var p1_state u8
+FF2860 var p2_state u8
+FF28C0 var p3_state u8
+FF2953 var bg_tilemap_stream_flags u8
+FF2D54 var hud_blink_counter u8
+FF2D55 var hud_blink_state u8
+FF2D58 var hud_display_mode_flags u16
+FF2D5C var screen_fade_active u16
 FF2EC4 var start_buttons_held u32
 FF2EC8 var start_buttons_pressed u32
 FF2ECC var inputs_raw u32
@@ -68,8 +288,15 @@ FF2ED4 var inputs_active u32
 FF8000 var total_vblank_count u32
 FF8006 var dsw_sw2_latched u8
 FF8007 var dsw_sw1_latched u8
+FF8034 var stage_script_ptr u32
 FF803A var high_score_bcd u32
+FF9042 var difficulty_speed_1x u16
+FF9044 var difficulty_speed_2x u16
+FF9046 var difficulty_speed_4x u16
 FF9048 var three_player_mode u8
+FF9050 var camera_dx_accum u32
+FF9054 var camera_x_last u32
+FF9058 var camera_dx_frame u32
 FF9060 var state_table_ptr u32
 FF9064 var state_index u16
 FF98AE var sprite1_dma_val u16

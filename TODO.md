@@ -28,16 +28,20 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       from the vectors (SSP FFC000, reset PC 077C90, IRQ 6 at 00015A, the other autovectors 000108, traps 000100),
       the code from 000100 (the unused vectors 64-255 hold code), with `symbols.txt` (the state handlers' table at
       00E456 the code reaches through FF9060, and all indexed BRA tables): 71876 instructions (285 KB of the 1 MB),
-      980 functions, 279 code tables (4593 entries). Against gref's executed addresses across all 5 scripts (attract
-      20000 frames, `walk_fire`, `two_players`, `three_players`, `dips_flip_shot`: `--trace`): 12713/12713 found
-      without traces (`missing: 0`), `0` executed addresses inside a decoded instruction
-- [x] `symbols.txt`: the boot (`boot_reset`), exception vectors (`trap_halt`, `unused_irq_rte`), IRQ 6 handler
-      (`vblank_irq6`, `vblank_commit_scroll`, `vblank_update_pf_enable`, `vblank_screen_shake`,
-      `vblank_scroll_override`), main loop (`wait_vblank_and_check_start`, `wait_vblank_simple`), DECO 146 I/O and
-      credits (`poll_start_buttons`, `update_player_inputs`, `poll_coins_and_credits`, `spend_one_credit_bcd`,
-      `spend_two_credits_bcd`, `send_sound_command`), state/stage/collision handlers (`dispatch_game_state`,
-      `init_stage_collision`, `update_stage_tilemap_scroll`, `lookup_collision_tile`, `init_stage_space_station`,
-      `run_attract_demo`), hardware registers and core work RAM variables
+      998 functions, 279 code tables (4593 entries). Against gref's executed addresses across all 6 scripts (attract
+      20000 frames, `walk_fire`, `two_players`, `three_players`, `dips_flip_shot`, `all_stages` 20000 frames covering
+      all 5 stages, all 5 Bonus Arenas, Bonus Slot and Ending: `--trace`): 23733/23733 found without traces
+      (`missing: 0`), `0` executed addresses inside a decoded instruction
+- [x] `symbols.txt`: 192 named functions, 9 hardware I/O registers, and 89 work RAM variables covering boot
+      (`boot_reset`), vectors, VBLANK (`vblank_irq6`, `vblank_commit_scroll`, `vblank_update_pf_enable`,
+      `vblank_screen_shake`, `vblank_scroll_override`), main loop (`main_game_loop`, `wait_vblank_and_check_start`),
+      DECO 146 I/O and credits, video/tilemap/PF1 text/palette/fade helpers, object pool allocators/Z-sorting/math/
+      collision (`spawn_object_*`, `sort_objects_by_depth`, `update_object_depth_key`, `calc_velocity_*`,
+      `stamp_object_bg_collision`, `clear_object_bg_collision`, `update_all_object_pools`), all 5 stage inits
+      (`init_stage_combat_field`, `init_stage_strange_football`, `init_stage_ghost_town`, `init_stage_aliens_world`,
+      `init_stage_space_station`), all 5 Bonus Arena inits (`init_bonus_area_*`), player lifecycle, sprite builders
+      (`build_sprite_ram_lists*`), Bonus Slot (`run_stage_clear_bonus`), Ending (`run_ending_sequence`), Title,
+      Attract, High Score Table, and Name Entry (`run_name_entry_screen`)
 - [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
       DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
       71428571428, the VBLANK 529 us) and the DECO 146 (`deco146.c`, after deco146.cpp: its RAM banks, latch, XOR and
@@ -57,8 +61,9 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
 - [x] Input scripts (`tests/controls/*.txt`, `make_basic.py`, `make_coverage.py`): one-player (`walk_fire`), two
       players (`two_players`), three players + Service Coin (`three_players`, `DSW 5FFF`), DIP coverage
       (`dips_flip_shot`, `DSW 223F`: Flip Screen, 2 Credits to Start, Split Chutes, Hardest, 4 Lives, Shot to Start;
-      Gun Ball has no test-mode screen, only Service Coin). MAME takes a script's value one notifier early
-- [x] Coverage of the program ROM: every address executed across all 5 scripts (12713/12713) is found statically
+      Gun Ball has no test-mode screen, only Service Coin), and multi-stage coverage (`all_stages`, 20000 frames:
+      Stages 1-5, all 5 Bonus Arenas, Bonus Slot, and Ending). MAME takes a script's value one notifier early
+- [x] Coverage of the program ROM: every address executed across all 6 scripts (23733/23733) is found statically
       (`missing: 0`, `0` mid-instruction)
 
 ## M2. The program as timed C
@@ -159,10 +164,11 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 ## M6. The readable C
 
 - [~] The program decompiled (`m68000/decompile.py`): all 4572 functions decompiled cleanly (0 gotos, 341 tables),
-      core boot/VBLANK/DECO 146/input/credit/state/stage routines, hardware registers, and key work RAM variables
-      named in `symbols.txt` and verified against gref (`attract` 2500/2500 0 diffs, `three_players`,
-      `dips_flip_shot`, `check_states.py` 0 diffs, `check_prom.py` 0 diffs); ongoing: naming remaining gameplay
-      object/enemy/boss handlers and stage scripts in `symbols.txt`
+      with 192 named functions, 9 I/O registers, and 89 work RAM variables in `symbols.txt` (core engine, VBLANK,
+      DECO 146, inputs/credits, PF1/palette/fade, object pool/Z-sort/collision/math, all 5 stages & 5 Bonus Arenas,
+      player lifecycle, sprite builders, Bonus Slot, Ending, Title/Attract/Name Entry), verified against gref
+      (`attract`, `three_players`, `dips_flip_shot`, `check_states.py` 0 diffs, `check_prom.py` 0 diffs, 23733/23733
+      static coverage); ongoing: naming remaining enemy/boss AI routines and stage scripts in `symbols.txt`
 
 ## Board mode (`docs/accuracy.md`): what MAME gets wrong
 

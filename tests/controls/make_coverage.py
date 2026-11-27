@@ -76,7 +76,54 @@ def dips_flip_shot():
     return lines
 
 
+def all_stages():
+    # Exercises all 5 stages (Combat Field, Strange Football, Ghost Town, Aliens World, Space Station),
+    # all 5 Bonus Arenas (009192..0095CA, including Aliens Bonus Arena 0093A2 with video_priority_reg=0x20),
+    # the Stage Clear slot/bonus screen (04AFE0), the Ending sequence (00A340), and Name Entry (075F7E),
+    # using gref/gb_headless RAM pokes (mFEC55E/F stage_clear_flag, mFEC576/7 bonus_stage_earned,
+    # mFEC57A/B bonus_stage_timer, mFF2803 P1 lives).
+    lines = [
+        "# Multi-stage coverage (gref & gb_headless): Stages 1..5, all 5 Bonus Arenas, Bonus Slot, Ending, Name Entry",
+        "900 SYSTEM 0006", "906 SYSTEM 0007",       # Coin 1
+        "1000 INPUTS FF7F", "1008 INPUTS FFFF",     # Start 1 -> Stage 1 (Combat Field)
+        "1120 mFF2803 09",                          # Keep 9 lives so P1 stays alive across stages
+    ]
+
+    def segment(start, end, seed):
+        rng = random.Random(seed)
+        f = start
+        while f < end:
+            pressed = rng.choice(DIRECTIONS) | (B1 if rng.random() < 0.5 else 0) | (B2 if rng.random() < 0.15 else 0)
+            lines.append(f"{f} INPUTS {0xFFFF & ~pressed:04X}")
+            f += rng.randint(6, 24)
+        lines.append(f"{end} INPUTS FFFF")
+
+    # Each stage cycle (~3250f): 350f gameplay -> trigger stage_clear + bonus_stage_earned ->
+    # Bonus Slot (04AFE0) + Bonus Arena (008E9A / 009180) -> next stage.
+    # Stage 5 clear runs Space Bonus Arena -> final Bonus Slot -> Ending (00A340) -> Name Entry (075F7E).
+    stage_starts = [1150, 4400, 7650, 10900, 14150]
+    for idx, st in enumerate(stage_starts, 1):
+        clear_f = st + 350
+        segment(st, clear_f - 10, seed=10 * idx + 1)
+        lines += [
+            f"{clear_f} mFEC55E FF", f"{clear_f} mFEC55F FF",
+            f"{clear_f} mFEC576 7F", f"{clear_f} mFEC577 FF",
+            f"{clear_f} mFF2803 09",
+        ]
+        # Play through Bonus Slot + Bonus Arena (also keep P1 alive with 9 lives)
+        segment(clear_f + 260, st + 3150, seed=10 * idx + 2)
+        lines += [f"{clear_f + 1600} mFF2803 09"]
+
+    # Play through Stage 5 final Bonus Slot + Ending Sequence (00A340) + Name Entry (075F7E)
+    segment(17400, 19800, seed=99)
+    return lines
+
+
 if __name__ == "__main__":
-    for name, make in (("three_players", three_players), ("dips_flip_shot", dips_flip_shot)):
+    for name, make in (
+        ("three_players", three_players),
+        ("dips_flip_shot", dips_flip_shot),
+        ("all_stages", all_stages),
+    ):
         (HERE / f"{name}.txt").write_text("\n".join(make()) + "\n", encoding="utf-8", newline="\n")
         print(f"Wrote tests/controls/{name}.txt")

@@ -65,14 +65,16 @@ indexes `v->proms[]` directly.
    `PF3+PF4`). For `SPR1 pri = 3/7` (`A2:A1 = 11`), `jn-00.17l` places `SPR1` behind `PF3+PF4` (`A5 = 0` → `2`),
    whereas MAME leaves `PF3+PF4` untagged in `priority_bitmap` so `SPR1 pri = 3/7` draws in front of `PF3+PF4`.
 2. **`gb.priority == 0x20` (`A9 = 1`)**: Gun Ball's 68000 program only ever writes `0x00` or `0x20` to `0x320000`
-   (17 writes found in `src/`: `0x20` in `func_0093A2`, `func_009D2A` [Space Station], and `game_14.c:3034`). Because
+   (17 writes found in `src/`: `0x20` in `init_bonus_area_aliens` [`0093A2`], `init_stage_aliens_world` [`009D2A`,
+   Stage 4 *Aliens World*], and `game_14.c:3034`). Because
    `w2` bit 7 (`pix1[11]`) is not connected to `jn-00.17l`, `SPR1 pri = 1` (`001`) and `SPR1 pri = 5` (`101`) have
    identical priority (`A2:A1 = 01`: below `PF2`, **above `SPR2`**). MAME's hand-made `PRI1_MODE_20` placed `pri = 1`
    at `0x004` (below `SPR2`'s `0x010`) and `pri = 7` (`111`) at `0x200` (above `PF2`), whereas `jn-00.17l` places
    `pri = 1` above `SPR2` and `pri = 7` at the bottom (`A2:A1 = 11`).
 3. **Empirical cross-check**: Across 3,650 consecutive attract frames (`0..3649`, covering the title screen shadow,
-   Ghost Town translucent ghosts, and Space Station translucent green glass floor with `0x320000 = 0x20`), 450
-   sampled `walk_fire` frames (`0..4490`), and 667 sampled frames across 20,000 attract frames, Board mode
+   Ghost Town translucent ghosts, and Aliens World translucent green glass floor with `0x320000 = 0x20`), 450
+   sampled `walk_fire` frames (`0..4490`), 667 sampled frames across 20,000 attract frames, and 765 sampled frames
+   across `all_stages.txt` (Stages 1–5 + Bonus Slot + Bonus Arenas), Board mode
    (`mix_board_prom`) and MAME mode (`mix_sprites_mame`) produce **0 differing pixels**, independently confirming the
    decoded PROM pinout on every exercised scene while using the true hardware PROM table for all priority
    combinations (including later stages and `pri = 1 / 3 / 7` overlaps).
