@@ -529,6 +529,552 @@ FFA1BC var p2_credits_bcd u16
 FFA1C2 var p3_credits_bcd u16
 FFA1D4 var title_credits_cached u16
 
+# ---- Additional verified core, UI, player, boss, bonus, frontend, and I/O routines ----
+00010A func exception_halt_01
+000112 func exception_halt_02
+00011A func exception_halt_03
+000122 func exception_halt_04
+00012A func exception_halt_05
+000132 func exception_halt_06
+00013A func exception_halt_07
+000142 func exception_halt_08
+00014A func exception_halt_09
+000152 func exception_halt_10
+000350 func clear_scroll_offsets
+000380 func update_p1_continue_select
+0003B2 func finish_p1_continue_and_next
+0003B6 func update_p2_p3_continue_select
+000424 func retire_player_slot
+00043C func poll_players_continue_countdown
+0004C2 func tick_player_continue_countdown
+0006C6 func vblank_screen_shake_start
+000704 func vblank_screen_shake_step1
+00073C func vblank_screen_shake_step2
+00076E func vblank_screen_shake_step3
+0007A6 func vblank_screen_shake_decay
+000824 func vblank_scroll_override_nop
+000826 func vblank_scroll_override_apply
+00086C func copy_pf2_screen_block
+0008A4 func vblank_deferred_job_dispatch
+000EC2 func assign_object_uid_and_depth
+000F64 func init_enemy_hp_by_player_count
+000F9C func set_enemy_hp_1p
+000FAE func set_enemy_hp_multiplayer
+000FEC func find_free_slot_in_pool
+001028 func nop_object_init
+001680 func update_object_depth_offset_neg20
+0016BA func update_object_depth_a1_offset
+0016D4 func copy_object_depth_with_offset
+001720 func update_object_depth_a0_offset
+00173A func obj_football_script_01AC
+0019DA func load_sprite_palette_list_indexed
+001A24 func obj_ghost_palette_anim
+001CD6 func calc_vector_from_object
+001CE6 func calc_fixed_point_vector
+001D72 func lookup_sqrt_or_slope_table
+0021A6 func binary_search_atan_table
+002CE0 func stamp_custom_bg_collision
+002D7A func clear_custom_bg_collision
+002DFE func clear_score_popup_flag
+002E98 func update_high_score_from_players
+002ED8 func clamp_player_scores_9999999
+00362C func award_object_score_direct
+0036C8 func stamp_tile_block_passthrough
+00372C func clear_tile_block_passthrough
+00373C func clear_pf34_tile_block
+003748 func clear_tile_block_from_table
+004302 func obj_football_0118
+004612 func obj_football_011C
+004876 func obj_football_0120
+004A76 func check_object_hit_basic
+004DAE func obj_ui_effect_0228
+00570C func draw_pf1_glyph_string
+005AB2 func draw_pf1_small_glyph
+005B32 func draw_pf1_char_pair
+005C3C func draw_decimal_digits_dispatch
+00816A func integrate_object_velocity
+008D1C func freeze_player_for_stage_clear
+008DDA func restore_player_after_stage_clear
+00A254 func init_ending_scroll_and_map
+00A34A func load_space_station_bg_tiles
+00A5C6 func tick_player_invincibility
+00A5FC func tick_player_powerup_timer
+00A62E func consume_player_life_flag
+00A65C func handle_player_death_state
+00A6FC func count_players_in_continue
+00A7A6 func obj_player_shadow_0178
+00A7E4 func advance_player_blink_phase
+00A96A func check_stage_scroll_push
+00A990 func nop_scroll_push
+00A9A6 func push_camera_scroll_right
+00A9BA func push_camera_scroll_down
+00A9D4 func push_camera_scroll_up
+00AA34 func update_player_special_mode_a
+00AA58 func update_player_special_mode_b
+00AA7C func obj_player_warp_trigger_0688
+00C8F6 func dispatch_player_weapon_fire
+00C908 func fire_player_weapon_primary
+00CA4A func fire_player_weapon_spread
+00D1B2 func update_player_ball_collision
+00D29E func obj_player_ball_trail
+00D30C func obj_player_special_shot
+00D31E func init_player_special_shot_vel
+00D33A func despawn_player_shot_on_state
+00D34A func obj_player_shot_spark
+00D370 func obj_player_primary_shot
+00D382 func obj_player_spread_shot
+00D3DE func obj_player_flame_shot
+00D416 func obj_player_gunball_blast
+00D424 func step_player_gunball_blast_anim
+00D44A func check_player_gunball_blast_hit
+00D4BA func obj_player_bomb_burst
+00D4E0 func step_player_bomb_burst_a
+00D50E func step_player_bomb_burst_b
+00D536 func check_player_shot_screen_bounds
+00D552 func tick_player_shot_lifetime
+00D578 func handle_player_shot_wall_hit
+00D5BA func obj_player_shot_impact
+00D5F6 func obj_player_explosion_01F4
+00D616 func obj_player_hit_flash_01F0
+00D62C func obj_player_nop_0200
+00DF36 func obj_nop_0000
+01002E func obj_ending_prop_0624
+01A0CA func run_all_hitbox_pairs
+01A31C func check_players_vs_enemies_hitboxes
+01A332 func check_primary_vs_enemies_hitboxes
+01A348 func check_primary_vs_shots_hitboxes
+01A35E func check_players_vs_shots_hitboxes
+01A374 func check_bullets_vs_enemies_hitboxes
+01A38A func check_bullets_vs_pool_hitboxes
+01A40C func run_player_shot_hitboxes
+01A526 func clear_all_object_hit_ptrs
+01A55A func zero_single_object_slot
+01A648 func init_player_for_new_game
+01A6E2 func init_player_on_join_in
+01A75A func init_player_on_respawn
+01A7DA func init_player_on_continue
+01A8D8 func set_player_waiting_state
+01A8E8 func activate_player_after_continue
+01A8FA func mark_player_continue_hud
+01A9FC func place_player_initial_pos
+01AB80 func place_player_spawn_center
+01ABC8 func place_player_spawn_bottom
+01AC26 func place_player_spawn_top
+01AC80 func preserve_pos_and_clear_player
+01AD4C func clear_player_damage_flags
+01AD5C func clear_player_status_word
+01ADE0 func start_player_respawn_blink
+01B286 func lookup_bg_metatile_entry
+01B998 func obj_pickup_weapon_00B4
+01B9AC func init_pickup_bounce_vel_a
+01BA0E func step_pickup_bounce_rise
+01BA3C func step_pickup_bounce_fall
+01BA64 func check_pickup_collect_weapon
+01BB00 func obj_pickup_power_00B8
+01BB14 func init_pickup_bounce_vel_b
+01BBA6 func check_pickup_collect_power
+01BBC6 func obj_pickup_bonus_02A8
+01BBEA func init_pickup_bounce_vel_c
+01BC4C func check_pickup_collect_bonus
+01BC8C func obj_pickup_ball_00B0
+01BCB2 func check_pickup_collect_ball
+01BCCE func obj_pickup_nop_02A4
+01BCD0 func obj_pickup_item_02A0
+01BCEE func check_pickup_collect_item
+01BD3C func obj_pickup_special_02AC
+01BD60 func check_pickup_collect_special
+01BD9A func tick_pickup_despawn_blink_a
+01BDB8 func tick_pickup_despawn_blink_b
+01BDD8 func obj_pickup_effect_01B4
+01BDE6 func test_pickup_player_proximity
+01BE82 func boss_football_wait_trigger
+01BEE4 func boss_football_fight_loop
+01C146 func boss_football_check_defeat
+01C192 func boss_football_finish
+01C2FA func boss_football_load_wave_params
+01C354 func boss_combat_wait_trigger
+01C3AA func boss_combat_fight_loop
+01C486 func boss_combat_check_phase
+01C49A func boss_combat_finish
+01C4FA func boss_combat_spawn_wave_a
+01C528 func boss_combat_spawn_wave_b
+01C5A0 func boss_aliens_spawn_body
+01C5D6 func boss_aliens_wait_trigger
+01C608 func boss_aliens_fight_loop
+01C732 func boss_aliens_finish
+01C7D0 func boss_aliens_spawn_drops
+01C858 func boss_ghost_wait_trigger
+01C8BA func boss_ghost_fight_loop
+01C9B8 func boss_ghost_check_defeat
+01C9E2 func boss_ghost_finish
+01CA46 func boss_space_spawn_body
+01CA8C func boss_space_wait_trigger
+01CAAC func boss_space_fight_loop
+01CBBC func boss_space_spawn_reinforce_a
+01CC02 func boss_space_check_scroll_exit
+01CC40 func boss_space_finish
+01CC94 func boss_space_spawn_reinforce_b
+01DBC2 func check_football_enemy_hit
+027160 func set_object_velocity_by_facing
+02BE6A func set_boss_part_velocity
+033352 func set_heavy_boss_pattern
+04B35C func update_bonus_slot_machine
+04B5C8 func snapshot_player_scores_for_bonus
+04BC26 func draw_bonus_slot_digit_pair
+04C218 func step_bonus_slot_reel
+04C2E8 func eval_bonus_slot_payouts
+04C48C func rank_bonus_3p_winners
+04C5C2 func rank_bonus_2p_winners
+04C62A func award_bonus_stage_prizes
+04C712 func poll_bonus_slot_stop_buttons
+04C784 func update_bonus_slot_reel_obj
+04CA10 func update_bonus_slot_shadow_a
+04CA40 func update_bonus_slot_shadow_b
+04CA74 func update_bonus_slot_cursor_obj
+04CAF4 func update_bonus_slot_flash_obj
+04CB20 func position_bonus_slot_cursor
+04CCA6 func update_bonus_slot_objects
+04CFBA func nop_combat_enemy
+04D898 func check_combat_enemy_hit_a
+04E328 func check_combat_enemy_hit_b
+0577F4 func check_ghost_enemy_hit_a
+057A0C func nop_ghost_enemy
+058086 func check_ghost_enemy_hit_b
+059A90 func check_space_enemy_hit_a
+05AD60 func check_space_enemy_hit_b
+06B4BA func start_title_screen_anim
+06B510 func wait_title_screen_frames
+06B5A8 func init_title_scroll_params
+06B730 func obj_title_sprite_0488
+06B746 func obj_title_sprite_05E4
+06B75C func obj_title_sprite_048C
+06B9EA func obj_title_seq_a_guard
+06B9F6 func run_title_seq_a
+06BE28 func obj_title_seq_b_guard
+06BE34 func run_title_seq_b
+06C1AE func obj_title_seq_c_guard
+06C1BA func run_title_seq_c
+06C4E4 func run_title_intro_cutscene
+06C6C8 func obj_title_seq_d_guard
+06C6D4 func run_title_seq_d
+06CC02 func wait_vblank_poll_skip_title
+06CC72 func obj_title_logo_part_0490
+06CCFA func update_hud_all_layers
+06D090 func draw_p1_insert_coin_msg
+06D0AC func draw_p1_blank_prompt_msg
+06D0E4 func draw_p1_press_start_msg
+06D11A func draw_p2_insert_coin_msg
+06D136 func draw_p2_blank_prompt_msg
+06D16E func draw_p2_press_start_msg
+06D1A4 func draw_p3_insert_coin_msg
+06D1C0 func draw_p3_blank_prompt_msg
+06D1F8 func draw_p3_press_start_msg
+06D5D0 func init_hud_stage_timer_digits
+06D612 func update_hud_stage_timer_digits
+06DC62 func fade_out_pf1_curtain_only
+06DD3E func nop_title_post_init
+06DD9A func draw_hud_player_headers
+06E120 func clear_pf1_title_banner
+076210 func update_name_entry_controller
+0763BE func finish_name_entry_fade
+076AE2 func update_name_entry_cursor
+077212 func obj_space_palette_anim_a
+07728A func obj_space_palette_anim_b
+077302 func obj_space_conveyor_push_a
+07734A func obj_space_conveyor_push_b
+0776E8 func convert_coins_to_credits_bcd
+07BF1E func decompress_data_east_logo
+07BF64 func init_data_east_logo_scroll
+07BFA8 func animate_data_east_logo_scroll
+
+# ---- Remaining 00D630 master object dispatch table handlers (by module & object ID) ----
+01CD14 func obj_football_013C
+01CE08 func obj_football_0108
+01E710 func obj_football_010C
+01F6CC func obj_football_0124
+0200B8 func obj_football_04B0
+020104 func obj_football_0140
+0207EA func obj_early_0170
+02100C func obj_early_0174
+02126E func obj_early_0180
+021728 func obj_early_04C8
+0218C4 func obj_early_01A4
+021A8A func obj_early_01A8
+021B44 func obj_early_01B0
+021C4C func obj_early_02E0
+021E26 func obj_early_038C
+021F54 func obj_early_0334
+0220D2 func obj_early_0434
+022414 func obj_early_0324
+02276A func obj_early_016C
+022DC4 func obj_early_017C
+022F22 func obj_early_0294
+024256 func obj_early_0298
+0244EC func obj_early_03B0
+0246D6 func obj_early_03AC
+02480A func obj_early_03C8
+024EC0 func obj_early_03CC
+025210 func obj_early_05C0
+02568C func obj_early_05C4
+025C12 func obj_early_05C8
+0262A0 func obj_boss_part_00A8
+026676 func obj_boss_part_00AC
+026B10 func obj_boss_part_0104
+027CAC func obj_boss_part_0238
+0297AA func obj_boss_part_02B0
+02B092 func obj_boss_part_0188
+02BF64 func obj_boss_part_0270
+02BFD8 func obj_boss_part_0184
+02DF28 func obj_pinball_018C
+02E300 func obj_pinball_05EC
+02E6BC func obj_pinball_0198
+02E7C0 func obj_pinball_00A0
+02EB18 func obj_pinball_03BC
+02EB1A func obj_pinball_01A0
+02ECD4 func obj_pinball_0190
+032E7C func obj_heavy_0204
+033C1A func obj_heavy_0550
+033F96 func obj_heavy_0230
+0341C8 func obj_heavy_0220
+0343C6 func obj_heavy_0218
+034674 func obj_heavy_021C
+034678 func obj_heavy_0214
+03467C func obj_heavy_0234
+0346CA func obj_heavy_03D8
+034708 func obj_heavy_022C
+03486C func obj_heavy_03B4
+0348AE func obj_heavy_0554
+03493A func obj_heavy_0208
+034A74 func obj_heavy_0224
+034B8A func obj_heavy_020C
+034C20 func obj_heavy_0210
+034DB0 func obj_heavy_03B8
+035B40 func obj_heavy_0398
+035F5C func obj_heavy_055C
+0363C8 func obj_heavy_0250
+0368CE func obj_heavy_0254
+036DC8 func obj_heavy_0258
+036F0E func obj_heavy_025C
+0370FC func obj_heavy_0260
+0377E2 func obj_heavy_0268
+037896 func obj_heavy_0380
+048BF0 func obj_boss_ghost_0454
+049042 func obj_boss_ghost_0458
+049222 func obj_boss_ghost_045C
+0495C2 func obj_boss_ghost_0460
+049864 func obj_boss_ghost_0570
+049E54 func obj_boss_ghost_0574
+04A27E func obj_boss_ghost_0578
+04A534 func obj_boss_ghost_057C
+04A9CE func obj_boss_ghost_0580
+04AA44 func obj_boss_ghost_0590
+04AB64 func obj_boss_ghost_0594
+04AB7C func obj_boss_ghost_0584
+04AB9C func obj_boss_ghost_0588
+04ACAC func obj_boss_ghost_058C
+04AEC0 func obj_boss_ghost_059C
+04CCCA func obj_combat_028C
+04CECA func obj_combat_0280
+04DBBE func obj_combat_0274
+04E976 func obj_combat_0288
+04F75A func obj_combat_0290
+050C3E func obj_combat_02B4
+050D1A func obj_combat_02B8
+050DD4 func obj_combat_04A0
+050E66 func obj_combat_0534
+050F08 func obj_combat_0538
+051026 func obj_combat_053C
+05110A func obj_combat_0350
+05121E func obj_combat_0354
+0512F8 func obj_aliens_02C8
+051DAA func obj_aliens_02C4
+0523BE func obj_aliens_02C0
+052D66 func obj_aliens_02D8
+053B80 func obj_aliens_02BC
+053EE6 func obj_aliens_02D0
+054130 func obj_ghost_0410
+054D16 func obj_ghost_0428
+0552D4 func obj_ghost_04B8
+05789C func obj_ghost_0420
+058428 func obj_ghost_040C
+05887A func obj_space_04D4
+0598C2 func obj_space_04D8
+05AB8C func obj_space_04E0
+05BFFC func obj_space_01E8
+05CD68 func obj_space_04E8
+05D446 func obj_space_05DC
+05D94C func obj_space_05F0
+05E384 func obj_shared_02E4
+05E564 func obj_shared_02E8
+05E78E func obj_shared_035C
+05E7A2 func obj_shared_023C
+05F26A func obj_shared_02F0
+05F7DE func obj_shared_0660
+05F96A func obj_shared_02F4
+05FEA2 func obj_shared_02F8
+06022A func obj_shared_02FC
+060558 func obj_shared_0300
+060754 func obj_shared_0304
+060918 func obj_shared_037C
+061172 func obj_shared_02EC
+062D70 func obj_shared_030C
+062DB8 func obj_shared_0310
+062E00 func obj_shared_0314
+062E54 func obj_shared_0318
+062EB0 func obj_prop_0328
+062F9E func obj_prop_032C
+063064 func obj_prop_0330
+063196 func obj_prop_0340
+06360A func obj_prop_0344
+063FBA func obj_prop_0348
+064544 func obj_prop_034C
+0648FC func obj_prop_056C
+064A54 func obj_prop_0338
+064B1C func obj_prop_033C
+064C04 func obj_prop_0358
+064C5A func obj_prop_03D0
+064C70 func obj_prop_0360
+064CDE func obj_prop_0364
+064D32 func obj_prop_0368
+064E10 func obj_prop_036C
+064E2C func obj_prop_0384
+064FC2 func obj_prop_0390
+065842 func obj_prop_039C
+0659C8 func obj_prop_03A4
+065AD2 func obj_prop_03A8
+065BD6 func obj_prop_0408
+065CEA func obj_prop_0468
+065E04 func obj_prop_046C
+065EA8 func obj_prop_0470
+065FCE func obj_prop_0394
+0660A6 func obj_prop_0658
+0660CE func obj_prop_03C0
+06640E func obj_prop_0474
+06647E func obj_prop_03C4
+0664B6 func obj_prop_03DC
+066AB0 func obj_prop_0400
+066B9E func obj_prop_0404
+066BF4 func obj_prop_04A8
+066C36 func obj_prop_0544
+066CEE func obj_prop_0548
+066D5C func obj_prop_054C
+066DB4 func obj_prop_03E0
+066FAC func obj_prop_0430
+067014 func obj_prop_0484
+067076 func obj_prop_0558
+06716A func obj_prop_03E8
+0673C4 func obj_prop_03EC
+067452 func obj_prop_03F0
+067532 func obj_prop_03F4
+06753A func obj_prop_04A4
+067690 func obj_prop_03F8
+067884 func obj_prop_03FC
+0678B2 func obj_prop_0438
+067A56 func obj_prop_0620
+067CF2 func obj_attract_043C
+068AF8 func obj_attract_0444
+068FC6 func obj_attract_0448
+069F30 func obj_attract_01C8
+069FB6 func obj_attract_01CC
+06A030 func obj_attract_01D0
+06A09E func obj_attract_01C4
+06A0BC func obj_attract_01C0
+06A0BE func obj_attract_0610
+06A0DA func obj_attract_0614
+06A0F6 func obj_attract_0618
+06A112 func obj_attract_061C
+06A140 func obj_attract_047C
+06A1B0 func obj_attract_0480
+0708E8 func obj_space_boss_04D0
+070AB6 func obj_space_boss_04F0
+070D3C func obj_space_boss_04F4
+070FFE func obj_space_boss_05CC
+07100C func obj_space_boss_05FC
+071048 func obj_space_boss_0500
+0711A4 func obj_space_boss_0504
+0712AA func obj_space_boss_04FC
+07132C func obj_space_boss_0508
+0715D8 func obj_space_boss_050C
+07166E func obj_space_boss_0560
+07195A func obj_space_boss_0510
+071A2C func obj_space_boss_0514
+071D66 func obj_space_boss_0518
+071E22 func obj_space_boss_051C
+071E3C func obj_space_boss_0520
+071E78 func obj_space_boss_0524
+071E94 func obj_space_boss_0528
+07294A func obj_space_boss_052C
+072AE4 func obj_space_boss_0564
+072E2E func obj_space_boss_0568
+074A58 func obj_space_boss_0628
+074A7C func obj_space_boss_0674
+074AC2 func obj_space_boss_05A0
+074B2E func obj_space_boss_05A4
+074D5A func obj_space_boss_05F8
+074D76 func obj_space_boss_065C
+074D9E func obj_space_boss_0678
+074E1C func obj_space_boss_05B0
+07503A func obj_space_boss_05B4
+075054 func obj_space_boss_05BC
+0750D0 func obj_space_boss_05B8
+075276 func obj_space_boss_05D0
+075360 func obj_space_boss_05D4
+0753B6 func obj_space_boss_05D8
+075592 func obj_space_boss_0604
+075AAA func obj_space_boss_0608
+
+# ---- Additional verified Work RAM variables (pinball, bosses, bonus slot, camera, HUD) ----
+FEC02C var vblank_deferred_job_id u16
+FEC02E var screen_shake_active u16
+FEC032 var screen_shake_strong_flag u16
+FEC296 var pinball_lane_progress_0 u32
+FEC29A var pinball_lane_progress_1 u32
+FEC29E var pinball_lane_progress_2 u32
+FEC2A2 var pinball_lane_progress_3 u32
+FEC2A6 var pinball_lane_progress_4 u32
+FEC2AA var pinball_lane_progress_5 u32
+FEC2AE var pinball_lane_progress_6 u32
+FEC2B2 var pinball_lane_progress_7 u32
+FEC2B6 var pinball_lane_progress_8 u32
+FEC3BE var pinball_target_state_0 u8
+FEC3BF var pinball_target_state_1 u8
+FEC3C0 var pinball_target_state_2 u8
+FEC3C1 var pinball_target_state_3 u8
+FEC3C2 var pinball_target_state_4 u8
+FEC3C3 var pinball_target_state_5 u8
+FEC3C4 var pinball_target_state_6 u8
+FEC3C5 var pinball_target_state_7 u8
+FEC596 var players_down_count u16
+FEC5AE var players_retired_mask u8
+FEC5CA var camera_shake_y u16
+FEC5CE var camera_shake_x u16
+FEC5DA var camera_push_right_vel u16
+FEC613 var screen_shake_trigger u8
+FEC618 var attract_or_boss_scroll_flag u16
+FEC61B var stage_freeze_flag u8
+FF2972 var screen_shake_bg_only u16
+FF2978 var boss_subphase_state u16
+FF297E var boss_wave_counter u16
+FF2984 var boss_hits_taken u16
+FF2986 var boss_defeated_flag u16
+FF2988 var boss_phase_done_flag u16
+FF298A var boss_bonus_flag u16
+FF298C var boss_trigger_ready u16
+FF298E var boss_scroll_active u16
+FF2990 var boss_phase_id_prev u16
+FF2994 var boss_football_substate u16
+FF2AA8 var heavy_boss_flags u8
+FF2AAE var bonus_slot_scroll_y u16
+FF2AC8 var bonus_slot_active_players u8
+FF2AC9 var bonus_slot_state_flags u8
+FF2B00 var boss_part_state_bits u32
+FF2C8A var combat_boss_anim_state u32
+FF2D2C var ghost_kill_counter u16
+FF2D53 var hud_insert_coin_blink u8
+FF8038 var next_object_uid u16
+FF98C2 var aliens_boss_angle_idx u8
+FF9F72 var title_intro_skip_flag u8
+
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
 000992 code attract_loop
