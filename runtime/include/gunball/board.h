@@ -108,6 +108,11 @@ void gb_vblank_begin(void);
 /* The board's state, FNV-1a over 32-bit big-endian words of the 68000's view of: FEC000-FF3FFF, FF8000-FFFFFF,
    200000-20FFFF, 340000-3407FF, 360000-3607FF, 380000-381FFF (what tools/mame/trace.lua hashes in MAME) */
 uint32_t gb_state_hash(void);
+/* Same hash with the 68000 stack region (FFBC00-FFBFFF; SSP = FFC000, no game variables live there) zeroed, for
+   comparing the decompiled C (whose stack is native) against gref */
+#define GB_STACK_BOTTOM 0xFFBC00u
+#define GB_STACK_TOP    0xFFC000u
+uint32_t gb_state_hash_no_stack(void);
 /* the same places' bytes, in that order (GB_STATE_SIZE bytes) */
 #define GB_STATE_SIZE (0x8000u + 0x8000u + 0x10000u + 0x800u + 0x800u + 0x2000u)
 void gb_state_bytes(uint8_t *out);

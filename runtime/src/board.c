@@ -275,10 +275,8 @@ void gb_state_bytes(uint8_t *out)
 		}
 }
 
-uint32_t gb_state_hash(void)
+static uint32_t fnv1a_state(const uint8_t *bytes)
 {
-	static uint8_t bytes[GB_STATE_SIZE];
-	gb_state_bytes(bytes);
 	uint32_t hash = 2166136261u;
 	for (uint32_t i = 0; i < GB_STATE_SIZE; i += 4)
 	{
@@ -286,4 +284,20 @@ uint32_t gb_state_hash(void)
 		hash *= 16777619u;
 	}
 	return hash;
+}
+
+uint32_t gb_state_hash(void)
+{
+	static uint8_t bytes[GB_STATE_SIZE];
+	gb_state_bytes(bytes);
+	return fnv1a_state(bytes);
+}
+
+uint32_t gb_state_hash_no_stack(void)
+{
+	static uint8_t bytes[GB_STATE_SIZE];
+	gb_state_bytes(bytes);
+	/* FF8000-FFFFFF starts at offset 0x8000 in GB_STATE_SIZE */
+	memset(bytes + 0x8000u + (GB_STACK_BOTTOM - 0xFF8000u), 0, GB_STACK_TOP - GB_STACK_BOTTOM);
+	return fnv1a_state(bytes);
 }

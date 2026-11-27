@@ -53,6 +53,18 @@ Found in the program: the boot (077C90) also writes FE0400 (0x000D), 390000 (2) 
 leaves unmapped or ignores; it sets both tilegens' 8 control registers, then clears the work RAM (FEC000-FF3FFF,
 FF8000-FFFFFF) and the playfields.
 
+Found in the program (M2 verification against gref):
+- **Attract demo stack unwind (067BA2-067BAA)**: `000992` resets `A7 = $0.w` (`00FFC000`) and calls `067A8C` at
+  `0009B8` (pushing `0009BE` at `00FFBFFC`). At the end of the attract demo, `067BA2` executes `move.l $0.w, D0;
+  subq.l #4, D0; movea.l D0, A7; rts`, dropping the inner call frames and returning directly to `0009BE`.
+- **Original collision-map bug (00793A / 007E98)**: at stage start `00793A` initializes the collision-map ring offset
+  `$fec540` to `0xF800`. The collision lookup `007E98` computes `lea $ffc000.l, A1; adda.w $fec540.l, A1`, which
+  sign-extends `0xF800` to `-0x0800` (`A1 = 0xFFB800`). When an object moves into the top 64 pixels of the stage
+  before the screen has scrolled (`D1 < 0x40`, offset `< 0x0800`), `007F76` reads `0xFFB800-0xFFBFFF`, which overlaps
+  the 68000's stack (`00FFBFxx`): on a 68000 (MAME/gref) leftover return addresses on the stack act as phantom solid
+  tiles (observed in `walk_fire` frame 1853 at `00FFBF84` = `0xB162` and `two_players` frame 1902), whereas in the
+  decompiled C (which keeps its stack natively) `0xFFB800-0xFFBFFF` remains `0x0000`.
+
 ## Timing as MAME has it (checked: gref against MAME, `TODO.md` M1)
 
 - The first VBLANK is at 1/58 s (the screen's VBLANK starts at time 0 with the reset, then each frame period).

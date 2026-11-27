@@ -60,14 +60,22 @@ The core's timing-model branch counts the cycles in its decompiler (`m68000/func
 block starts with `m68k_block(cycles)`), not in `translate.py`: as DonPachi Recomp, the program goes straight to
 the decompiler's C, timed, and that C is checked against gref (M6's readable names come on top of it).
 
-- [~] `tools/decompile.py` (the core's `decompile.py` with `DECOMPILER = "m68000.decompile"`, `TIMING_MODEL`,
-      `FRAME_WAIT` 00022A) into `src/`: `--check` walks every function the analysis finds with no problem left
+- [x] `tools/decompile.py` (the core's `decompile.py` with `DECOMPILER = "m68000.decompile"`, `TIMING_MODEL`,
+      `FRAME_WAIT` 00022A) into `src/`: all 4572 functions decompiled cleanly (148339 statements, 0 gotos, 341 tables
+      loaded by name, 0 `lost_stack`, 0 `ComputedJump`)
 - [x] The stack pointer set from the reset vector where the program starts its main loop again (`movea.l $0.w,
       A7`): a constant of the ROM, the same stack each time (`tools/stack_constants.py`, installed by
-      `tools/decompile.py`); five more traps that would leave the stack unbalanced (`STACK_TRAPS`)
-- [x] The tables of BRA the program calls into through an indexed register (`jsr (A6,D0.w)`): their slots as code
-      in symbols.txt (`tools/find_branch_tables.py`), the decompiler taught their targets (`tools/branch_tables.py`,
-      installed by `tools/decompile.py`)
+      `tools/decompile.py`, also fixing the core's single-register push/pop temporaries, `joined_halves` and
+      `split_mixed_slots`); five more traps that would leave the stack unbalanced (`STACK_TRAPS`)
+- [x] The tables of BRA the program calls into through an indexed register (`jsr (A6,D0.w)`), plus the state
+      dispatcher `00E454` (`jmp (A0)` via `$FF9060` into `state_handlers_e456`): their slots as code in symbols.txt
+      (`tools/find_branch_tables.py`), the decompiler taught their targets (`tools/branch_tables.py`, installed by
+      `tools/decompile.py`)
+- [x] Gun Ball decompiler adaptations (`tools/gunball_adapt.py`, without editing `tools/core`): split work RAM
+      excluding the DECO 146 window (`FF4000-FF7FFF`) and `EFFECT_READ_AREAS` so DECO 146 reads stay on the bus;
+      zero-initialized entry registers for reset (`077C90`) and IRQ 6 (`00015A`); halt exception handlers
+      (`000100`, `00010A-000152`, `stop #$2700`) and `never_back()` so all vector handlers are `void(void)`;
+      68000 `DIVU` by constant kept as `m68k_divu`; attract-demo stack unwind (`067BA8-067BAA` -> `0009BE`)
 - [x] The protection's traps (`tools/protection_traps.py`): the program checks its ROM (140 places) and the DECO
       146's answers and on a difference branches into the middle of an instruction or into data; the core's tools
       see those branches (295 into instructions or data, 294 to no instruction) go to themselves, proven never
@@ -75,10 +83,19 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
       gref executes is never taken for a trap: the game hides instructions inside others on purpose too). The
       disassembler still matches MAME's at every offset
 - [ ] symbols.txt's tables bounded where the analysis reads past a 0 (00AB72 done)
-- [ ] The runtime (`runtime/`): the bus, the work RAM, the DECO 146, the IRQ 6 and its ack, the DMA triggers, the
-      board's time (14 MHz, MAME's 58 Hz frame)
-- [ ] `gb_headless`: the translation against gref, frame by frame (state, bus at the IRQs), every script
-- [ ] Slowdown: frames that run long miss the VBLANK, the same frames as MAME's 68000
+- [x] The runtime (`runtime/`): the bus, the reversed work RAM (`gb_work_ram_at`), the DECO 146, IRQ 6 and its ack,
+      the DMA triggers, the board's time (14 MHz, MAME's 58 Hz attosecond VBLANKs and `vpa_sync`/`vpa_after` E-clock
+      delay), `m68000/cpu.h`, `m68000/ops.h`, `game/support.h`, `host/tasks.h`/`tasks.c`, `gunball/program.h`,
+      `game_program.c`
+- [x] `gb_headless` (`ports/headless/main.c`, `tools/check_translation.py`): verified against gref (no-stack hash):
+      attract 20000 frames: 19989/20000 identical (100% of 18253 idle frames, 1736/1747 slowdown snapshots), all
+      19991 IRQs on the same frames, all 2225 sound latch writes identical (max delta 34 cycles); `two_players`
+      9000 frames: 8973/9000 identical (all 103 latch writes identical), differing only on 1 mid-instruction slowdown
+      snapshot (1138) and 26 frames (1902-1927) from Data East's original `00793A`/`007E98` signed `adda.w #$f800`
+      bug reading the 68000 stack at `00FFBFxx` (same in `walk_fire` from frame 1853, identical 0..1852; documented in
+      `docs/hardware.md`)
+- [x] Slowdown: frames that run long miss the VBLANK, the same frames as MAME's 68000 (1747 slowdown frames in 20000
+      frames of attract mode)
 
 ## M3. The picture
 

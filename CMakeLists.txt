@@ -27,6 +27,24 @@ add_library(gunball_runtime STATIC
 )
 target_include_directories(gunball_runtime PUBLIC runtime/include)
 
+# --- the decompiled 68000 program (src/, generated from the user's ROM by tools/decompile.py; git-ignored) -------
+if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
+	file(GLOB GUNBALL_PROGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.c")
+	add_library(gunball_program STATIC
+		${GUNBALL_PROGRAM_SOURCES}
+		runtime/src/game_program.c
+		runtime/src/tasks.c
+	)
+	target_include_directories(gunball_program PUBLIC ${CMAKE_SOURCE_DIR}/src runtime/include)
+	target_link_libraries(gunball_program PUBLIC gunball_runtime)
+	if(MSVC)
+		target_compile_options(gunball_program PRIVATE /W2 /wd4101 /wd4102 /wd4146 /wd4244 /wd4267 /wd4310)
+	endif()
+
+	add_executable(gb_headless ports/headless/main.c)
+	target_link_libraries(gb_headless PRIVATE gunball_program)
+endif()
+
 # --- the reference tools: MAME's 68000 core (tools/core's vendored copy, its handlers written from m68000.lst at
 # build time as MAME's build does; the direct ones only), with this project's stub of MAME's framework -------------
 option(GUNBALL_REFERENCE "Build the reference tools (MAME's cores)" ON)

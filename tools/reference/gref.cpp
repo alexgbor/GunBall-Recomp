@@ -229,7 +229,7 @@ int main(int argc, char **argv)
 	std::string regions = "build/gunball.regions", hashes_path, dumps_path, dump_path, irqs_path, latch_path;
 	std::string inputs_path, executed_path, jumps_path;
 	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30;
-	bool registers = false;
+	bool registers = false, no_stack = false;
 	for (int i = 1; i < argc; i++)
 	{
 		const std::string a = argv[i];
@@ -250,6 +250,7 @@ int main(int argc, char **argv)
 		else if (a == "--executed") executed_path = next();
 		else if (a == "--jumps") jumps_path = next();
 		else if (a == "--registers") registers = true;
+		else if (a == "--no-stack") no_stack = true;
 		else { std::cerr << "gref: unknown option " << a << '\n'; return 1; }
 	}
 
@@ -292,7 +293,7 @@ int main(int argc, char **argv)
 		run_until(gb_vblank_cycle(u64(frame) + 1));
 		// the VBLANK: the frame is what the board holds now (MAME's frame notifier runs before the IRQ is raised)
 		if (hashes)
-			std::fprintf(hashes, "%d %08x %06X\n", frame, gb_state_hash(), cpu.ipc());
+			std::fprintf(hashes, "%d %08x %06X\n", frame, no_stack ? gb_state_hash_no_stack() : gb_state_hash(), cpu.ipc());
 		const bool dumped = dumps && frame >= dumps_from && frame - dumps_from < dumps_count;
 		if (dumped || frame == dump_frame)
 		{
