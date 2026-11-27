@@ -45,6 +45,14 @@ def table_before(instructions, address, register, most=8):
     return None
 
 
+# Indirect jumps through a RAM pointer into a described code table (symbols.txt):
+# 00E454 ("jmp (A0)" in 00E428) loads from $FF9060 (always one of the 8 sub-tables of state_handlers_e456:
+# 00E456, 00E48E, 00E4C2, 00E52A, 00E5AA, 00E602, 00E622, 00E626) indexed by $FF9064
+DISPATCH_TABLES = {
+    0x00E454: 0x00E456,
+}
+
+
 def install(image):
     from m68000 import function
     if getattr(function.Found.targets, "branch_tables", False):
@@ -53,6 +61,9 @@ def install(image):
 
     def targets(self, address):
         found = original(self, address)
+        if not found and address in DISPATCH_TABLES:
+            table = DISPATCH_TABLES[address]
+            return sorted({entry for entry in self.code_tables.get(table, ()) if entry in self.instructions})
         instruction = self.instructions[address]
         operand = instruction.operands[0] if instruction.operands else None
         if found or operand is None or operand.mode != "index":

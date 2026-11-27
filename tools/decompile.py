@@ -24,6 +24,7 @@ sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
 
 import game_profile  # noqa: E402  (the core's modules after it: game_profile puts tools/core first)
 import branch_tables  # noqa: E402
+import gunball_adapt  # noqa: E402
 import stack_constants  # noqa: E402
 
 PROGRAM = game_profile.rom.build_program(game_profile.rom.load_set(game_profile.ROOT / "rom"))
@@ -31,5 +32,7 @@ PROGRAM = game_profile.rom.build_program(game_profile.rom.load_set(game_profile.
 branch_tables.install(PROGRAM)
 # the stack pointer set from the reset vector, a constant of the ROM
 stack_constants.install(PROGRAM)
+# split work RAM around DECO 146, reset/IRQ6 entry registers, and 68000 DIVU by constant
+gunball_adapt.install()
 sys.argv[0] = str(TOOLS / "core" / "decompile.py")
 runpy.run_path(str(TOOLS / "core" / "decompile.py"), run_name="__main__")

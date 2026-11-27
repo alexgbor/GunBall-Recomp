@@ -2,6 +2,11 @@
 # Format (tools/core/disassemble.py load_symbols): ADDRESS func|code|data NAME [layout]; code lines are entry points
 # the static analysis cannot reach by itself (jumps through registers), data lines tables of code addresses.
 
+# The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
+# subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
+000992 code attract_loop
+0009BE code attract_demo_end
+
 # The handlers the routine at 00E428 jumps to through the RAM pointer FF9060 (one of six parts of this table,
 # E456, E48E, E4C2, E52A, E5AA, E602, set by 000966, 009642, 009A70...) indexed by FF9064 (found: gref --jumps)
 00E456 data state_handlers_e456 record=4 code=0 count=117

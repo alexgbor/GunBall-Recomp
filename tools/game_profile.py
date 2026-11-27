@@ -43,21 +43,24 @@ DECOMPILER = "m68000.decompile"
 WORK_RAM_AREA = (0xFEC000, 0x1000000)
 PROGRAM_AREA = (0x000000, 0x100000)
 HARDWARE = [
-    (0x200000, 0x204000, "PF1_PF2_DATA"),        # the first DECO16IC's playfields (and their mirrors to 20FFFF)
-    (0x204000, 0x208000, "PF1_PF2_ROWSCROLL"),
-    (0x208000, 0x210000, "PF3_PF4"),             # the second's
-    (0x280000, 0x280010, "PF12_CONTROL"),
-    (0x2A0000, 0x2A0010, "PF34_CONTROL"),
-    (0x300000, 0x300004, "SPRITE_DMA"),          # (300000 sprite chip 1's, 3C0000 chip 2's: see HARDWARE below)
-    (0x320000, 0x320006, "PRIORITY_IRQ"),        # 320000 the priority, 320002 the irq's?, 320004 the IRQ 6 ack
-    (0x340000, 0x340800, "SPRITE_RAM_1"),
-    (0x360000, 0x360800, "SPRITE_RAM_2"),
-    (0x380000, 0x382000, "PALETTE"),
-    (0x390000, 0x390010, "PALETTE_DMA"),
-    (0x3C0000, 0x3C0004, "SPRITE_DMA_2"),
+    (0x200000, 0x204000, "PF1_PF2_DATA"),        # tilegen 1 playfields 1-2 (and mirrors)
+    (0x204000, 0x208000, "PF1_PF2_ROWSCROLL"),   # tilegen 1 rowscroll
+    (0x208000, 0x210000, "PF3_PF4"),             # tilegen 2 playfields 3-4 and rowscroll
+    (0x300000, 0x300010, "PF12_CONTROL"),        # tilegen 1 control
+    (0x310000, 0x310010, "PF34_CONTROL"),        # tilegen 2 control
+    (0x320000, 0x320006, "PRIORITY_IRQ"),        # 320000 priority / DSW3, 320002 ?, 320004 IRQ 6 ack
+    (0x340000, 0x340800, "SPRITE_RAM_1"),        # sprite chip 1 RAM
+    (0x350000, 0x350004, "SPRITE_DMA_1"),        # sprite chip 1 DMA
+    (0x360000, 0x360800, "SPRITE_RAM_2"),        # sprite chip 2 RAM
+    (0x370000, 0x370004, "SPRITE_DMA_2"),        # sprite chip 2 DMA
+    (0x380000, 0x382000, "PALETTE"),             # palette RAM
+    (0x390000, 0x390010, "PALETTE_DMA"),         # 390000 ?, 390008 palette DMA
+    (0xFE0400, 0xFE0402, "BOOT_CTRL"),           # boot writes 0x000D here (unmapped in MAME)
     (0xFF4000, 0xFF8000, "DECO146"),             # protection and I/O: inputs, DIPs, the sound latch
 ]
 DEVICE_AREAS = [(start, end) for start, end, _ in HARDWARE]
+# Reading the DECO 146 clears its latch flag and swaps its RAM bank on location 0x78 (deco146.cpp): never drop a read
+EFFECT_READ_AREAS = [(0xFF4000, 0xFF8000)]
 # the board's memories (addresses the code computes into them)
 REGIONS = [(0x380000, 0x382000, "PALETTE_RAM"), (0x340000, 0x340800, "SPRITE_RAM_1"),
            (0x360000, 0x360800, "SPRITE_RAM_2"), (0x200000, 0x210000, "PLAYFIELD_RAM")]
