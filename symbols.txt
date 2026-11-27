@@ -1,7 +1,37 @@
 # Gun Ball (gunball): the 68000 program's names. Addresses and names only: nothing from the ROM.
-# Format (tools/core/disassemble.py load_symbols / load_names):
+# Format (tools/core/disassemble.py load_symbols / load_names, tools/core/decompile.py source_files):
 #   ADDRESS func|code|data NAME [layout]
 #   ADDRESS var|io NAME TYPE
+#   ADDRESS file MODULE  # description
+
+# ---- Thematic C source modules in src/ (aligned to original ROM linker boundaries) ----
+000100 file core               # Exception vectors, VBLANK IRQ 6, scroll/shake, tilemap clears, palette DMA, RNG, sound latch
+001000 file objects            # Object pool allocators, stage script spawner, Z-sort, polar math, BG collision ring, BCD scoring
+00411C file ui_pf1             # Stage palette slots, spring motion, PF1 text/box/rect drawing, enemy damage/AI, collision lookup
+008A12 file stages             # Stage lifecycle, game over, 5 Bonus Arenas, 5 Stage Inits, Ending, player update & screen clamp
+00C062 file players            # Player state machine (move, shoot, spin-hit, fall, respawn, Gun Ball launch & roll)
+00DCC8 file stage_scripts      # All 10 object-pool dispatch loops, camera bounds, state dispatcher, and 6 stage scripts
+01A094 file engine_mid         # Collision pass scheduler, AABB hitboxes, player join/respawn/continue, BG tilemap streaming
+01BE6A file bosses             # Stage boss/area controllers (Football, Combat, Aliens, Ghost, Space)
+01CD14 file enemies_football   # Stage 2 (Strange Football) enemies and shared stage-start objects
+0207EA file enemies_early      # Early/shared stage enemies and projectiles (Football, Combat, Aliens, Ghost, Space)
+025CA0 file sprites            # Sprite RAM 1/2 list builders and offscreen buffer clear
+0262A0 file boss_parts         # Multi-part bosses, turrets, and mid-stage heavy enemies
+02DF28 file pinball            # Stage pinball, bumper, and target controllers for all 5 stages
+032E7C file enemies_heavy      # Stage 1 (Combat Field) and Stage 4 (Aliens World) heavy enemies and bosses
+048940 file boss_ghost         # Stage 3 (Ghost Town) haunted mansion boss and hazards
+04AFE0 file bonus_slot         # Stage Clear Bonus / Slot Machine sequence
+04CCCA file enemies_combat     # Stage 1 (Combat Field) enemies
+0512F8 file enemies_aliens     # Stage 4 (Aliens World) enemies
+054130 file enemies_ghost      # Stage 3 (Ghost Town) enemies
+05887A file enemies_space      # Stage 5 (Space Station) enemies
+05E384 file enemies_shared     # Heavy Combat/Aliens enemies and shared encounters
+062EB0 file stage_props        # Stage palette cyclers, destructible props, and Ghost Town hazards
+067A8C file attract            # Attract demo loop, low RAM clear, Ghost Town boss objects, and shared pickups
+06A44A file frontend           # High Score table, Title screen, main game loop, HUD prompts, timer bar, and screen fades
+070000 file enemies_space_boss # Stage 5 (Space Station) final boss and space station objects
+075F7E file name_entry         # High Score Name Entry screen
+077108 file boot_io            # Start/coin/credit/join-in input polling, BCD credits, boot reset, and Data East logo
 
 # ---- Core vectors, boot, VBLANK, video/tilemap/palette, and DECO 146 I/O ----
 000100 func trap_halt
@@ -35,6 +65,11 @@
 001318 func spawn_object_reverse_abs
 0013D4 func count_active_objects_in_pool
 001416 func vblank_scroll_mode_dispatch
+00143C func spawn_stage_script_scroll_x
+001460 func spawn_stage_script_scroll_up
+001484 func spawn_stage_script_scroll_down
+0014A8 func spawn_next_stage_script_obj
+0015F4 func nop_scroll_mode
 0015F6 func init_object_sort_table
 001620 func sort_objects_by_depth
 00165E func update_object_depth_key
@@ -55,6 +90,10 @@
 002322 func clear_object_bg_collision
 002330 func clear_hitbox_bg_collision
 002DD2 func award_object_score_and_hit
+002F42 func add_score_bcd_all_players
+00311A func add_score_bcd_to_killer
+0032B8 func award_score_and_popup_a
+003472 func award_score_and_popup_b
 0036B8 func stamp_pf2_tile_block
 0036D4 func stamp_tile_block_from_table
 00411C func load_bg_palette_slot
@@ -77,8 +116,12 @@
 005B7C func draw_pf1_vertical_tiles
 005B92 func convert_u32_to_decimal_digits
 0065DE func step_object_anim_dual
+0065F8 func step_object_anim_primary
 00671C func update_enemy_damage_and_ai
+0067AE func check_enemy_hit_by_player
+00709E func apply_hit_spark_offset
 007110 func mark_object_hit_state
+00712A func pick_random_drop_item
 007226 func spawn_score_popup_by_index
 007482 func find_nearest_active_player
 007646 func clear_all_object_ids
@@ -137,6 +180,17 @@
 00A9FA func update_player_special_mode
 00AABC func clamp_player_to_screen
 00C062 func dispatch_player_state
+00C0EC func player_state_idle_nop
+00C0F4 func player_state_move_and_shoot
+00C118 func player_update_aim_and_move
+00C1BC func player_state_spin_hit
+00C234 func player_state_fall_start
+00C26A func player_state_respawn_anim
+00C2A8 func player_state_stage_clear_wait
+00C2BC func player_state_stage_clear_pose
+00C2E8 func player_state_nop
+00CC6E func player_state_ball_launch
+00CD22 func player_state_ball_roll
 00DCC8 func update_all_object_pools
 00DCE8 func update_object_pool_primary
 00DD70 func update_object_pool_enemies
@@ -148,30 +202,164 @@
 00DEAC func update_object_pool_overlay
 00DEDE func update_object_pool_projectiles
 00DF08 func update_object_pool_particles
+00DF32 func obj_update_depth_static
 00DF38 func check_player_ball_slots
 00E2B8 func update_camera_scroll_bounds
 00E428 func dispatch_game_state
 
-# ---- Collision passes, player lifecycle, BG streaming, sprites, and bonus ----
+# ---- Stage scroll/event script steps (state_handlers_e456: Stages 1-5 & Ending) ----
+00E62A func stage2_football_step_00
+00E650 func stage2_football_step_01
+00E68E func stage2_football_step_02
+00E6F0 func stage2_football_step_03
+00E724 func stage2_football_step_04
+00E766 func stage2_football_step_05
+00E7B2 func stage2_football_step_06
+00E7F0 func stage2_football_step_07
+00E868 func stage2_football_step_08
+00E896 func stage2_football_step_09
+00E8D0 func stage2_football_step_10
+00E8EA func stage1_combat_step_00
+00E928 func stage1_combat_step_01
+00E962 func stage1_combat_step_02
+00E9C4 func stage1_combat_step_03
+00EA14 func stage1_combat_step_04
+00EA4E func stage1_combat_step_05
+00EACA func stage1_combat_step_06
+00EAFA func stage1_combat_step_07
+00EB26 func stage1_combat_step_08
+00EB5E func stage1_combat_step_09
+00EBD6 func stage1_combat_step_10
+00EC14 func stage1_combat_step_11
+00EC1C func stage4_aliens_step_00
+00EC54 func stage4_aliens_step_01
+00ECA2 func stage4_aliens_step_02
+00ED04 func stage4_aliens_step_03
+00ED4A func stage4_aliens_step_04
+00ED8C func stage4_aliens_step_05
+00ED9A func stage4_aliens_step_06
+00EE22 func stage4_aliens_step_07
+00EE64 func stage4_aliens_step_23
+00EE78 func stage4_aliens_step_24
+00EECC func stage4_aliens_step_08
+00EF20 func stage4_aliens_step_09
+00EF5E func stage4_aliens_step_10
+00EF7E func stage4_aliens_step_11
+00EFAC func stage4_aliens_step_12
+00F02E func stage4_aliens_step_13
+00F070 func stage4_aliens_step_14
+00F0A4 func stage4_aliens_step_15
+00F106 func stage4_aliens_step_16
+00F16E func stage4_aliens_step_17
+00F1AC func stage4_aliens_step_18
+00F1D2 func stage4_aliens_step_19
+00F1EA func stage4_aliens_step_20
+00F218 func stage4_aliens_step_21
+00F220 func stage4_aliens_step_22
+00F256 func stage3_ghost_step_00
+00F280 func stage3_ghost_step_01
+00F294 func stage3_ghost_step_02
+00F2CE func stage3_ghost_step_03
+00F326 func stage3_ghost_step_25
+00F33A func stage3_ghost_step_24
+00F39A func stage3_ghost_step_04
+00F3C8 func stage3_ghost_step_05
+00F40C func stage3_ghost_step_06
+00F446 func stage3_ghost_step_07
+00F4AA func stage3_ghost_step_08
+00F4E8 func stage3_ghost_step_09
+00F514 func stage3_ghost_step_10
+00F56A func stage3_ghost_step_11
+00F5A2 func stage3_ghost_step_12
+00F604 func stage3_ghost_step_13
+00F65A func stage3_ghost_step_14
+00F674 func stage3_ghost_step_15
+00F6B6 func stage3_ghost_step_16
+00F6DA func stage3_ghost_step_17
+00F746 func stage3_ghost_step_18
+00F760 func stage3_ghost_step_19
+00F798 func stage3_ghost_step_20
+00F802 func stage3_ghost_step_21
+00F840 func stage3_ghost_step_22
+00F85A func stage3_ghost_step_23
+00F882 func stage5_space_step_00
+00F8C0 func stage5_space_step_01
+00F8EA func stage5_space_step_02
+00F928 func stage5_space_step_03
+00F952 func stage5_space_step_04
+00F990 func stage5_space_step_05
+00F9CE func stage5_space_step_06
+00FA28 func stage5_space_step_07
+00FA76 func stage5_space_step_08
+00FA8A func stage5_space_step_09
+00FACA func stage5_space_step_10
+00FB02 func stage5_space_step_11
+00FB40 func stage5_space_step_12
+00FB9A func stage5_space_step_13
+00FBD0 func stage5_space_step_14
+00FC10 func stage5_space_step_15
+00FC4E func stage5_space_step_16
+00FC86 func stage5_space_step_17
+00FCC4 func stage5_space_step_18
+00FD1E func stage5_space_step_19
+00FD66 func stage5_space_step_20
+00FD82 func stage_script_lock_all_scroll
+00FEAE func stage2_football_step_11
+00FEB0 func ending_script_step_06
+00FEC4 func ending_script_step_00
+00FF08 func ending_script_step_01
+00FF46 func ending_script_step_02
+00FFA0 func ending_script_step_03
+00FFF2 func ending_script_step_04
+010006 func ending_script_step_05
+01001A func ending_script_step_07
+01002C func ending_script_step_08
+011E4E func obj_stage_start_banner
+
+# ---- Collision passes, player lifecycle, BG streaming, bosses, sprites, pinball, and bonus ----
 01A0A4 func run_collision_passes
 01A3A0 func run_object_pool_hitboxes
+01A47E func check_aabb_hitbox_pair
 01A540 func zero_all_object_slots
 01A672 func handle_player_join_requests
 01A708 func handle_player_respawn_requests
 01A788 func handle_player_continue_requests
 01A808 func update_player_continue_timers
+01A91A func init_player_lives_from_dsw
+01A93C func clear_player_state_struct
+01A972 func init_player_default_balls
+01A980 func reset_player_object_fields
+01AA9C func position_player_spawn_point
+01AD2A func set_player_palette_and_flags
+01AD62 func clear_object_header_fields
+01AD7E func clear_object_work_fields
 01AFBE func spawn_player_object
 01AFFE func fill_pf2_scroll_columns
 01B050 func fill_pf34_scroll_columns
 01B0A2 func stream_bg_tilemaps_on_scroll
 01B0F8 func update_pf2_scroll_strip
 01B138 func update_pf34_scroll_strip
+01B178 func copy_bg_tilemap_strip
+01BE6A func stage_boss_football
+01C33C func stage_boss_combat
+01C57C func stage_boss_aliens
+01C840 func stage_boss_ghost
+01CA2E func stage_boss_space
 025CA0 func build_sprite_ram_lists
 025EAC func clear_sprite_ram
+025F02 func emit_object_sprites
 026006 func build_sprite_ram_lists_gameplay
+0261F2 func emit_object_sprites_gameplay
 0271BE func set_object_facing_offset
 02BFEA func free_object_slot
+02EDC2 func stage_pinball_ctrl_football
+02FACC func stage_pinball_ctrl_combat
+030752 func stage_pinball_ctrl_aliens
+0313FE func stage_pinball_ctrl_ghost
+0320AC func stage_pinball_ctrl_space
 04AFE0 func run_stage_clear_bonus
+0635A4 func obj_cycle_bg_palette
+0635D6 func obj_cycle_sprite_palette
 
 # ---- Attract, title, main loop, HUD prompts, name entry, inputs, and boot ----
 067A8C func run_attract_demo
@@ -186,6 +374,7 @@
 06CF28 func draw_p1_hud_prompt
 06CFA0 func draw_p2_hud_prompt
 06D018 func draw_p3_hud_prompt
+06D65A func draw_hud_stage_timer_bar
 06DB6C func tick_hud_blink_timer
 06DBE8 func fade_out_pf1_screen
 06DCB4 func fade_in_pf1_screen
@@ -223,9 +412,12 @@ FEC020 var pf_enable_on_req u16
 FEC022 var pf_enable_off_req u16
 FEC028 var screen_shake_state u16
 FEC02A var scroll_override_state u16
+FEC030 var bonus_screen_mode_flag u16
 FEC03A var screen_shake_delta u32
+FEC040 var vblank_scroll_screen_flags u8
 FEC046 var rng_state u16
 FEC048 var active_object_pool_idx u16
+FEC06C var score_bcd_scratch u8
 FEC1C2 var stage_palette_index u16
 FEC1C4 var decimal_digit_buf u32
 FEC1C7 var credit_count u8
@@ -235,17 +427,26 @@ FEC540 var collision_ring_offset u16
 FEC544 var collision_origin_x u16
 FEC546 var collision_origin_y u16
 FEC54A var game_in_progress u16
+FEC550 var stage_clear_freeze_timer u16
 FEC552 var stage_timer_subtick u16
+FEC554 var stage_timer_bcd u16
 FEC558 var game_over_flag u16
+FEC55A var stage_clear_freeze_sub u16
+FEC55C var stage_time_limit_bcd u16
 FEC55E var stage_clear_flag u16
+FEC566 var stage_clear_delay_timer u16
 FEC56E var stage_clear_state_flags u8
 FEC570 var stage_theme_index u16
 FEC574 var bonus_stage_active u16
 FEC576 var bonus_stage_earned u16
+FEC57A var bonus_stage_transition_timer u16
 FEC57E var current_stage_index u16
+FEC584 var player_count_minus_one u16
 FEC58E var p1_input_lock_timer u16
 FEC590 var p2_input_lock_timer u16
 FEC592 var p3_input_lock_timer u16
+FEC594 var player_controls_locked u16
+FEC598 var boss_pause_flag u16
 FEC59C var active_player_count u16
 FEC5A8 var players_alive_mask u8
 FEC5A9 var players_joined_mask u8
@@ -267,6 +468,7 @@ FEC60A var scroll_lock_right u16
 FEC60C var stage_scroll_limit_x u16
 FEC60E var stage_scroll_min_y u16
 FEC610 var stage_scroll_max_y u16
+FEC612 var stage_hazard_flags u8
 FEC61A var scroll_mode_flags u8
 FEC61E var collision_pass_counter u16
 FEC620 var p1_object u16
@@ -275,25 +477,44 @@ FEC6E0 var p3_object u16
 FF2800 var p1_state u8
 FF2860 var p2_state u8
 FF28C0 var p3_state u8
+FF2922 var continue_timer_paused u16
+FF2926 var stage_player_palette_mask u16
+FF2928 var ending_mode_flag u16
 FF2953 var bg_tilemap_stream_flags u8
+FF2974 var boss_phase_id u16
+FF2976 var boss_hp_or_timer u16
+FF297A var boss_active_flag u16
+FF2A0E var stage_script_scroll_flag u16
+FF2A10 var stage_script_event_flag u16
+FF2A34 var stage_subevent_flag u16
+FF2AE0 var player_difficulty_scale u32
+FF2CD4 var primary_pool_enabled u16
+FF2D48 var hud_timer_tens_digit u16
+FF2D4A var hud_timer_ones_digit u16
 FF2D54 var hud_blink_counter u8
 FF2D55 var hud_blink_state u8
 FF2D58 var hud_display_mode_flags u16
+FF2D5A var hud_layer_flags_hi u8
+FF2D5B var hud_layer_flags_lo u8
 FF2D5C var screen_fade_active u16
+FF2D76 var player_special_mode_id u16
 FF2EC4 var start_buttons_held u32
 FF2EC8 var start_buttons_pressed u32
 FF2ECC var inputs_raw u32
 FF2ED0 var inputs_prev u32
 FF2ED4 var inputs_active u32
 FF8000 var total_vblank_count u32
+FF8004 var stage_countdown_frames u16
 FF8006 var dsw_sw2_latched u8
 FF8007 var dsw_sw1_latched u8
 FF8034 var stage_script_ptr u32
 FF803A var high_score_bcd u32
+FF903E var last_spawned_effect_ptr u32
 FF9042 var difficulty_speed_1x u16
 FF9044 var difficulty_speed_2x u16
 FF9046 var difficulty_speed_4x u16
 FF9048 var three_player_mode u8
+FF904C var camera_dx_for_bullets u32
 FF9050 var camera_dx_accum u32
 FF9054 var camera_x_last u32
 FF9058 var camera_dx_frame u32
@@ -306,6 +527,7 @@ FFA1B0 var common_credits_bcd u16
 FFA1B6 var p1_credits_bcd u16
 FFA1BC var p2_credits_bcd u16
 FFA1C2 var p3_credits_bcd u16
+FFA1D4 var title_credits_cached u16
 
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
