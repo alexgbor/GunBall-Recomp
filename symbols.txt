@@ -1512,6 +1512,346 @@ FF9F86 var title_sprite_vel_y u32
 FFA1C8 var coin_chute_1_counter u16
 FFA1CC var coin_chute_2_counter u16
 
+# ---- Remaining frontend.c functions (34: title DECO checks, logo placement, HUD helpers -> 100%) ----
+06BC54 func title_seq_a_deco_check_1
+06BC70 func title_seq_a_deco_check_2
+06BC8C func title_seq_a_deco_check_3
+06BCA6 func title_seq_a_scroll_step
+06C07C func title_seq_b_deco_check_1
+06C098 func title_seq_b_deco_check_2
+06C0B2 func title_seq_b_deco_check_3
+06C3B0 func title_seq_c_deco_check_1
+06C3CC func title_seq_c_deco_check_2
+06C782 func title_logo_spawn_check_0
+06C78E func title_logo_spawn_check_1
+06C7A4 func title_logo_spawn_check_2
+06C7BA func title_logo_spawn_check_3
+06C7D8 func title_logo_spawn_check_4
+06C7EE func title_logo_spawn_check_5
+06C80C func title_logo_spawn_check_6
+06C828 func title_logo_spawn_check_7
+06C928 func title_logo_place_piece_0
+06C942 func title_logo_place_piece_1
+06C95C func title_logo_place_piece_2
+06C976 func title_logo_place_piece_3
+06C990 func title_logo_place_piece_4
+06C9AA func title_logo_place_piece_5
+06DA96 func draw_hud_all_lives_balls
+06DAC4 func draw_hud_all_player_tags_a
+06DB00 func draw_hud_all_player_tags_b
+06DB3C func tick_hud_frame_counters
+06DB52 func tick_hud_sub_timer
+06DB86 func clear_pf1_full_screen
+06DBC2 func clear_hud_mode_bit14
+06DBD4 func clear_hud_mode_bit13
+06DD6A func draw_hud_stage_clear_msg
+06DF10 func draw_hud_player_headers_alt
+06E084 func draw_hud_continue_banner
+
+# ---- Remaining boss_ghost.c functions (19: Ghost Town boss helpers -> 100%) ----
+048940 func boss_ghost_check_phase_flags
+048982 func boss_ghost_tick_attack_timer
+048A14 func boss_ghost_pick_target_angle
+048A96 func boss_ghost_check_player_hit
+048E92 func boss_ghost_init_attack_wave
+049172 func boss_ghost_sync_part_sprite
+0491D0 func boss_ghost_spawn_subpart
+049284 func boss_ghost_hit_subpart
+049418 func boss_ghost_scan_player_shots
+049670 func boss_ghost_fire_timer_tick
+049C70 func boss_ghost_hand_timer_a
+049CB2 func boss_ghost_hand_attack_a
+04A024 func boss_ghost_eye_timer_tick
+04A112 func boss_ghost_pick_random_pos
+04A188 func boss_ghost_hand_timer_b
+04A1CA func boss_ghost_hand_attack_b
+04A3CA func boss_ghost_set_homing_vel
+04A3F2 func boss_ghost_update_phase_step
+04AC5C func boss_ghost_aim_player_y
+
+# ---- Remaining pinball.c functions (104: bumper/target/spinner helpers + 5 stage pinball controllers -> 100%) ----
+02DFB4 func pinball_bumper_clear_flag
+02DFC6 func pinball_bumper_init_lane
+02E084 func pinball_bumper_update_anim
+02E370 func pinball_target_clear_flag
+02E37C func pinball_target_init_lane
+02E42A func pinball_target_deco_check
+02E448 func pinball_target_update_anim
+02E5CC func pinball_spinner_update
+02E77E func pinball_lane_gate_check_a
+02EA12 func pinball_lane_gate_update
+02EC90 func pinball_lane_gate_check_b
+02ECE8 func pinball_lane_nop
+02ED1A func pinball_lane_load_coords
+02ED68 func pinball_lane_setup_table_a
+02ED94 func pinball_lane_setup_table_b
+02EDD4 func pinball_football_nop
+02EE4A func pinball_football_draw_entry_box
+02EECA func pinball_football_draw_entry_banner
+02F0A0 func pinball_football_clear_entry_box
+02F0EE func pinball_football_copy_lane_panel
+02F194 func pinball_football_draw_bonus_board
+02F46A func pinball_football_check_gate_reset
+02F4B4 func pinball_football_wait_lane_anim
+02F564 func pinball_football_advance_lane_progress
+02F62C func pinball_football_draw_result_box
+02F6AE func pinball_football_init_result_cursor
+02F6F6 func pinball_football_draw_result_score
+02F85A func pinball_football_clear_result_box
+02F8A8 func pinball_football_draw_exit_banner
+02F9F0 func pinball_football_check_gate_open
+02FA2A func pinball_football_stop_lane_vel
+02FA58 func pinball_football_tick_exit_timer
+02FA8A func pinball_football_finish_rowscroll
+02FADE func pinball_combat_nop
+02FB54 func pinball_combat_draw_entry_box
+02FBD4 func pinball_combat_draw_entry_banner
+02FDAA func pinball_combat_clear_entry_box
+02FDF8 func pinball_combat_draw_lane_panel
+02FEA6 func pinball_combat_draw_bonus_board
+030120 func pinball_combat_check_gate_reset
+03016A func pinball_combat_wait_lane_anim
+03021A func pinball_combat_advance_lane_progress
+0302E2 func pinball_combat_draw_result_box
+030364 func pinball_combat_init_result_cursor
+0303AC func pinball_combat_draw_result_score
+030518 func pinball_combat_clear_result_box
+030566 func pinball_combat_draw_exit_banner
+0306AE func pinball_combat_check_gate_open
+0306E8 func pinball_combat_stop_lane_vel
+030716 func pinball_combat_finish_exit
+030764 func pinball_aliens_nop
+0307DA func pinball_aliens_draw_entry_box
+03085A func pinball_aliens_draw_entry_banner
+030A30 func pinball_aliens_clear_entry_box
+030A7E func pinball_aliens_copy_lane_panel
+030B24 func pinball_aliens_draw_bonus_board
+030D9E func pinball_aliens_check_gate_reset
+030DE8 func pinball_aliens_wait_lane_anim
+030E98 func pinball_aliens_advance_lane_progress
+030F60 func pinball_aliens_draw_result_box
+030FE2 func pinball_aliens_init_result_cursor
+03102A func pinball_aliens_draw_result_score
+03118C func pinball_aliens_clear_result_box
+0311DA func pinball_aliens_draw_exit_banner
+031322 func pinball_aliens_check_gate_open
+03135C func pinball_aliens_stop_lane_vel
+03138A func pinball_aliens_tick_exit_timer
+0313BC func pinball_aliens_finish_rowscroll
+031410 func pinball_ghost_nop
+031486 func pinball_ghost_draw_entry_box
+031506 func pinball_ghost_draw_entry_banner
+0316DC func pinball_ghost_clear_entry_box
+03172A func pinball_ghost_copy_lane_panel
+0317D0 func pinball_ghost_draw_bonus_board
+031A4A func pinball_ghost_check_gate_reset
+031A94 func pinball_ghost_wait_lane_anim
+031B44 func pinball_ghost_advance_lane_progress
+031C0C func pinball_ghost_draw_result_box
+031C8E func pinball_ghost_init_result_cursor
+031CD6 func pinball_ghost_draw_result_score
+031E3A func pinball_ghost_clear_result_box
+031E88 func pinball_ghost_draw_exit_banner
+031FD0 func pinball_ghost_check_gate_open
+03200A func pinball_ghost_stop_lane_vel
+032038 func pinball_ghost_tick_exit_timer
+03206A func pinball_ghost_finish_rowscroll
+0320BE func pinball_space_nop
+032134 func pinball_space_draw_entry_box
+0321B4 func pinball_space_draw_entry_banner
+03238A func pinball_space_clear_entry_box
+0323D8 func pinball_space_copy_lane_panel
+03247E func pinball_space_draw_bonus_board
+0326F8 func pinball_space_check_gate_reset
+032742 func pinball_space_wait_lane_anim
+0327F2 func pinball_space_advance_lane_progress
+0328BA func pinball_space_draw_result_box
+03293C func pinball_space_init_result_cursor
+032984 func pinball_space_draw_result_score
+032AEA func pinball_space_clear_result_box
+032B38 func pinball_space_draw_exit_banner
+032C80 func pinball_space_check_gate_open
+032CBA func pinball_space_stop_lane_vel
+032CE8 func pinball_space_tick_exit_timer
+032D1A func pinball_space_finish_rowscroll
+
+# ---- Remaining attract.c functions (123: Ghost Town fx/orb/phantom + stage gate/pickup states -> 100%) ----
+067D04 func ghost_fx_nop
+067DE6 func ghost_fx_load_bg_pal_a
+067E14 func ghost_fx_cycle_bg_pal
+067E7A func ghost_fx_set_pal_flags_a
+067E86 func ghost_fx_set_pal_flags_b
+067E92 func ghost_fx_reset_kill_count
+067E9E func ghost_fx_init_vel_table
+067EBC func ghost_fx_set_front_depth
+067EC8 func ghost_fx_reset_depth
+067ED4 func ghost_fx_calc_diff_vel
+067EFE func ghost_fx_step_anim_vel
+067F9E func ghost_fx_clear_subflag
+067FA8 func ghost_fx_update_scroll_triggers
+068188 func ghost_fx_init_wave_rowscroll
+0681D2 func ghost_fx_step_wave_rowscroll
+06822E func ghost_fx_write_wave_rowscroll
+068294 func ghost_fx_animate_pal_scroll
+0682F4 func ghost_fx_load_spr_pal_a
+068312 func ghost_fx_update_flash_timer
+068356 func ghost_fx_load_spr_pal_b
+0685E6 func ghost_fx_fade_spr_pal_entry
+06862A func ghost_fx_load_bg_pal_b
+06864E func ghost_fx_load_bg_pal_c
+06868E func ghost_fx_spawn_wave_00
+0686F4 func ghost_fx_spawn_wave_01
+068736 func ghost_fx_spawn_wave_02
+068778 func ghost_fx_spawn_wave_03
+0687C2 func ghost_fx_spawn_wave_04
+06880C func ghost_fx_spawn_wave_05
+068842 func ghost_fx_spawn_wave_06
+068878 func ghost_fx_spawn_wave_07
+0688AE func ghost_fx_spawn_wave_08
+0688E4 func ghost_fx_spawn_wave_09
+06891A func ghost_fx_spawn_wave_10
+06895A func ghost_fx_spawn_wave_11
+06899A func ghost_fx_spawn_wave_12
+0689DA func ghost_fx_spawn_wave_13
+068A24 func ghost_fx_spawn_wave_14
+068A8A func ghost_fx_spawn_wave_15
+068AE0 func ghost_fx_wait_wave_clear
+068B28 func ghost_orb_nop
+068BAA func ghost_orb_move_dir_0
+068BCC func ghost_orb_move_dir_1
+068BEE func ghost_orb_move_dir_2
+068C10 func ghost_orb_move_dir_3
+068C32 func ghost_orb_check_bounds
+068C5C func ghost_orb_steer_x_a
+068C7A func ghost_orb_steer_x_a_commit
+068CA0 func ghost_orb_steer_x_b
+068CBE func ghost_orb_steer_x_b_commit
+068CE4 func ghost_orb_step_vel
+068D0E func ghost_orb_clear_vel
+068D1C func ghost_orb_wait_timer
+068D50 func ghost_orb_aim_vel
+068D82 func ghost_orb_anim_a
+068D9A func ghost_orb_check_pos_a
+068DB6 func ghost_orb_anim_b
+068DD2 func ghost_orb_idle
+068DDC func ghost_orb_check_pos_b
+068E66 func ghost_orb_spawn_sub_a
+068E70 func ghost_orb_spawn_sub_b
+068E7A func ghost_orb_spawn_sub_c
+068E8E func ghost_orb_anim_c
+068EBC func ghost_orb_check_hit
+068F06 func ghost_orb_anim_d
+068F36 func ghost_orb_timer_a
+068F4A func ghost_orb_chase_step
+068F76 func ghost_orb_timer_b
+068F8C func ghost_orb_check_pos_c
+068FAA func ghost_orb_anim_e
+06900E func ghost_phantom_nop
+069010 func ghost_phantom_check_parent
+069084 func ghost_phantom_init_vel_a
+069108 func ghost_phantom_init_pos_a
+06916C func ghost_phantom_orbit_step
+069222 func ghost_phantom_init_pos_b
+069286 func ghost_phantom_calc_diff_vel
+0692A6 func ghost_phantom_aim_player
+069356 func ghost_phantom_timer_a
+06936A func ghost_phantom_timer_b
+06939A func ghost_phantom_track_player
+06948C func ghost_phantom_anim_a
+06951E func ghost_phantom_check_dir
+06955E func ghost_phantom_tick_flag
+06956A func ghost_phantom_sync_pos
+069580 func ghost_phantom_check_range
+0695C4 func ghost_phantom_reset_depth_a
+0695DE func ghost_phantom_check_phase
+0695F2 func ghost_phantom_dispatch_aim
+069610 func ghost_phantom_calc_aspect_aim
+069686 func ghost_phantom_calc_direct_aim
+0696FC func ghost_phantom_update_depth
+06970E func ghost_phantom_set_state_10
+06971E func ghost_phantom_reset_depth_b
+069730 func ghost_phantom_set_state_20
+069740 func ghost_phantom_reset_depth_c
+069752 func ghost_phantom_step_diff_vel
+06978A func ghost_phantom_reset_depth_d
+06979C func ghost_phantom_tick_wait
+0697BC func ghost_phantom_anim_b
+06986C func ghost_phantom_anim_c
+069922 func ghost_phantom_check_reaim
+069948 func ghost_phantom_reaim_player
+0699DA func ghost_phantom_aim_heading
+069A1E func ghost_phantom_move_arc
+069AE0 func ghost_phantom_step_vel
+069B46 func ghost_phantom_check_hit
+069C98 func ghost_phantom_anim_dir_0
+069CF8 func ghost_phantom_anim_dir_1
+069D58 func ghost_phantom_anim_dir_2
+069DB8 func ghost_phantom_anim_dir_3
+069E18 func ghost_phantom_anim_death
+069F4E func stage_gate_init_a
+069F78 func stage_gate_wait_scroll_y
+069F9C func stage_gate_check_parent
+069FCE func stage_gate_init_b
+069FFE func stage_gate_wait_scroll_dx_a
+06A048 func stage_gate_init_c
+06A078 func stage_gate_wait_scroll_dx_b
+06A17A func stage_pickup_set_state_70
+06A188 func stage_pickup_scroll_down
+06A18E func stage_pickup_nop
+06A1DE func stage_pickup_scroll_up
+
+# ---- Additional verified Work RAM variables (50: title, HUD, pinball, bosses, scroll, coins) ----
+FEC00A var vblank_scroll_pf2_x u16
+FEC010 var pf12_override_scroll_y u16
+FEC012 var pf12_override_scroll_x u16
+FEC03E var pf12_scroll_disable_flag u8
+FEC1D6 var logo_scroll_pos_x u16
+FEC3B7 var pinball_rowscroll_state_1 u8
+FEC3B8 var pinball_rowscroll_state_2 u8
+FEC3B9 var pinball_rowscroll_state_3 u8
+FEC534 var collision_rle_ptr_a u32
+FEC538 var collision_rle_ptr_b u32
+FEC59E var player_blink_phase u16
+FEC5B8 var player_ball_bounce_cooldown u16
+FEC5F6 var collision_scroll_dx u16
+FEC614 var stage_vertical_scroll_flag u16
+FEC628 var p1_pos_y u16
+FEC6CE var p2_control_flags u8
+FEC72E var p3_control_flags u8
+FF2826 var p1_balls_count u16
+FF292C var player_spawn_anchor_x u16
+FF2992 var boss_mid_alert_flag u16
+FF2A15 var early_enemy_counter u8
+FF2A3C var heavy_boss_vel_x u32
+FF2A54 var heavy_boss_part_ptr u32
+FF2A76 var heavy_boss_subphase u16
+FF2A8E var heavy_boss_fire_timer u16
+FF2A98 var heavy_boss_target_y u16
+FF2AA6 var heavy_boss_step_flag u16
+FF2AE8 var bonus_slot_reel_mask u8
+FF2AE9 var bonus_slot_spin_mask u8
+FF2AF8 var bonus_slot_p1_rank u8
+FF2C82 var combat_boss_timer u16
+FF2D3A var aliens_boss_body_ptr u32
+FF2D4C var hud_p1_status_timer u16
+FF2D50 var hud_p3_status_timer u16
+FF2D66 var space_boss_part_ptr_0 u32
+FF2D6A var space_boss_part_ptr_1 u32
+FF2D6E var space_boss_part_ptr_2 u32
+FF2D72 var space_boss_done_flag u16
+FF2D98 var space_ending_flags u8
+FF904A var pf34_control_31000a_shadow u16
+FF98CB var aliens_boss_anim_timer u8
+FF9F40 var high_score_timer u16
+FF9F66 var title_anim_wait_frames u16
+FF9F92 var title_seq_a_timer u16
+FF9F94 var title_seq_b_timer u16
+FF9F96 var title_seq_c_timer u16
+FF9FB0 var title_seq_d_timer u16
+FFA1D2 var credit_spend_scratch_hi u8
+FFA1D3 var credit_spend_scratch_lo u8
+FFA1D8 var total_coins_inserted u16
+
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
 000992 code attract_loop
