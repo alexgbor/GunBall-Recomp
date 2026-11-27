@@ -11,7 +11,9 @@ m68000/decompile.py; the board's memory map). Its usage is the core's:
   python tools/decompile.py            src/ (game.h, ram.h, table.c and the functions' files)
   python tools/decompile.py --check    what does not lift
 src/ is the game's code translated from the user's own ROM: it is git-ignored and never redistributed.
-Same wrapper as DonPachi Recomp's and tmntarcade-decomp's tools/decompile.py.
+Same wrapper as DonPachi Recomp's and tmntarcade-decomp's tools/decompile.py, with one addition: tools/branch_tables.py
+teaches the core's decompiler the calls into tables of BRA through an indexed register (installed here, before the
+core runs; tools/core itself is not changed).
 """
 import runpy
 import sys
@@ -19,5 +21,11 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
+
+import game_profile  # noqa: E402  (the core's modules after it: game_profile puts tools/core first)
+import branch_tables  # noqa: E402
+
+# the calls into tables of BRA through an indexed register, which the core's decompiler does not follow by itself
+branch_tables.install(game_profile.rom.build_program(game_profile.rom.load_set(game_profile.ROOT / "rom")))
 sys.argv[0] = str(TOOLS / "core" / "decompile.py")
 runpy.run_path(str(TOOLS / "core" / "decompile.py"), run_name="__main__")

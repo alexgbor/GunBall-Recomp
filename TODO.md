@@ -61,13 +61,17 @@ block starts with `m68k_block(cycles)`), not in `translate.py`: as DonPachi Reco
 the decompiler's C, timed, and that C is checked against gref (M6's readable names come on top of it).
 
 - [~] `tools/decompile.py` (the core's `decompile.py` with `DECOMPILER = "m68000.decompile"`, `TIMING_MODEL`,
-      `FRAME_WAIT` 00022A) into `src/`: `--check` walks 3920 functions (25735 blocks); 35 problems left (25 calls
-      through `jsr (An,Dn.w)` to tables the analysis does not find, 9 functions that set or leave the stack pointer
-      as the C cannot follow, one target that is no code)
+      `FRAME_WAIT` 00022A) into `src/`: `--check` walks every function the analysis finds; 9 problems left, all
+      functions that set or leave the stack pointer as the C cannot follow (00A340, 04E0CA, 055782, 05AF1A, 05B19E,
+      067AA4, 06B86C, 074AC2, 077C90 the reset)
+- [x] The tables of BRA the program calls into through an indexed register (`jsr (A6,D0.w)`): their slots as code
+      in symbols.txt (`tools/find_branch_tables.py`), the decompiler taught their targets (`tools/branch_tables.py`,
+      installed by `tools/decompile.py`)
 - [x] The protection's traps (`tools/protection_traps.py`): the program checks its ROM (140 places) and the DECO
       146's answers and on a difference branches into the middle of an instruction or into data; the core's tools
-      see those branches (276 into instructions or data, 275 to no instruction) go to themselves, proven never
-      taken for the ROM's (the ROM holds the value compared), never taken in gref's runs for the others. The
+      see those branches (295 into instructions or data, 294 to no instruction) go to themselves, proven never
+      taken for the ROM's (the ROM holds the value compared), never taken in gref's runs for the others (a target
+      gref executes is never taken for a trap: the game hides instructions inside others on purpose too). The
       disassembler still matches MAME's at every offset
 - [ ] symbols.txt's tables bounded where the analysis reads past a 0 (00AB72 done)
 - [ ] The runtime (`runtime/`): the bus, the work RAM, the DECO 146, the IRQ 6 and its ack, the DMA triggers, the
