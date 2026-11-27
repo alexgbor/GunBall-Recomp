@@ -65,3 +65,7 @@
 01A098 code branch_01A094_01
 01A09C code branch_01A094_02
 01A0A0 code branch_01A094_03
+
+# Tables of code addresses the analysis reads past their end (a 0 ends them: the analysis takes a 0 for an unused
+# entry and goes on into data)
+00AB72 data handlers_ab72 record=4 code=0 count=11    # by ($44,A0), from 00C8F6

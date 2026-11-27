@@ -54,10 +54,22 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       update)
 - [ ] Coverage of the program ROM: every address the reference runs is found statically
 
-## M2. The translation (the program as C, an instruction at a time)
+## M2. The program as timed C
 
-- [ ] `translate.py` (the core's `m68000/translate.py`, `TIMING_MODEL`: every instruction's cycles and interrupt
-      point, as DonPachi's slowdown) into `build/generated/program`
+The core's timing-model branch counts the cycles in its decompiler (`m68000/function.py`, `TIMING_MODEL`: every
+block starts with `m68k_block(cycles)`), not in `translate.py`: as DonPachi Recomp, the program goes straight to
+the decompiler's C, timed, and that C is checked against gref (M6's readable names come on top of it).
+
+- [~] `tools/decompile.py` (the core's `decompile.py` with `DECOMPILER = "m68000.decompile"`, `TIMING_MODEL`,
+      `FRAME_WAIT` 00022A) into `src/`: `--check` walks 3920 functions (25735 blocks); 35 problems left (25 calls
+      through `jsr (An,Dn.w)` to tables the analysis does not find, 9 functions that set or leave the stack pointer
+      as the C cannot follow, one target that is no code)
+- [x] The protection's traps (`tools/protection_traps.py`): the program checks its ROM (140 places) and the DECO
+      146's answers and on a difference branches into the middle of an instruction or into data; the core's tools
+      see those branches (276 into instructions or data, 275 to no instruction) go to themselves, proven never
+      taken for the ROM's (the ROM holds the value compared), never taken in gref's runs for the others. The
+      disassembler still matches MAME's at every offset
+- [ ] symbols.txt's tables bounded where the analysis reads past a 0 (00AB72 done)
 - [ ] The runtime (`runtime/`): the bus, the work RAM, the DECO 146, the IRQ 6 and its ack, the DMA triggers, the
       board's time (14 MHz, MAME's 58 Hz frame)
 - [ ] `gb_headless`: the translation against gref, frame by frame (state, bus at the IRQs), every script
