@@ -1,6 +1,84 @@
 # Gun Ball (gunball): the 68000 program's names. Addresses and names only: nothing from the ROM.
-# Format (tools/core/disassemble.py load_symbols): ADDRESS func|code|data NAME [layout]; code lines are entry points
-# the static analysis cannot reach by itself (jumps through registers), data lines tables of code addresses.
+# Format (tools/core/disassemble.py load_symbols / load_names):
+#   ADDRESS func|code|data NAME [layout]
+#   ADDRESS var|io NAME TYPE
+
+# ---- Core vectors, boot, VBLANK, main loop, DECO 146 I/O, and state/stage routines ----
+000100 func trap_halt
+000108 func unused_irq_rte
+00015A func vblank_irq6
+00021C func wait_vblank_and_check_start
+0002E0 func wait_vblank_simple
+0004F4 func vblank_commit_scroll
+000662 func vblank_update_pf_enable
+0006B6 func vblank_screen_shake
+000814 func vblank_scroll_override
+000936 func copy_palette_block
+000942 func init_game_defaults
+000AC0 func copy_tilemap_rect
+000AD2 func next_rng
+000AE4 func send_sound_command
+007900 func init_stage_collision
+00794C func update_stage_tilemap_scroll
+007E98 func lookup_collision_tile
+0093A2 func init_stage_priority20_a
+009D2A func init_stage_space_station
+00E428 func dispatch_game_state
+067A8C func run_attract_demo
+077108 func poll_start_buttons
+07717E func update_player_inputs
+077186 func read_player_inputs
+0771DE func read_attract_demo_inputs
+07737E func poll_coins_and_credits
+077BD2 func spend_one_credit_bcd
+077C0A func spend_two_credits_bcd
+077C42 func tick_coin_lockout_timer
+077C90 func boot_reset
+
+# ---- Key hardware registers (DE-0358-3 + DECO 146) ----
+320000 io video_priority_reg u16
+320004 io vblank_irq6_ack u16
+350000 io sprite1_dma_trigger u16
+370000 io sprite2_dma_trigger u16
+390008 io palette_dma_trigger u16
+FF404C io deco146_system_port u16
+FF4260 io deco146_sound_latch u16
+FF4582 io deco146_inputs_port u16
+FF4672 io deco146_dsw_port u16
+
+# ---- Key Work RAM variables (verified against src/ and runtime dumps) ----
+FEC000 var vblank_frame_count u16
+FEC002 var vblank_ready_flag u16
+FEC020 var pf_enable_on_req u16
+FEC022 var pf_enable_off_req u16
+FEC028 var screen_shake_state u16
+FEC02A var scroll_override_state u16
+FEC03A var screen_shake_delta u32
+FEC046 var rng_state u16
+FEC1C7 var credit_count u8
+FEC540 var collision_ring_offset u16
+FEC54A var game_in_progress u16
+FEC5BA var camera_scroll_y u16
+FEC5BE var camera_scroll_x u16
+FF2EC4 var start_buttons_held u32
+FF2EC8 var start_buttons_pressed u32
+FF2ECC var inputs_raw u32
+FF2ED0 var inputs_prev u32
+FF2ED4 var inputs_active u32
+FF8000 var total_vblank_count u32
+FF8006 var dsw_sw2_latched u8
+FF8007 var dsw_sw1_latched u8
+FF803A var high_score_bcd u32
+FF9048 var three_player_mode u8
+FF9060 var state_table_ptr u32
+FF9064 var state_index u16
+FF98AE var sprite1_dma_val u16
+FF98B0 var sprite2_dma_val u16
+FF9DDE var attract_demo_active u16
+FFA1B0 var common_credits_bcd u16
+FFA1B6 var p1_credits_bcd u16
+FFA1BC var p2_credits_bcd u16
+FFA1C2 var p3_credits_bcd u16
 
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)

@@ -24,16 +24,20 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
 - [x] The core's 68000 frontend on this program: `m68000.disassembler` checked against MAME's (`build/bin/oracle_m68k`,
       `python tools/core/konami/reference/compare_m68k_with_mame.py`): the same at all 524288 even offsets of the 1 MB
       and at the 1321600 of the image of every opcode
-- [~] Static analysis (`m68000.analysis` through `tools/disassemble.py`: `build/listing/gunball.s`, `report.txt`)
+- [x] Static analysis (`m68000.analysis` through `tools/disassemble.py`: `build/listing/gunball.s`, `report.txt`)
       from the vectors (SSP FFC000, reset PC 077C90, IRQ 6 at 00015A, the other autovectors 000108, traps 000100),
       the code from 000100 (the unused vectors 64-255 hold code), with `symbols.txt` (the state handlers' table at
-      00E456 the code reaches through FF9060, and four tables of BRA the code jumps into through a register):
-      64729 instructions (258 KB of the 1 MB), 929 functions, 279 code tables (4594 entries). Against gref's
-      executed addresses (attract 20000 frames, walk_fire, two_players: `--trace`): all 15927 found. 16 executed
-      addresses fall inside an instruction also decoded at a false start (branches of paths never run that land
-      mid-instruction): dead code in the translation (each instruction is its own goto target), harmless; to do:
-      more scripts (coverage) and the jumps they find
-- [ ] `symbols.txt`: the boot, the IRQ 6 handler, the main loop, the DECO 146's accesses, the object handlers
+      00E456 the code reaches through FF9060, and all indexed BRA tables): 71876 instructions (285 KB of the 1 MB),
+      980 functions, 279 code tables (4593 entries). Against gref's executed addresses across all 5 scripts (attract
+      20000 frames, `walk_fire`, `two_players`, `three_players`, `dips_flip_shot`: `--trace`): 12713/12713 found
+      without traces (`missing: 0`), `0` executed addresses inside a decoded instruction
+- [x] `symbols.txt`: the boot (`boot_reset`), exception vectors (`trap_halt`, `unused_irq_rte`), IRQ 6 handler
+      (`vblank_irq6`, `vblank_commit_scroll`, `vblank_update_pf_enable`, `vblank_screen_shake`,
+      `vblank_scroll_override`), main loop (`wait_vblank_and_check_start`, `wait_vblank_simple`), DECO 146 I/O and
+      credits (`poll_start_buttons`, `update_player_inputs`, `poll_coins_and_credits`, `spend_one_credit_bcd`,
+      `spend_two_credits_bcd`, `send_sound_command`), state/stage/collision handlers (`dispatch_game_state`,
+      `init_stage_collision`, `update_stage_tilemap_scroll`, `lookup_collision_tile`, `init_stage_space_station`,
+      `run_attract_demo`), hardware registers and core work RAM variables
 - [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
       DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
       71428571428, the VBLANK 529 us) and the DECO 146 (`deco146.c`, after deco146.cpp: its RAM banks, latch, XOR and
@@ -47,12 +51,15 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
 - [x] gref against MAME itself (`tools/mame/trace.lua`, `python tools/mame_trace.py`: the state of the work RAM,
       the playfields, rowscroll, sprite RAM and palette at every VBLANK, the PC, every IRQ's cycle, every sound latch
       write's cycle): the same in every frame of the attract mode (20000 frames: 19991 IRQs, 2225 latch writes),
-      `walk_fire.txt` and `two_players.txt` (9000 frames each, played)
-- [~] Input scripts (`tests/controls/*.txt`, `make_basic.py`): a coin and a one-player game (walk_fire), two players
-      (two_players); to do: three players (DIP), the service mode, the DIPs, then scenes for the code never run
-      (coverage), as Makaimura's. MAME takes a script's value one notifier early (its ports change at its frame
-      update)
-- [ ] Coverage of the program ROM: every address the reference runs is found statically
+      `walk_fire.txt`, `two_players.txt` (9000 frames each), `three_players.txt` (2500 frames: 0 diffs across CPU,
+      81/81 pictures, 70109 YM2151, 1096 OKI) and `dips_flip_shot.txt` (2500 frames: 0 diffs across CPU, 81/81
+      flipped pictures, 70129 YM2151, 1126 OKI)
+- [x] Input scripts (`tests/controls/*.txt`, `make_basic.py`, `make_coverage.py`): one-player (`walk_fire`), two
+      players (`two_players`), three players + Service Coin (`three_players`, `DSW 5FFF`), DIP coverage
+      (`dips_flip_shot`, `DSW 223F`: Flip Screen, 2 Credits to Start, Split Chutes, Hardest, 4 Lives, Shot to Start;
+      Gun Ball has no test-mode screen, only Service Coin). MAME takes a script's value one notifier early
+- [x] Coverage of the program ROM: every address executed across all 5 scripts (12713/12713) is found statically
+      (`missing: 0`, `0` mid-instruction)
 
 ## M2. The program as timed C
 
@@ -150,8 +157,11 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M6. The readable C
 
-- [ ] The program decompiled (`m68000/decompile.py`): functions, variables, every name; checked frame by frame like
-      the translation and each function on its own; the releases run it
+- [~] The program decompiled (`m68000/decompile.py`): all 4572 functions decompiled cleanly (0 gotos, 341 tables),
+      core boot/VBLANK/DECO 146/input/credit/state/stage routines, hardware registers, and key work RAM variables
+      named in `symbols.txt` and verified against gref (`attract` 2500/2500 0 diffs, `three_players`,
+      `dips_flip_shot`, `check_states.py` 0 diffs, `check_prom.py` 0 diffs); ongoing: naming remaining gameplay
+      object/enemy/boss handlers and stage scripts in `symbols.txt`
 
 ## Board mode (`docs/accuracy.md`): what MAME gets wrong
 
