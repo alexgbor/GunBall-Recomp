@@ -1075,6 +1075,443 @@ FF8038 var next_object_uid u16
 FF98C2 var aliens_boss_angle_idx u8
 FF9F72 var title_intro_skip_flag u8
 
+# ---- Complete engine_mid, stage_scripts, players, ui_pf1, attract demo, and frontend HUD/title ----
+0042B0 func load_sprite_palette_range
+00433E func football_bumper_nop_a
+004340 func football_bumper_spring_a
+0043AE func football_bumper_init_a
+004410 func football_bumper_init_b
+00446E func football_bumper_spring_b
+0044E8 func football_bumper_recoil_a
+00451C func football_bumper_check_hit
+00456A func football_bumper_recoil_b
+0045A4 func football_bumper_hit_flash
+004656 func football_bumper_init_c
+0046A8 func football_bumper_spring_c
+004700 func football_bumper_nop_b
+004702 func football_bumper_init_subevent
+004764 func football_bumper_spring_d
+0047D2 func football_bumper_recoil_c
+004802 func football_bumper_recoil_d
+00483C func football_bumper_recoil_e
+0048AE func football_bumper_anim_a
+004910 func football_bumper_anim_b
+004972 func football_bumper_anim_c
+0049CA func football_bumper_scroll_trigger
+004A52 func football_bumper_spring_x_timer
+004B60 func spring_damped_timer_tick
+004C3E func step_angle_8dir
+004C72 func step_angle_4dir
+004DC2 func ui_effect_0228_nop
+004DE4 func ui_effect_0228_init_down
+004E2E func ui_effect_0228_init_right
+004E78 func ui_effect_0228_init_left
+004EC2 func ui_effect_0228_set_vel
+004F04 func ui_effect_0228_update_ai
+00507A func ui_effect_0228_chase_player
+00511C func ui_effect_0228_apply_speed
+005152 func ui_effect_0228_move_anim
+00578C func draw_pf1_glyph_2x2
+0059CC func draw_pf1_tiles_at_cursor
+0059EA func draw_pf1_tiles_loop
+0059FE func draw_pf1_char_at_cursor
+005A1C func draw_pf1_char_2x2
+005A5E func draw_pf1_text_row
+005B14 func draw_pf1_small_char_at_cursor
+005C1E func draw_pf1_decimal_at_cursor
+005C62 func draw_bcd_8digits
+005DC8 func draw_bcd_hi_nibble
+005E06 func draw_bcd_hi_nibble_short
+005E26 func draw_bcd_lo_nibble
+005E64 func draw_bcd_score_8digits
+005EE6 func draw_bcd_score_prefixed
+005F84 func draw_bcd_score_at_pos
+006098 func draw_bcd_single_digit
+0060B2 func clear_pf1_row_tiles
+0060E0 func draw_bcd_padded_score
+00621A func draw_hud_digits_dispatch
+006286 func draw_hud_digits_8
+006306 func draw_hud_digits_4
+006348 func draw_hud_digits_2
+00636A func draw_hud_digits_1
+00638C func update_pf1_rowscroll_fx
+0063B0 func pf1_rowscroll_fx_nop
+0063B2 func pf1_rowscroll_fx_mode_a
+0063C8 func pf1_rowscroll_fx_mode_b
+0063E2 func reset_pf1_rowscroll_states
+0063F4 func step_pf1_rowscroll_offsets
+00642C func clear_pf1_top_row_tiles
+006448 func clear_pf1_rowscroll_buf
+00645A func apply_pf1_rowscroll_table
+006494 func draw_pf1_scrolling_banner
+006524 func init_pf1_rowscroll_entry
+006550 func update_pf1_rowscroll_entry
+00663E func step_object_anim_secondary
+0067CA func apply_enemy_player_hit
+006816 func enemy_damage_check_v1
+006844 func enemy_damage_apply_v1
+0068BA func enemy_damage_check_v2
+0068E8 func enemy_damage_apply_v2
+00690A func enemy_damage_drop_v2a
+006948 func enemy_damage_drop_v2b
+0069C8 func enemy_damage_check_v3
+0069F6 func enemy_damage_apply_v3
+006A78 func enemy_damage_check_v4
+006AA6 func enemy_damage_apply_v4
+006B28 func enemy_damage_check_v5
+006B56 func enemy_damage_apply_v5
+006B78 func enemy_damage_drop_v5_1p
+006BC2 func enemy_damage_drop_v5_mp
+006C4E func enemy_damage_check_v6
+006C7C func enemy_damage_apply_v6
+006CA2 func enemy_damage_drop_v6_1p
+006CEC func enemy_damage_drop_v6_mp
+006D38 func enemy_damage_drop_v7
+006E84 func enemy_damage_check_v8
+006EB2 func enemy_damage_drop_table_v8
+006EFC func enemy_damage_check_v9
+006F2A func enemy_damage_apply_v9
+006F34 func enemy_damage_hit_v9
+006F96 func enemy_damage_mp_scale_v9
+00700E func enemy_damage_check_v10
+00703C func enemy_damage_apply_v10
+00716E func pick_random_drop_tier
+0071CC func check_killer_player_slot
+007448 func extract_hit_weapon_power
+00757C func find_player_in_radius
+00761A func test_point_in_box
+00766C func get_killer_weapon_id
+007682 func calc_collision_direction
+0076BE func calc_object_heading_vector
+0076D6 func check_object_wall_flag
+0076E4 func resolve_object_wall_bounce
+007744 func find_nearest_player_alt
+00780E func calc_distance_between_objects
+007872 func tick_object_anim_and_check
+00788E func apply_object_anim_frame
+007AB6 func scroll_collision_col_left
+007B1E func scroll_collision_col_right
+007BC6 func decompress_collision_col_a
+007C1E func decompress_collision_col_b
+007C78 func read_collision_rle_a
+007C96 func read_collision_rle_b
+007CE0 func check_bg_collision_primary
+007CF0 func check_bg_collision_enemies
+007D00 func check_bg_collision_extra
+007D4E func check_bg_collision_pickups
+007D5E func check_bg_collision_bullets_a
+007D6E func check_bg_collision_bullets_b
+007D7E func check_bg_collision_shots
+007D8E func check_bg_collision_overlay
+007D9E func check_bg_collision_projectiles
+007DDA func check_pool_bg_collision_loop
+007F76 func lookup_collision_cell_ptr
+008066 func resolve_bg_collision_step_a
+0080A6 func lookup_collision_cell_xy
+0080F0 func resolve_bg_collision_step_b
+00817C func dispatch_bg_collision_type
+008318 func query_bg_collision_at_point
+00C144 func player_update_aim_lock
+00C17A func player_update_walk_anim
+00C2EA func player_state_nop_14
+00C2EC func player_state_nop_15
+00C2EE func player_state_nop_16
+00C2F0 func player_state_falling_loop
+00C352 func player_state_falling_land
+00C388 func player_state_knockback_00_init
+00C39A func player_state_knockback_00_step
+00C3D4 func player_state_knockback_01_init
+00C3E6 func player_state_knockback_01_step
+00C420 func player_state_knockback_02_init
+00C432 func player_state_knockback_02_step
+00C46C func player_state_knockback_03_init
+00C47E func player_state_knockback_03_step
+00C4B8 func player_state_knockback_04_init
+00C4CA func player_state_knockback_04_step
+00C504 func player_state_knockback_05_init
+00C516 func player_state_knockback_05_step
+00C550 func player_state_knockback_06_init
+00C562 func player_state_knockback_06_step
+00C59C func player_state_knockback_07_init
+00C5AE func player_state_knockback_07_step
+00C5E8 func player_state_knockback_08_init
+00C5FA func player_state_knockback_08_step
+00C634 func player_state_knockback_09_init
+00C646 func player_state_knockback_09_step
+00C680 func player_state_knockback_10_init
+00C692 func player_state_knockback_10_step
+00C6CC func player_state_knockback_11_init
+00C6DE func player_state_knockback_11_step
+00C718 func player_state_knockback_12_init
+00C72A func player_state_knockback_12_step
+00C764 func player_state_knockback_13_init
+00C776 func player_state_knockback_13_step
+00C7B0 func player_state_knockback_14_init
+00C7C2 func player_state_knockback_14_step
+00C7FC func player_state_knockback_15_init
+00C80E func player_state_knockback_15_step
+00C848 func player_state_knockback_recover
+00C868 func player_state_knockback_bounce
+00C89C func player_state_invuln_recover
+00C8E6 func player_spawn_death_effect
+00C9C6 func fire_player_weapon_rapid
+00CB24 func fire_player_weapon_flame
+00CBA4 func fire_player_weapon_laser
+00CC50 func player_check_idle_transition
+00CCAC func player_step_ball_charge_anim
+00CCEC func player_toggle_ball_flash
+00CD88 func player_apply_ball_friction
+00CDFC func player_ball_check_hit_wall
+00CE28 func player_ball_clamp_velocity
+00CE6E func player_ball_predict_pos
+00CF1E func player_ball_apply_steer
+00CF6E func player_ball_bounce_screen_edges
+00D0F4 func player_ball_check_stuck
+00D14E func player_poll_ball_trigger_btn
+00D28A func player_despawn_self
+00DF6A func cull_object_offscreen_xy
+00DFCE func cull_object_offscreen_both
+00DFE0 func cull_object_offscreen_masked
+00DFFA func cull_object_offscreen_x
+00E032 func cull_object_offscreen_y
+00E068 func check_object_onscreen_margin
+00E0C6 func dispatch_object_special_zone_a
+00E10C func dispatch_object_special_zone_b
+00E15E func warp_object_special_zone_a
+00E182 func warp_object_special_zone_b
+00E1A6 func clamp_object_special_zone_a
+00E20A func clamp_object_special_zone_b
+00E26E func update_object_space_gravity
+00FD96 func stage4_enter_vertical_shaft_up
+00FDD6 func stage4_enter_vertical_shaft_down
+00FE06 func stage3_enter_upper_mansion
+00FE3E func stage_enter_boss_corridor
+00FE58 func stage_advance_state_24
+00FE62 func stage5_enter_space_gravity_zone
+011E5E func stage_banner_nop
+011F24 func stage_banner_s2_football_init
+011F58 func stage_banner_s2_football_anim
+011FDC func stage_banner_s1_combat_init
+012010 func stage_banner_s1_combat_anim
+012088 func stage_banner_s4_aliens_init
+0120BC func stage_banner_s4_aliens_anim
+01213C func stage_banner_s3_ghost_init
+012170 func stage_banner_s3_ghost_anim
+0121E4 func stage_banner_s5_space_init
+012218 func stage_banner_s5_space_anim
+01ADF4 func trigger_stage_start_jingle
+01AE98 func reset_player_stage_score_slot
+01AEDE func handle_bonus_stage_join_in
+01AF4E func init_player_for_bonus_join
+01B1CE func stream_bg_column_right
+01B1FC func stream_bg_column_left
+01B22A func stream_bg_row_top
+01B258 func stream_bg_row_bottom
+067BBC func select_attract_demo_recording
+067BE2 func setup_attract_demo_ghost_2p
+067BFE func setup_attract_demo_ghost_3p
+067C1A func setup_attract_demo_space_2p
+067C36 func setup_attract_demo_space_3p
+067C52 func init_attract_demo_players
+06A1F4 func update_player_continue_ui
+06A2E2 func step_player_continue_cursor
+06A334 func poll_player_continue_confirm
+06A3B4 func draw_player_continue_box
+06A704 func update_high_score_table_frame
+06A9C0 func scroll_high_score_table_bg
+06AB36 func init_high_score_table_objects
+06AB6A func draw_high_score_table_rows
+06ABF2 func init_high_score_table_state
+06AEB8 func insert_score_into_high_scores
+06AEF6 func find_high_score_rank
+06AF36 func copy_high_score_initials
+06AF72 func compare_high_score_entry
+06AF88 func sort_high_score_table
+06B13E func load_default_high_scores
+06B3DC func load_title_screen_palettes
+06B43E func wait_title_fade_in
+06B478 func wait_title_idle_loop
+06B4C8 func wait_title_demo_timeout
+06B56C func copy_title_pf1_banner
+06B584 func init_title_lane_progress_a
+06B5C4 func clear_title_lane_progress
+06B5E4 func init_title_lane_progress_b
+06B60A func init_title_lane_progress_c
+06B62A func fill_title_lane_progress
+06B654 func fill_title_target_states
+06B668 func spawn_title_logo_sprite_a
+06B68E func spawn_title_logo_sprite_b
+06B6B4 func init_title_palette_table
+06B772 func init_title_intro_scene
+06B904 func spawn_title_intro_obj_a
+06B92A func position_title_intro_obj_a
+06B948 func spawn_title_intro_obj_b
+06BA9A func spawn_title_seq_a_sprite
+06BAEC func run_title_seq_a_part1
+06BB5E func run_title_seq_a_part2
+06BBB2 func run_title_seq_a_part3
+06BBFC func run_title_seq_a_part4
+06BCC6 func reset_title_sprite_y_pos
+06BCF2 func draw_title_seq_a_text
+06BECE func spawn_title_seq_b_sprite
+06BF20 func run_title_seq_b_part1
+06BF84 func run_title_seq_b_part2
+06BFD6 func run_title_seq_b_part3
+06C022 func run_title_seq_b_part4
+06C0CC func draw_title_seq_b_text
+06C20C func spawn_title_seq_c_sprite
+06C25E func run_title_seq_c_part1
+06C2BC func run_title_seq_c_part2
+06C308 func run_title_seq_c_part3
+06C402 func draw_title_seq_c_text
+06C5F2 func draw_title_intro_text
+06C714 func clear_title_seq_d_bg
+06C84C func spawn_title_logo_piece_a
+06C87E func spawn_title_logo_piece_b
+06C8B0 func spawn_title_logo_piece_c
+06C8E2 func spawn_title_logo_base
+06C9C4 func wait_title_seq_d_part1
+06CA04 func wait_title_seq_d_part2
+06CA48 func wait_title_seq_d_part3
+06CA7E func slide_title_logo_up
+06CE62 func check_credits_sufficient_for_start
+06CE7E func step_palette_dim_fade
+06CEAE func dim_palette_bank_0
+06CEBA func dim_palette_bank_1
+06CEC6 func dim_palette_bank_2_and_3
+06CEDC func dim_palette_bank_4
+06CEE8 func dim_palette_entries_loop
+06D0C8 func draw_p1_continue_prompt_msg
+06D152 func draw_p2_continue_prompt_msg
+06D1DC func draw_p3_continue_prompt_msg
+06E28A func update_title_coin_prompt
+06E2B8 func draw_title_center_prompt
+06E4DC func clear_hud_scratch_buf
+06E502 func draw_debug_boss_phase_num
+06E578 func check_boss_timer_hud
+06E59C func hud_nop_06E59C
+06E5B0 func draw_p1_hud_status
+06E6DE func draw_p2_hud_status_2p
+06E80C func draw_p2_hud_status_3p
+06E93A func draw_p3_hud_status_3p
+06EA6C func draw_hud_label_p1_a
+06EA90 func draw_hud_label_p2_2p_a
+06EAB4 func draw_hud_label_p2_3p_a
+06EAD8 func draw_hud_label_p3_a
+06EAFC func draw_hud_label_p1_b
+06EB20 func draw_hud_label_p2_2p_b
+06EB44 func draw_hud_label_p2_3p_b
+06EB68 func draw_hud_label_p3_b
+06EB8C func draw_hud_label_p1_c
+06EBB0 func draw_hud_label_p2_2p_c
+06EBD4 func draw_hud_label_p2_3p_c
+06EBF8 func draw_hud_label_p3_c
+06EC1C func draw_hud_label_p1_d
+06EC40 func draw_hud_label_p2_2p_d
+06EC64 func draw_hud_label_p2_3p_d
+06EC88 func draw_hud_label_p3_d
+06ECAC func draw_hud_label_p1_e
+06ECD0 func draw_hud_label_p2_2p_e
+06ECF4 func draw_hud_label_p2_3p_e
+06ED18 func draw_hud_label_p3_e
+06ED3C func draw_hud_banner_p1_top
+06ED9E func draw_hud_banner_p1_mid
+06EE00 func draw_hud_banner_p2_2p
+06EE62 func draw_hud_banner_p2_3p
+06EEC4 func draw_hud_banner_p2_mid
+06EF26 func draw_hud_banner_p3_top
+06EF88 func draw_hud_banner_p3_mid
+06EFEA func draw_hud_p1_tag_2p
+06F072 func draw_hud_tag_tiles
+06F07E func draw_hud_p2_tag_2p
+06F0D6 func draw_hud_p1_tag_3p
+06F15E func draw_hud_p2_tag_3p
+06F1B6 func draw_hud_p3_tag_3p
+06F20E func draw_hud_stage_timer_hi
+06F2AE func draw_hud_stage_timer_lo
+06F31A func draw_hud_p1_lives_balls_2p
+06F4E8 func draw_hud_p2_lives_balls_2p
+06F6B6 func draw_hud_p3_lives_balls_3p
+06F884 func draw_hud_p2_lives_balls_3p
+06FA52 func draw_hud_p1_lives_count
+06FC0A func draw_hud_p1_lives_balls_3p
+06FDD8 func clear_hud_p1_status_bar
+06FEB0 func clear_hud_p1_box
+06FED2 func clear_hud_p2_box
+06FEF4 func clear_hud_p3_box
+06FF16 func draw_hud_p1_score
+06FF44 func draw_hud_p2_score_2p
+06FF72 func draw_hud_p2_score_3p
+06FFA0 func draw_hud_p3_score_3p
+06FFCE func draw_hud_high_score
+
+# ---- Additional verified Work RAM variables (scores, players, BG streaming, HUD, bosses) ----
+FEC03F var pf34_scroll_disable_flag u8
+FEC06A var hud_score_draw_lock u16
+FEC06D var score_bcd_scratch_1 u8
+FEC06E var score_bcd_scratch_2 u8
+FEC06F var score_bcd_scratch_3 u8
+FEC1C8 var hud_digit_scratch_bcd u32
+FEC1F6 var pinball_gate_counter u16
+FEC276 var logo_or_pinball_vel_0 u32
+FEC27A var logo_or_pinball_vel_1 u32
+FEC27E var logo_or_pinball_vel_2 u32
+FEC282 var logo_or_pinball_vel_3 u32
+FEC3B6 var logo_rowscroll_state u8
+FEC3C6 var pinball_target_state_8 u8
+FEC542 var stage_scroll_dir_index u16
+FEC556 var stage_boss_timer_active u16
+FEC580 var stage_boss_clear_cmd u16
+FEC5F2 var camera_target_y u16
+FEC5FA var camera_target_x u16
+FEC62C var p1_pos_x u16
+FEC634 var p1_attr_flags u8
+FEC640 var p1_state_id u16
+FEC644 var p1_hitbox_flags u8
+FEC650 var p1_input_word u16
+FEC66E var p1_control_flags u8
+FEC68C var p2_pos_x u16
+FEC694 var p2_attr_flags u8
+FEC6A0 var p2_state_id u16
+FEC6A4 var p2_hitbox_flags u8
+FEC6B0 var p2_input_word u16
+FEC6EC var p3_pos_x u16
+FEC6F4 var p3_attr_flags u8
+FEC700 var p3_state_id u16
+FEC704 var p3_hitbox_flags u8
+FEC710 var p3_input_word u16
+FEEF90 var ui_ctrl_state_id u16
+FEEF92 var ui_ctrl_timer u16
+FF284C var p1_score_bcd u32
+FF28AC var p2_score_bcd u32
+FF290C var p3_score_bcd u32
+FF2930 var bg_stream_cur_x u16
+FF2932 var bg_stream_cur_y u16
+FF293C var pf2_stream_origin_x u16
+FF293E var pf2_stream_origin_y u16
+FF2944 var pf34_stream_origin_x u16
+FF2946 var pf34_stream_origin_y u16
+FF2950 var bg_stream_tile_count u8
+FF297C var boss_football_wave_idx u16
+FF2980 var boss_mid_phase_flag u16
+FF299A var football_stage_flags u8
+FF2A78 var heavy_boss_state u16
+FF2A7A var heavy_boss_pattern_id u16
+FF2A7E var heavy_boss_subtimer u16
+FF2A88 var heavy_boss_hp u16
+FF2ACA var bonus_slot_flash_enable u16
+FF2CC4 var ghost_stage_scroll_pos u32
+FF2CD6 var ghost_boss_despawn_flag u16
+FF2D4E var hud_p2_status_timer u16
+FF2D56 var palette_fade_step_idx u16
+FF98BA var aliens_boss_part_ptr u32
+FF98C4 var aliens_boss_orbit_radius u16
+FF98C6 var aliens_boss_phase_flags u8
+FF9F3E var high_score_scroll_idx u16
+FF9F86 var title_sprite_vel_y u32
+FFA1C8 var coin_chute_1_counter u16
+FFA1CC var coin_chute_2_counter u16
+
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
 000992 code attract_loop

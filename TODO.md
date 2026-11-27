@@ -32,16 +32,16 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       20000 frames, `walk_fire`, `two_players`, `three_players`, `dips_flip_shot`, `all_stages` 20000 frames covering
       all 5 stages, all 5 Bonus Arenas, Bonus Slot and Ending: `--trace`): 23733/23733 found without traces
       (`missing: 0`), `0` executed addresses inside a decoded instruction
-- [x] `symbols.txt`: 841 named functions, 9 hardware I/O registers, 172 work RAM variables, and 27 thematic `file`
+- [x] `symbols.txt`: 1209 named functions, 9 hardware I/O registers, 237 work RAM variables, and 27 thematic `file`
       modules splitting `src/` along the original ROM linker boundaries (`core.c`, `objects.c`, `ui_pf1.c`,
       `stages.c`, `players.c`, `stage_scripts.c`, `engine_mid.c`, `bosses.c`, `enemies_football.c`,
       `enemies_early.c`, `sprites.c`, `boss_parts.c`, `pinball.c`, `enemies_heavy.c`, `boss_ghost.c`,
       `bonus_slot.c`, `enemies_combat.c`, `enemies_aliens.c`, `enemies_ghost.c`, `enemies_space.c`,
       `enemies_shared.c`, `stage_props.c`, `attract.c`, `frontend.c`, `enemies_space_boss.c`, `name_entry.c`,
-      `boot_io.c`): 8 modules 100% named (`core.c`, `objects.c`, `stages.c`, `sprites.c`, `bosses.c`, `bonus_slot.c`,
-      `name_entry.c`, `boot_io.c`), all 295/295 master `00D630` object dispatchers, all 106/106 stage script steps,
-      all 5 stages & 5 Bonus Arenas, 5 stage bosses, 5 pinball controllers, player state machine & weapons, and
-      bonus slot / HUD / frontend routines (53.5% of all call sites and 66.5% of all RAM/IO refs in `src/` named)
+      `boot_io.c`): 12 entire modules 100% named (`core.c`, `objects.c`, `ui_pf1.c`, `stages.c`, `players.c`,
+      `stage_scripts.c`, `engine_mid.c`, `bosses.c`, `sprites.c`, `bonus_slot.c`, `name_entry.c`, `boot_io.c`),
+      all 295/295 master `00D630` object dispatchers, all 106/106 stage script steps, title/high-score/HUD/score
+      renderers, and attract demo setup (58.0% of all call sites and 77.9% of all RAM/IO refs in `src/` named)
 - [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
       DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
       71428571428, the VBLANK 529 us) and the DECO 146 (`deco146.c`, after deco146.cpp: its RAM banks, latch, XOR and
@@ -164,12 +164,12 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 ## M6. The readable C
 
 - [~] The program decompiled (`m68000/decompile.py`): all 4572 functions decompiled cleanly (0 gotos, 341 tables)
-      into 27 thematic C modules, with 841 named functions (8 modules 100% named, all 295/295 `00D630` object
-      dispatchers, all 106/106 stage script steps), 9 I/O registers, and 172 work RAM variables in `symbols.txt`
-      (53.5% of all call sites and 66.5% of all RAM/IO references named), verified against gref (`attract`,
+      into 27 thematic C modules, with 1209 named functions (12 modules 100% named: every core, engine, UI/PF1,
+      player, stage, script, boss, sprite, bonus, name-entry, and boot/I/O module; plus all 295/295 `00D630` object
+      dispatchers and 106/106 stage script steps), 9 I/O registers, and 237 work RAM variables in `symbols.txt`
+      (58.0% of all call sites and 77.9% of all RAM/IO references named), verified against gref (`attract`,
       `three_players`, `dips_flip_shot`, `check_states.py` 0 diffs, `check_prom.py` 0 diffs, 23733/23733 static
-      coverage); ongoing: naming individual per-stage enemy/boss sub-states and remaining `frontend.c`/`ui_pf1.c`
-      helpers in `symbols.txt`
+      coverage); ongoing: naming individual per-stage enemy/boss sub-states in `symbols.txt`
 
 ## Board mode (`docs/accuracy.md`): what MAME gets wrong
 
