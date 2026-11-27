@@ -34,6 +34,8 @@
 
 extern "C" {
 #include "gunball/board.h"
+#include "gunball/regions.h"
+#include "gunball/video.h"
 }
 
 #include <cstdio>
@@ -201,34 +203,13 @@ void apply(const change &c)
 		std::cerr << "gref: unknown port " << c.port << '\n';
 }
 
-std::vector<uint8_t> read_program(const std::string &path)
-{
-	std::ifstream in(path, std::ios::binary);
-	std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-	if (data.size() < 4 || std::memcmp(data.data(), "GBRG", 4) != 0)
-	{
-		std::cerr << "gref: " << path << " is not a regions file (tools/gunball_rom.py --extract)\n";
-		std::exit(1);
-	}
-	for (size_t at = 4; at + 20 <= data.size();)
-	{
-		const std::string name(reinterpret_cast<const char *>(&data[at]), strnlen(reinterpret_cast<const char *>(&data[at]), 16));
-		const u32 size = u32(data[at + 16] | data[at + 17] << 8 | data[at + 18] << 16 | u32(data[at + 19]) << 24);
-		if (name == "maincpu")
-			return std::vector<uint8_t>(data.begin() + long(at + 20), data.begin() + long(at + 20 + GB_PROGRAM_SIZE));
-		at += 20 + size;
-	}
-	std::cerr << "gref: no maincpu region in " << path << '\n';
-	std::exit(1);
-}
-
 } // namespace
 
 int main(int argc, char **argv)
 {
-	std::string regions = "build/gunball.regions", hashes_path, dumps_path, dump_path, irqs_path, latch_path;
-	std::string inputs_path, executed_path, jumps_path;
-	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30;
+	std::string regions_path = "build/gunball.regions", hashes_path, dumps_path, dump_path, irqs_path, latch_path;
+	std::string inputs_path, executed_path, jumps_path, pictures_path;
+	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1;
 	bool registers = false, no_stack = false;
 	for (int i = 1; i < argc; i++)
 	{
@@ -237,7 +218,7 @@ int main(int argc, char **argv)
 			if (i + 1 >= argc) { std::cerr << "gref: " << a << " needs a value\n"; std::exit(1); }
 			return argv[++i];
 		};
-		if (a == "--regions") regions = next();
+		if (a == "--regions") regions_path = next();
 		else if (a == "--frames") frames = std::atoi(next().c_str());
 		else if (a == "--hashes") hashes_path = next();
 		else if (a == "--dumps") dumps_path = next();
@@ -249,15 +230,35 @@ int main(int argc, char **argv)
 		else if (a == "--inputs") inputs_path = next();
 		else if (a == "--executed") executed_path = next();
 		else if (a == "--jumps") jumps_path = next();
+		else if (a == "--pictures") pictures_path = next();
+		else if (a == "--pictures-every") pictures_every = std::atoi(next().c_str());
 		else if (a == "--registers") registers = true;
 		else if (a == "--no-stack") no_stack = true;
 		else { std::cerr << "gref: unknown option " << a << '\n'; return 1; }
 	}
 
-	static std::vector<uint8_t> program = read_program(regions);
+	gb_regions reg;
+	if (const char *err = gb_regions_load(&reg, regions_path.c_str()))
+	{
+		std::cerr << "gref: " << regions_path << ": " << err << '\n';
+		return 1;
+	}
+	gb_video video;
+	bool video_ready = false;
+	if (!pictures_path.empty())
+	{
+		gb_gfx_roms gfx;
+		if (gb_regions_gfx(&reg, &gfx) != 0 || gb_video_init(&video, &gfx) != 0)
+		{
+			std::cerr << "gref: cannot initialize video from " << regions_path << '\n';
+			gb_regions_free(&reg);
+			return 1;
+		}
+		video_ready = true;
+	}
 	gb.now = board_now;
 	gb.sound_latch = sound_latch;
-	gb_board_init(program.data());
+	gb_board_init(reg.maincpu);
 	gb_board_reset();
 	std::vector<change> changes;
 	if (!inputs_path.empty())
@@ -269,6 +270,7 @@ int main(int argc, char **argv)
 
 	FILE *hashes = hashes_path.empty() ? nullptr : std::fopen(hashes_path.c_str(), "w");
 	FILE *dumps = dumps_path.empty() ? nullptr : std::fopen(dumps_path.c_str(), "wb");
+	FILE *pictures = pictures_path.empty() ? nullptr : std::fopen(pictures_path.c_str(), "wb");
 	g_irqs = irqs_path.empty() ? nullptr : std::fopen(irqs_path.c_str(), "w");
 	g_latch = latch_path.empty() ? nullptr : std::fopen(latch_path.c_str(), "w");
 
@@ -288,12 +290,18 @@ int main(int argc, char **argv)
 	cpu.reset();
 
 	static std::vector<uint8_t> state(GB_STATE_SIZE);
+	static std::vector<uint32_t> framebuffer(GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT);
 	for (int frame = 0; frame < frames; frame++)
 	{
 		run_until(gb_vblank_cycle(u64(frame) + 1));
 		// the VBLANK: the frame is what the board holds now (MAME's frame notifier runs before the IRQ is raised)
 		if (hashes)
 			std::fprintf(hashes, "%d %08x %06X\n", frame, no_stack ? gb_state_hash_no_stack() : gb_state_hash(), cpu.ipc());
+		if (pictures && pictures_every > 0 && frame % pictures_every == 0)
+		{
+			gb_video_render(&video, framebuffer.data(), u64(frame));
+			std::fwrite(framebuffer.data(), sizeof(uint32_t), framebuffer.size(), pictures);
+		}
 		const bool dumped = dumps && frame >= dumps_from && frame - dumps_from < dumps_count;
 		if (dumped || frame == dump_frame)
 		{
@@ -322,8 +330,11 @@ int main(int argc, char **argv)
 
 	if (hashes) std::fclose(hashes);
 	if (dumps) std::fclose(dumps);
+	if (pictures) std::fclose(pictures);
 	if (g_irqs) std::fclose(g_irqs);
 	if (g_latch) std::fclose(g_latch);
+	if (video_ready) gb_video_free(&video);
+	gb_regions_free(&reg);
 	if (!executed_path.empty())
 	{
 		FILE *out = std::fopen(executed_path.c_str(), "w");

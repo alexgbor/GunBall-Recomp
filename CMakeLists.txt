@@ -24,6 +24,8 @@ add_library(gunball_runtime STATIC
 	runtime/src/board.c
 	runtime/src/deco146.c
 	runtime/src/deco146_table.c
+	runtime/src/regions.c
+	runtime/src/video.c
 )
 target_include_directories(gunball_runtime PUBLIC runtime/include)
 

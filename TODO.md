@@ -99,11 +99,17 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M3. The picture
 
-- [ ] The DECO16IC tilemaps (after `deco16ic.cpp`): pf1-pf4, 8×8 and 16×16, rowscroll, banks, flip; pf3+pf4 as one
+- [x] The DECO16IC tilemaps (after `deco16ic.cpp`, `runtime/src/video.c`): pf1-pf4, 8×8 and 16×16, rowscroll/colscroll,
+      banks, flip (including MAME's pre-flipped `tilemap_t::pixmap()` under `tilemap_12_combine_draw`); pf3+pf4 as one
       8 bpp layer
-- [ ] The sprite chips (after `decospr.cpp`, the alt format), their buffers and DMAs; chip 2's alpha at 50%
-- [ ] The palette (RGB 888, the DMA at 390008), the priority register and `mixnitroballlayer`
-- [ ] The picture against MAME's, pixel for pixel, every script (`mame_trace.py --pictures`)
+- [x] The sprite chips (after `decospr.cpp`, the alt format), their buffers and DMAs, blink parity (`frame_number & 1`);
+      chip 2's alpha at 50% (`alpha_blend_r32(..., 0x80)`)
+- [x] The palette (RGB 888, the DMA at 390008), the priority register and `mixnitroballlayer` (behind `gb_accuracy_mode`
+      so MAME mode stays exact and board mode can add `jn-00.17l`)
+- [x] The picture against MAME 0.289, pixel for pixel (`tools/mame_trace.py --pictures`, shared region loader
+      `runtime/src/regions.c`, `--pictures` in `gref` and `gb_headless`): attract 6000 frames (every 31: 194/194
+      identical in both `gref` and `gb_headless`), `walk_fire.txt` (4500 frames: 146/146), `two_players.txt`
+      (4500 frames: 146/146), Flip Screen DIP ON (`7FBF`, 1800 frames: 59/59)
 
 ## M4. The sound
 

@@ -10,6 +10,8 @@
  */
 #include "gunball/board.h"
 #include "gunball/program.h"
+#include "gunball/regions.h"
+#include "gunball/video.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -36,62 +38,6 @@ static void on_sound_latch(uint8_t value, uint64_t cycle)
 {
 	if (g_latch)
 		fprintf(g_latch, "%llu %02x\n", (unsigned long long)cycle, (unsigned)value);
-}
-
-static uint8_t *read_program(const char *path)
-{
-	FILE *f = fopen(path, "rb");
-	uint8_t *data, *program;
-	long size;
-
-	if (!f)
-	{
-		fprintf(stderr, "gb_headless: cannot open %s\n", path);
-		exit(1);
-	}
-	fseek(f, 0, SEEK_END);
-	size = ftell(f);
-	fseek(f, 0, SEEK_SET);
-	if (size < 4)
-	{
-		fprintf(stderr, "gb_headless: %s is too small\n", path);
-		exit(1);
-	}
-	data = malloc((size_t)size);
-	if (!data || fread(data, 1, (size_t)size, f) != (size_t)size)
-	{
-		fprintf(stderr, "gb_headless: failed reading %s\n", path);
-		exit(1);
-	}
-	fclose(f);
-	if (memcmp(data, "GBRG", 4) != 0)
-	{
-		fprintf(stderr, "gb_headless: %s is not a regions file (tools/gunball_rom.py --extract)\n", path);
-		exit(1);
-	}
-	for (size_t at = 4; at + 20 <= (size_t)size;)
-	{
-		char name[17];
-		const uint32_t rsize = (uint32_t)data[at + 16] | (uint32_t)data[at + 17] << 8
-			| (uint32_t)data[at + 18] << 16 | (uint32_t)data[at + 19] << 24;
-		memcpy(name, data + at, 16);
-		name[16] = '\0';
-		if (strcmp(name, "maincpu") == 0)
-		{
-			if (at + 20 + GB_PROGRAM_SIZE > (size_t)size)
-			{
-				fprintf(stderr, "gb_headless: truncated maincpu in %s\n", path);
-				exit(1);
-			}
-			program = malloc(GB_PROGRAM_SIZE);
-			memcpy(program, data + at + 20, GB_PROGRAM_SIZE);
-			free(data);
-			return program;
-		}
-		at += 20u + rsize;
-	}
-	fprintf(stderr, "gb_headless: no maincpu region in %s\n", path);
-	exit(1);
 }
 
 static input_change *load_inputs(const char *path, size_t *out_count)
@@ -154,16 +100,16 @@ static void apply(const input_change *c)
 
 int main(int argc, char **argv)
 {
-	const char *regions = "build/gunball.regions";
+	const char *regions_path = "build/gunball.regions";
 	const char *hashes_path = NULL, *dumps_path = NULL, *dump_path = NULL;
-	const char *irqs_path = NULL, *latch_path = NULL, *inputs_path = NULL;
-	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30;
+	const char *irqs_path = NULL, *latch_path = NULL, *inputs_path = NULL, *pictures_path = NULL;
+	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1;
 	bool no_stack = false;
 
 	for (int i = 1; i < argc; i++)
 	{
 		const char *a = argv[i];
-		if (strcmp(a, "--regions") == 0 && i + 1 < argc) regions = argv[++i];
+		if (strcmp(a, "--regions") == 0 && i + 1 < argc) regions_path = argv[++i];
 		else if (strcmp(a, "--frames") == 0 && i + 1 < argc) frames = atoi(argv[++i]);
 		else if (strcmp(a, "--hashes") == 0 && i + 1 < argc) hashes_path = argv[++i];
 		else if (strcmp(a, "--dumps") == 0 && i + 1 < argc) dumps_path = argv[++i];
@@ -173,19 +119,42 @@ int main(int argc, char **argv)
 		else if (strcmp(a, "--irqs") == 0 && i + 1 < argc) irqs_path = argv[++i];
 		else if (strcmp(a, "--latch") == 0 && i + 1 < argc) latch_path = argv[++i];
 		else if (strcmp(a, "--inputs") == 0 && i + 1 < argc) inputs_path = argv[++i];
+		else if (strcmp(a, "--pictures") == 0 && i + 1 < argc) pictures_path = argv[++i];
+		else if (strcmp(a, "--pictures-every") == 0 && i + 1 < argc) pictures_every = atoi(argv[++i]);
 		else if (strcmp(a, "--no-slowdown") == 0) gb_program_set_slowdown(false);
 		else if (strcmp(a, "--no-stack") == 0) no_stack = true;
 		else { fprintf(stderr, "gb_headless: unknown option %s\n", a); return 1; }
 	}
 
-	uint8_t *program = read_program(regions);
+	gb_regions reg;
+	const char *rerr = gb_regions_load(&reg, regions_path);
+	if (rerr)
+	{
+		fprintf(stderr, "gb_headless: %s: %s\n", regions_path, rerr);
+		return 1;
+	}
+	gb_video video;
+	bool video_ready = false;
+	if (pictures_path)
+	{
+		gb_gfx_roms gfx;
+		if (gb_regions_gfx(&reg, &gfx) != 0 || gb_video_init(&video, &gfx) != 0)
+		{
+			fprintf(stderr, "gb_headless: cannot initialize video from %s\n", regions_path);
+			gb_regions_free(&reg);
+			return 1;
+		}
+		video_ready = true;
+	}
 	gb.sound_latch = on_sound_latch;
 	gb_program_on_irq = on_irq;
 
-	const char *err = gb_program_start(program);
+	const char *err = gb_program_start(reg.maincpu);
 	if (err)
 	{
 		fprintf(stderr, "gb_headless: %s\n", err);
+		if (video_ready) gb_video_free(&video);
+		gb_regions_free(&reg);
 		return 1;
 	}
 
@@ -198,15 +167,22 @@ int main(int argc, char **argv)
 
 	FILE *hashes = hashes_path ? fopen(hashes_path, "w") : NULL;
 	FILE *dumps = dumps_path ? fopen(dumps_path, "wb") : NULL;
+	FILE *pictures = pictures_path ? fopen(pictures_path, "wb") : NULL;
 	g_irqs = irqs_path ? fopen(irqs_path, "w") : NULL;
 	g_latch = latch_path ? fopen(latch_path, "w") : NULL;
 
 	static uint8_t state[GB_STATE_SIZE];
+	static uint32_t framebuffer[GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT];
 	for (int frame = 0; frame < frames; frame++)
 	{
 		gb_program_run_frame();
 		if (hashes)
 			fprintf(hashes, "%d %08x\n", frame, no_stack ? gb_state_hash_no_stack() : gb_state_hash());
+		if (pictures && pictures_every > 0 && frame % pictures_every == 0)
+		{
+			gb_video_render(&video, framebuffer, (uint64_t)frame);
+			fwrite(framebuffer, sizeof(uint32_t), GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT, pictures);
+		}
 		const bool dumped = dumps && frame >= dumps_from && frame - dumps_from < dumps_count;
 		if (dumped || frame == dump_frame)
 		{
@@ -225,9 +201,11 @@ int main(int argc, char **argv)
 
 	if (hashes) fclose(hashes);
 	if (dumps) fclose(dumps);
+	if (pictures) fclose(pictures);
 	if (g_irqs) fclose(g_irqs);
 	if (g_latch) fclose(g_latch);
 	free(changes);
-	free(program);
+	if (video_ready) gb_video_free(&video);
+	gb_regions_free(&reg);
 	return 0;
 }

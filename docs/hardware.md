@@ -127,6 +127,15 @@ regions in memory: all ten regions the same byte for byte.
   8; last pf1 on top.
 - **Sprite lag**: MAME's comment for Rohga: "spriteram seems to be triple buffered (no sprite lag on real PCB, but
   there is on driver with only double buffering)".
+- **M3 verification notes (checked pixel-for-pixel against MAME 0.289)**:
+  - Sprite blink bit (`w0 & 0x2000`, `decospr.cpp` line 401) tests `screen().frame_number() & 1`; in MAME
+    `screen_update_nitrobal` runs in `vblank_begin` *before* `vblank_end` increments `m_frame_number`, so frame `k`
+    (0-based, matching `trace.lua`'s previous-frame `screen:pixels()`) renders with `frame_number == k`.
+  - Under Flip Screen (`pf12_control[0] & 0x80`), MAME's `tilemap_t::pixmap()` is pre-flipped (`TILEMAP_FLIPX |
+    TILEMAP_FLIPY`), so `deco16ic::tilemap_12_combine_draw` (`custom_tilemap_draw`) reads `(511 - src_x, 511 - sy)`
+    from the combined pf3+pf4 maps even though `custom_tilemap_draw` does not negate scroll registers.
+  - Across attract (6000 frames), `walk_fire`, `two_players`, and Flip Screen DIP ON (`7FBF`), full-frame rendering at
+    VBLANK matches MAME 0.289 with 0 differing pixels (no mid-frame `control_w` raster splits hit in these runs).
 
 ### The priority PROM (found on the ROM set)
 
