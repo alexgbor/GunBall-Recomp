@@ -117,3 +117,16 @@ int gb_regions_gfx(const gb_regions *r, gb_gfx_roms *out)
 	out->proms = (r->proms && r->proms_size >= GB_PROMS_SIZE) ? r->proms : NULL;
 	return 0;
 }
+
+int gb_regions_sound(const gb_regions *r, gb_sound_roms *out)
+{
+	if (!r->audiocpu || r->audiocpu_size < GB_AUDIOCPU_SIZE
+		|| !r->oki1 || r->oki1_size < GB_OKI_ROM_SIZE
+		|| !r->oki2 || r->oki2_size < GB_OKI_ROM_SIZE)
+		return -1;
+
+	out->audiocpu = r->audiocpu;
+	out->oki1 = r->oki1;
+	out->oki2 = r->oki2;
+	return 0;
+}

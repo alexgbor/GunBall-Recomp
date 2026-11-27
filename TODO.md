@@ -113,12 +113,22 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M4. The sound
 
-- [ ] The HuC6280 (`tools/h6280/`, written for this game: decoder and disassembler checked against MAME's
-      `6280dasm`, analysis, lift, timing, translation), its MPRs, timer and IRQs; or first MAME's core interpreted
-      in the runtime, translated later
-- [ ] YM2151 (after ymfm's OPM, BSD-3-Clause), the two OKI M6295s (after `okim6295.cpp`, `okiadpcm.cpp`) and their
-      banks from the YM2151's CT port
-- [ ] The sound against MAME's, sample for sample (gsound: MAME's HuC6280 and ymfm, as Makaimura's)
+- [x] The HuC6280 (`runtime/src/h6280.c`, C11 interpreter after MAME 0.289's `h6280.cpp`): all 256 opcodes, MPR0-7,
+      internal timer (`0x1FEC00-0x1FEFFF`), IRQ1/IRQ2/TIMER/NMI with 1-instruction `irq_pending` delay, T-flag ALU
+      ops, BCD ADC/SBC, block transfers (`TII`/`TDD`/`TIN`/`TIA`/`TAI`), `CSH`/`CSL` (optional future AOT
+      translation in `tools/h6280/` if ever needed)
+- [x] YM2151 (`runtime/src/ym2151.c`, C11 after ymfm's OPM, BSD-3-Clause; verified sample-for-sample against
+      vendored `tools/reference/mame/ymfm` by `build/bin/ymcheck`: 131072 stereo samples, 0 diffs), the two OKI
+      M6295s (`runtime/src/oki6295.c`, after `okim6295.cpp` & `okiadpcm.cpp`) and their 256 KB banks from the
+      YM2151's CT port (`runtime/src/sound.c`)
+- [x] The sound against MAME 0.289 (`tools/mame_trace.py --sound` and `tools/compare_mame_sound.py`):
+      - Attract 2000 frames (both `gref` and `gb_headless`): 2000/2000 HuC6280 RAM hashes & PCs, 51899/51899 YM2151
+        writes, 637/637 OKI M6295 writes identical to the exact HuC6280 cycle (0 diffs)
+      - `walk_fire.txt` 4500 frames: 4500/4500 RAM hashes & PCs, 124645/124645 YM2151 writes, 2218/2218 OKI writes
+        (0 diffs); `two_players.txt` 4500 frames: 4500/4500 RAM hashes & PCs, 124599/124599 YM2151 writes, 2149/2149
+        OKI writes (0 diffs)
+      - 25 s stereo WAV vs MAME `-wavwrite -samplerate 48000` (both `gref` and `gb_headless`): `corr = 0.995241`
+        (`0.9919-0.9996` per second, residue `-20.2 dB`)
 
 ## M5. The window (`ports/sdl2/`, Makaimura's features)
 

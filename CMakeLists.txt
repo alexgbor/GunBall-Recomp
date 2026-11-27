@@ -24,8 +24,12 @@ add_library(gunball_runtime STATIC
 	runtime/src/board.c
 	runtime/src/deco146.c
 	runtime/src/deco146_table.c
+	runtime/src/h6280.c
+	runtime/src/oki6295.c
 	runtime/src/regions.c
+	runtime/src/sound.c
 	runtime/src/video.c
+	runtime/src/ym2151.c
 )
 target_include_directories(gunball_runtime PUBLIC runtime/include)
 
@@ -83,4 +87,12 @@ if(GUNBALL_REFERENCE)
 
 	add_executable(gref tools/reference/gref.cpp)
 	target_link_libraries(gref PRIVATE m68000_reference gunball_runtime)
+
+	add_executable(ymcheck
+		tools/reference/ymcheck.cpp
+		tools/reference/mame/ymfm/ymfm_opm.cpp
+	)
+	target_include_directories(ymcheck PRIVATE tools/reference/mame/ymfm)
+	target_compile_features(ymcheck PRIVATE cxx_std_17)
+	target_link_libraries(ymcheck PRIVATE gunball_runtime)
 endif()

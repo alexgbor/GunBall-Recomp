@@ -11,6 +11,7 @@
 #include "gunball/board.h"
 #include "gunball/program.h"
 #include "gunball/regions.h"
+#include "gunball/sound.h"
 #include "gunball/video.h"
 
 #include <stdint.h>
@@ -27,6 +28,11 @@ typedef struct
 
 static FILE *g_irqs;
 static FILE *g_latch;
+static FILE *g_ym_writes;
+static FILE *g_oki_writes;
+static FILE *g_wav;
+static uint32_t g_wav_frames;
+static gb_sound *g_sound;
 
 static void on_irq(uint32_t index, uint64_t cycle)
 {
@@ -38,6 +44,50 @@ static void on_sound_latch(uint8_t value, uint64_t cycle)
 {
 	if (g_latch)
 		fprintf(g_latch, "%llu %02x\n", (unsigned long long)cycle, (unsigned)value);
+	if (g_sound)
+		gb_sound_latch_68k(g_sound, value, cycle);
+}
+
+static void on_sound_sample(void *ctx, int16_t left, int16_t right)
+{
+	(void)ctx;
+	if (g_wav)
+	{
+		const uint8_t b[4] = { (uint8_t)left, (uint8_t)(left >> 8), (uint8_t)right, (uint8_t)(right >> 8) };
+		fwrite(b, 1, 4, g_wav);
+		g_wav_frames++;
+	}
+}
+
+static void on_ym_write(void *ctx, uint64_t cycle, uint8_t offset, uint8_t data)
+{
+	(void)ctx;
+	if (g_ym_writes)
+		fprintf(g_ym_writes, "%llu %u %02x\n", (unsigned long long)cycle, (unsigned)offset, (unsigned)data);
+}
+
+static void on_oki_write(void *ctx, uint64_t cycle, int chip, uint8_t data)
+{
+	(void)ctx;
+	if (g_oki_writes)
+		fprintf(g_oki_writes, "%llu %d %02x\n", (unsigned long long)cycle, chip, (unsigned)data);
+}
+
+static void write_wav_header(FILE *f, uint32_t sample_frames, uint32_t sample_rate)
+{
+	const uint32_t data_bytes = sample_frames * 4u;
+	const uint32_t riff_size = data_bytes + 36u;
+	const uint32_t byte_rate = sample_rate * 4u;
+	uint8_t h[44] = {
+		'R','I','F','F', (uint8_t)riff_size, (uint8_t)(riff_size>>8), (uint8_t)(riff_size>>16), (uint8_t)(riff_size>>24),
+		'W','A','V','E', 'f','m','t',' ', 16,0,0,0, 1,0, 2,0,
+		(uint8_t)sample_rate, (uint8_t)(sample_rate>>8), (uint8_t)(sample_rate>>16), (uint8_t)(sample_rate>>24),
+		(uint8_t)byte_rate, (uint8_t)(byte_rate>>8), (uint8_t)(byte_rate>>16), (uint8_t)(byte_rate>>24),
+		4,0, 16,0, 'd','a','t','a',
+		(uint8_t)data_bytes, (uint8_t)(data_bytes>>8), (uint8_t)(data_bytes>>16), (uint8_t)(data_bytes>>24)
+	};
+	fseek(f, 0, SEEK_SET);
+	fwrite(h, 1, sizeof(h), f);
 }
 
 static input_change *load_inputs(const char *path, size_t *out_count)
@@ -103,6 +153,7 @@ int main(int argc, char **argv)
 	const char *regions_path = "build/gunball.regions";
 	const char *hashes_path = NULL, *dumps_path = NULL, *dump_path = NULL;
 	const char *irqs_path = NULL, *latch_path = NULL, *inputs_path = NULL, *pictures_path = NULL;
+	const char *sound_hashes_path = NULL, *ym_writes_path = NULL, *oki_writes_path = NULL, *wav_path = NULL;
 	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1;
 	bool no_stack = false;
 
@@ -121,6 +172,10 @@ int main(int argc, char **argv)
 		else if (strcmp(a, "--inputs") == 0 && i + 1 < argc) inputs_path = argv[++i];
 		else if (strcmp(a, "--pictures") == 0 && i + 1 < argc) pictures_path = argv[++i];
 		else if (strcmp(a, "--pictures-every") == 0 && i + 1 < argc) pictures_every = atoi(argv[++i]);
+		else if (strcmp(a, "--sound-hashes") == 0 && i + 1 < argc) sound_hashes_path = argv[++i];
+		else if (strcmp(a, "--ym-writes") == 0 && i + 1 < argc) ym_writes_path = argv[++i];
+		else if (strcmp(a, "--oki-writes") == 0 && i + 1 < argc) oki_writes_path = argv[++i];
+		else if (strcmp(a, "--wav") == 0 && i + 1 < argc) wav_path = argv[++i];
 		else if (strcmp(a, "--no-slowdown") == 0) gb_program_set_slowdown(false);
 		else if (strcmp(a, "--no-stack") == 0) no_stack = true;
 		else { fprintf(stderr, "gb_headless: unknown option %s\n", a); return 1; }
@@ -146,6 +201,23 @@ int main(int argc, char **argv)
 		}
 		video_ready = true;
 	}
+	gb_sound sound;
+	if (sound_hashes_path || ym_writes_path || oki_writes_path || wav_path)
+	{
+		gb_sound_roms sroms;
+		if (gb_regions_sound(&reg, &sroms) != 0)
+		{
+			fprintf(stderr, "gb_headless: cannot initialize sound from %s\n", regions_path);
+			if (video_ready) gb_video_free(&video);
+			gb_regions_free(&reg);
+			return 1;
+		}
+		gb_sound_init(&sound, &sroms);
+		sound.on_sample = wav_path ? on_sound_sample : NULL;
+		sound.on_ym_write = ym_writes_path ? on_ym_write : NULL;
+		sound.on_oki_write = oki_writes_path ? on_oki_write : NULL;
+		g_sound = &sound;
+	}
 	gb.sound_latch = on_sound_latch;
 	gb_program_on_irq = on_irq;
 
@@ -168,14 +240,26 @@ int main(int argc, char **argv)
 	FILE *hashes = hashes_path ? fopen(hashes_path, "w") : NULL;
 	FILE *dumps = dumps_path ? fopen(dumps_path, "wb") : NULL;
 	FILE *pictures = pictures_path ? fopen(pictures_path, "wb") : NULL;
+	FILE *sound_hashes = sound_hashes_path ? fopen(sound_hashes_path, "w") : NULL;
 	g_irqs = irqs_path ? fopen(irqs_path, "w") : NULL;
 	g_latch = latch_path ? fopen(latch_path, "w") : NULL;
+	g_ym_writes = ym_writes_path ? fopen(ym_writes_path, "w") : NULL;
+	g_oki_writes = oki_writes_path ? fopen(oki_writes_path, "w") : NULL;
+	g_wav = wav_path ? fopen(wav_path, "wb") : NULL;
+	if (g_wav)
+		write_wav_header(g_wav, 0, GB_YM_SAMPLE_RATE);
 
 	static uint8_t state[GB_STATE_SIZE];
 	static uint32_t framebuffer[GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT];
 	for (int frame = 0; frame < frames; frame++)
 	{
 		gb_program_run_frame();
+		if (g_sound)
+		{
+			gb_sound_run_until_68k(g_sound, gb_vblank_cycle((uint64_t)frame + 1u));
+			if (sound_hashes)
+				fprintf(sound_hashes, "%d %08x %04X\n", frame, gb_sound_ram_hash(g_sound), (unsigned)g_sound->cpu.pc);
+		}
 		if (hashes)
 			fprintf(hashes, "%d %08x\n", frame, no_stack ? gb_state_hash_no_stack() : gb_state_hash());
 		if (pictures && pictures_every > 0 && frame % pictures_every == 0)
@@ -202,8 +286,13 @@ int main(int argc, char **argv)
 	if (hashes) fclose(hashes);
 	if (dumps) fclose(dumps);
 	if (pictures) fclose(pictures);
+	if (sound_hashes) fclose(sound_hashes);
 	if (g_irqs) fclose(g_irqs);
 	if (g_latch) fclose(g_latch);
+	if (g_ym_writes) fclose(g_ym_writes);
+	if (g_oki_writes) fclose(g_oki_writes);
+	if (g_wav) { write_wav_header(g_wav, g_wav_frames, GB_YM_SAMPLE_RATE); fclose(g_wav); }
+	g_sound = NULL;
 	free(changes);
 	if (video_ready) gb_video_free(&video);
 	gb_regions_free(&reg);

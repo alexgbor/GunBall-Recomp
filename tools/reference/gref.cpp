@@ -35,6 +35,7 @@
 extern "C" {
 #include "gunball/board.h"
 #include "gunball/regions.h"
+#include "gunball/sound.h"
 #include "gunball/video.h"
 }
 
@@ -78,6 +79,11 @@ u32 g_previous_pc = 0xFFFFFFFF;
 bool g_previous_computed = false;
 FILE *g_irqs;
 FILE *g_latch;
+FILE *g_ym_writes;
+FILE *g_oki_writes;
+FILE *g_wav;
+uint32_t g_wav_frames;
+gb_sound *g_sound;
 int g_irq_count;
 
 bool computed_jump(u32 pc)
@@ -145,6 +151,47 @@ void sound_latch(uint8_t value, uint64_t cycle)
 {
 	if (g_latch)
 		std::fprintf(g_latch, "%llu %02x\n", (unsigned long long)cycle, value);
+	if (g_sound)
+		gb_sound_latch_68k(g_sound, value, cycle);
+}
+
+void on_sound_sample(void *, int16_t left, int16_t right)
+{
+	if (g_wav)
+	{
+		const uint8_t b[4] = { uint8_t(left), uint8_t(left >> 8), uint8_t(right), uint8_t(right >> 8) };
+		std::fwrite(b, 1, 4, g_wav);
+		g_wav_frames++;
+	}
+}
+
+void on_ym_write(void *, uint64_t cycle, uint8_t offset, uint8_t data)
+{
+	if (g_ym_writes)
+		std::fprintf(g_ym_writes, "%llu %u %02x\n", (unsigned long long)cycle, unsigned(offset), unsigned(data));
+}
+
+void on_oki_write(void *, uint64_t cycle, int chip, uint8_t data)
+{
+	if (g_oki_writes)
+		std::fprintf(g_oki_writes, "%llu %d %02x\n", (unsigned long long)cycle, chip, unsigned(data));
+}
+
+void write_wav_header(FILE *f, uint32_t sample_frames, uint32_t sample_rate)
+{
+	const uint32_t data_bytes = sample_frames * 4u;
+	const uint32_t riff_size = data_bytes + 36u;
+	const uint32_t byte_rate = sample_rate * 4u;
+	uint8_t h[44] = {
+		'R','I','F','F', uint8_t(riff_size), uint8_t(riff_size>>8), uint8_t(riff_size>>16), uint8_t(riff_size>>24),
+		'W','A','V','E', 'f','m','t',' ', 16,0,0,0, 1,0, 2,0,
+		uint8_t(sample_rate), uint8_t(sample_rate>>8), uint8_t(sample_rate>>16), uint8_t(sample_rate>>24),
+		uint8_t(byte_rate), uint8_t(byte_rate>>8), uint8_t(byte_rate>>16), uint8_t(byte_rate>>24),
+		4,0, 16,0, 'd','a','t','a',
+		uint8_t(data_bytes), uint8_t(data_bytes>>8), uint8_t(data_bytes>>16), uint8_t(data_bytes>>24)
+	};
+	std::fseek(f, 0, SEEK_SET);
+	std::fwrite(h, 1, sizeof(h), f);
 }
 
 // The 68000 runs until the board's cycle reaches 'until' (its last step may go past it: MAME's core keeps the
@@ -209,6 +256,7 @@ int main(int argc, char **argv)
 {
 	std::string regions_path = "build/gunball.regions", hashes_path, dumps_path, dump_path, irqs_path, latch_path;
 	std::string inputs_path, executed_path, jumps_path, pictures_path;
+	std::string sound_hashes_path, ym_writes_path, oki_writes_path, wav_path;
 	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1;
 	bool registers = false, no_stack = false;
 	for (int i = 1; i < argc; i++)
@@ -232,6 +280,10 @@ int main(int argc, char **argv)
 		else if (a == "--jumps") jumps_path = next();
 		else if (a == "--pictures") pictures_path = next();
 		else if (a == "--pictures-every") pictures_every = std::atoi(next().c_str());
+		else if (a == "--sound-hashes") sound_hashes_path = next();
+		else if (a == "--ym-writes") ym_writes_path = next();
+		else if (a == "--oki-writes") oki_writes_path = next();
+		else if (a == "--wav") wav_path = next();
 		else if (a == "--registers") registers = true;
 		else if (a == "--no-stack") no_stack = true;
 		else { std::cerr << "gref: unknown option " << a << '\n'; return 1; }
@@ -256,6 +308,24 @@ int main(int argc, char **argv)
 		}
 		video_ready = true;
 	}
+	gb_sound sound;
+	const bool run_sound = !sound_hashes_path.empty() || !ym_writes_path.empty() || !oki_writes_path.empty() || !wav_path.empty();
+	if (run_sound)
+	{
+		gb_sound_roms sroms;
+		if (gb_regions_sound(&reg, &sroms) != 0)
+		{
+			std::cerr << "gref: cannot initialize sound from " << regions_path << '\n';
+			if (video_ready) gb_video_free(&video);
+			gb_regions_free(&reg);
+			return 1;
+		}
+		gb_sound_init(&sound, &sroms);
+		sound.on_sample = !wav_path.empty() ? on_sound_sample : nullptr;
+		sound.on_ym_write = !ym_writes_path.empty() ? on_ym_write : nullptr;
+		sound.on_oki_write = !oki_writes_path.empty() ? on_oki_write : nullptr;
+		g_sound = &sound;
+	}
 	gb.now = board_now;
 	gb.sound_latch = sound_latch;
 	gb_board_init(reg.maincpu);
@@ -271,8 +341,14 @@ int main(int argc, char **argv)
 	FILE *hashes = hashes_path.empty() ? nullptr : std::fopen(hashes_path.c_str(), "w");
 	FILE *dumps = dumps_path.empty() ? nullptr : std::fopen(dumps_path.c_str(), "wb");
 	FILE *pictures = pictures_path.empty() ? nullptr : std::fopen(pictures_path.c_str(), "wb");
+	FILE *sound_hashes = sound_hashes_path.empty() ? nullptr : std::fopen(sound_hashes_path.c_str(), "w");
 	g_irqs = irqs_path.empty() ? nullptr : std::fopen(irqs_path.c_str(), "w");
 	g_latch = latch_path.empty() ? nullptr : std::fopen(latch_path.c_str(), "w");
+	g_ym_writes = ym_writes_path.empty() ? nullptr : std::fopen(ym_writes_path.c_str(), "w");
+	g_oki_writes = oki_writes_path.empty() ? nullptr : std::fopen(oki_writes_path.c_str(), "w");
+	g_wav = wav_path.empty() ? nullptr : std::fopen(wav_path.c_str(), "wb");
+	if (g_wav)
+		write_wav_header(g_wav, 0, GB_YM_SAMPLE_RATE);
 
 	reference_cpu cpu;
 	g_cpu = &cpu;
@@ -293,7 +369,14 @@ int main(int argc, char **argv)
 	static std::vector<uint32_t> framebuffer(GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT);
 	for (int frame = 0; frame < frames; frame++)
 	{
-		run_until(gb_vblank_cycle(u64(frame) + 1));
+		const u64 vblank_cyc = gb_vblank_cycle(u64(frame) + 1);
+		run_until(vblank_cyc);
+		if (g_sound)
+		{
+			gb_sound_run_until_68k(g_sound, vblank_cyc);
+			if (sound_hashes)
+				std::fprintf(sound_hashes, "%d %08x %04X\n", frame, gb_sound_ram_hash(g_sound), unsigned(g_sound->cpu.pc));
+		}
 		// the VBLANK: the frame is what the board holds now (MAME's frame notifier runs before the IRQ is raised)
 		if (hashes)
 			std::fprintf(hashes, "%d %08x %06X\n", frame, no_stack ? gb_state_hash_no_stack() : gb_state_hash(), cpu.ipc());
@@ -331,8 +414,13 @@ int main(int argc, char **argv)
 	if (hashes) std::fclose(hashes);
 	if (dumps) std::fclose(dumps);
 	if (pictures) std::fclose(pictures);
+	if (sound_hashes) std::fclose(sound_hashes);
 	if (g_irqs) std::fclose(g_irqs);
 	if (g_latch) std::fclose(g_latch);
+	if (g_ym_writes) std::fclose(g_ym_writes);
+	if (g_oki_writes) std::fclose(g_oki_writes);
+	if (g_wav) { write_wav_header(g_wav, g_wav_frames, GB_YM_SAMPLE_RATE); std::fclose(g_wav); }
+	g_sound = nullptr;
 	if (video_ready) gb_video_free(&video);
 	gb_regions_free(&reg);
 	if (!executed_path.empty())

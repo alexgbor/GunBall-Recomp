@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "gunball/sound.h"
 #include "gunball/video.h"
 
 #ifdef __cplusplus
@@ -41,6 +42,9 @@ void gb_regions_free(gb_regions *r);
 
 /* Fills a gb_gfx_roms view from loaded regions. Returns 0 on success, -1 if any graphics region is missing/short. */
 int gb_regions_gfx(const gb_regions *r, gb_gfx_roms *out);
+
+/* Fills a gb_sound_roms view from loaded regions. Returns 0 on success, -1 if any sound region is missing/short. */
+int gb_regions_sound(const gb_regions *r, gb_sound_roms *out);
 
 #ifdef __cplusplus
 }

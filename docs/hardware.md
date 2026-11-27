@@ -14,8 +14,8 @@ ROMs (`jc00`-`jc05-3`). MAME flags it `MACHINE_IMPERFECT_GRAPHICS`: "blending, p
 |---|---|
 | Crystals | 28 MHz, 32.22 MHz |
 | Main CPU | MC68000 (Data East custom 59), 14 MHz (28/2). IRQ 6 at each VBLANK, asserted until acknowledged (`irq6_line_assert`; the ack: a write to 320004) |
-| Sound CPU | HuC6280 (Hudson), MAME's clock 2.685 MHz (32.22/4/3: "8.050 MHz is XIN on pin 10", verified on the PCB per MAME); IRQ1 from the YM2151, IRQ2(input 0) from the DECO 146's sound latch. Its internal PSG is not connected |
-| Sound chips | YM2151 at 3.58 MHz (32.22/9), its CT port banking the OKIs; OKI M6295 #1 at 1.006875 MHz (32.22/32), #2 at 2.01375 MHz (32.22/16), both pin 7 high (/132). Mono in MAME (`speaker` 2 channels routed the same) |
+| Sound CPU | HuC6280 (Hudson), MAME's clock 2.685 MHz (32.22/4/3: "8.050 MHz is XIN on pin 10", verified on the PCB per MAME); IRQ1 (input 0, vector `FFF8`) from the DECO 146's sound latch, IRQ2 (input 1, vector `FFF6`) from the YM2151. Its internal PSG is not connected |
+| Sound chips | YM2151 at 3.58 MHz (32.22/9, stereo routed `0.36` L / `0.36` R), its CT port banking the OKIs; OKI M6295 #1 at 1.006875 MHz (32.22/32, pin 7 high `/132` -> 7627 Hz, `0.46` L+R), #2 at 2.01375 MHz (32.22/16, pin 7 high `/132` -> 15255 Hz, `0.18` L+R) |
 | Screen | MAME: 58 Hz (a frame 17241379310344827 attoseconds, 1e18/58 rounded down: about 241379.3 68000 cycles, MAME's scheduler running the 68000 to floor(k × frame / cycle) for the k-th VBLANK), VBLANK 529 µs, 320×256 with 320×240 visible (lines 8-247). No raw timing (`set_refresh_hz`): the board's real dot clock and totals are unknown. Rotated 270° (vertical monitor) |
 
 ## Main CPU map (`nitrobal_map`)
@@ -95,6 +95,17 @@ interface: `set_interface_scramble_reverse`, `set_use_magic_read_address_xor(tru
 | 1F0000-1F1FFF | RAM (8 KB) |
 
 YM2151 CT port: bit 0 the bank of OKI #1's samples, bit 1 OKI #2's (each 512 KB = two banks of 256 KB).
+
+Found in `jl08.r20` and M4 verification against MAME 0.289:
+- **Vectors** (bank 0 at reset, MPR0–7 = 0): `RESET = E000` (immediately executes `SEI; CLD; CSH` -> high-speed
+  1 clock/cycle mode, maps MPRs, clears 8 KB RAM with `TAI`), `TIMER = E0E8`, `IRQ1` (DECO 146 soundlatch) `= E204`,
+  `IRQ2` (YM2151 Timer B) `= E171`.
+- **Stream rates in MAME 0.289**: the exact clock ratio `YM2151 / HuC6280 = 4/3` makes 1 YM2151 sample = 64 YM clocks
+  = 48 HuC6280 clocks (`55,937.5 Hz`), while MAME's `ymfm_device_base` allocates its `sound_stream` at integer
+  `sample_rate(3580000) = 3580000 / 64 = 55,937 Hz`. Matching MAME's integer stream rate (`55,937 Hz`) for
+  `ym.total_clocks` (which drives YM2151 Timer B's `-(total_clocks & 15)` prescaler phase) and independent `7627 Hz`
+  / `15255 Hz` streams for OKI #1 and #2 yields 0 differing cycles across all HuC6280 RAM hashes, YM2151 writes, and
+  OKI writes in attract (2000 frames), `walk_fire` (4500 frames), and `two_players` (4500 frames).
 
 ## Graphics ROMs
 

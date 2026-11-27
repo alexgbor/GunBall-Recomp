@@ -41,7 +41,7 @@ def address_of(offset):
     return None
 
 
-def run_mame(frames, inputs, dumps, pictures_every):
+def run_mame(frames, inputs, dumps, pictures_every, sound):
     env = dict(os.environ, GB_OUT=str(OUT / "mame_hashes.txt"), GB_FRAMES=str(frames),
                GB_IRQS=str(OUT / "mame_irqs.txt"), GB_LATCH=str(OUT / "mame_latch.txt"))
     if inputs:
@@ -50,6 +50,9 @@ def run_mame(frames, inputs, dumps, pictures_every):
         env.update(GB_DUMPS=str(OUT / "mame_dumps.bin"), GB_DUMPS_FROM=str(dumps[0]), GB_DUMPS_COUNT=str(dumps[1]))
     if pictures_every > 0:
         env.update(GB_PICTURES=str(OUT / "mame_pictures.bin"), GB_PICTURES_EVERY=str(pictures_every))
+    if sound:
+        env.update(GB_SOUND=str(OUT / "mame_sound.txt"), GB_YM=str(OUT / "mame_ym.txt"),
+                   GB_OKI=str(OUT / "mame_oki.txt"))
     # Clear MAME cfg so DIP switch overrides from a prior run do not persist
     shutil.rmtree(OUT / "cfg", ignore_errors=True)
     command = [str(MAME), "gunball", "-rompath", str(ROOT / "rom"), "-video", "none", "-sound", "none",
@@ -58,7 +61,7 @@ def run_mame(frames, inputs, dumps, pictures_every):
     subprocess.run(command, env=env, check=True, cwd=MAME.parent, stdout=subprocess.DEVNULL)
 
 
-def run_gref(program, frames, inputs, dumps, pictures_every):
+def run_gref(program, frames, inputs, dumps, pictures_every, sound):
     command = [str(program), "--regions", str(ROOT / "build" / "gunball.regions"), "--frames", str(frames),
                "--hashes", str(OUT / "gref_hashes.txt"), "--irqs", str(OUT / "gref_irqs.txt"),
                "--latch", str(OUT / "gref_latch.txt")]
@@ -69,6 +72,9 @@ def run_gref(program, frames, inputs, dumps, pictures_every):
                     "--dumps-count", str(dumps[1])]
     if pictures_every > 0:
         command += ["--pictures", str(OUT / "gref_pictures.bin"), "--pictures-every", str(pictures_every)]
+    if sound:
+        command += ["--sound-hashes", str(OUT / "gref_sound.txt"), "--ym-writes", str(OUT / "gref_ym.txt"),
+                    "--oki-writes", str(OUT / "gref_oki.txt")]
     subprocess.run(command, check=True)
 
 
@@ -137,6 +143,8 @@ def main():
     parser.add_argument("--dumps", help="FROM:COUNT, the frames whose states both write")
     parser.add_argument("--pictures", type=int, default=0, metavar="N",
                         help="compare every Nth frame's 320x240 picture pixel for pixel with MAME")
+    parser.add_argument("--sound", action="store_true",
+                        help="also compare HuC6280 RAM hashes, YM2151 writes, and OKI M6295 writes")
     parser.add_argument("--against", default=str(ROOT / "build" / "bin" / f"gref{EXE}"))
     parser.add_argument("--keep", action="store_true", help="reuse MAME's last run")
     args = parser.parse_args()
@@ -145,11 +153,27 @@ def main():
         args.dumps = (first, count)
     OUT.mkdir(parents=True, exist_ok=True)
     if not args.keep:
-        run_mame(args.frames, args.inputs, args.dumps, args.pictures)
-    run_gref(args.against, args.frames, args.inputs, args.dumps, args.pictures)
+        run_mame(args.frames, args.inputs, args.dumps, args.pictures, args.sound)
+    run_gref(args.against, args.frames, args.inputs, args.dumps, args.pictures, args.sound)
     hashes = compare_lists("frames (state hash, PC)", lines(OUT / "mame_hashes.txt"), lines(OUT / "gref_hashes.txt"))
     compare_lists("IRQs (cycle, PC)", lines(OUT / "mame_irqs.txt"), lines(OUT / "gref_irqs.txt"))
     compare_lists("sound latch (cycle, value)", lines(OUT / "mame_latch.txt"), lines(OUT / "gref_latch.txt"))
+    sound_ok = True
+    if args.sound:
+        sh = compare_lists("HuC6280 RAM (hash, PC)", lines(OUT / "mame_sound.txt"), lines(OUT / "gref_sound.txt"))
+        ym_m, ym_g = lines(OUT / "mame_ym.txt"), lines(OUT / "gref_ym.txt")
+        ym_d = compare_lists("YM2151 writes (cycle, off, val)", ym_m, ym_g)
+        ym_val_d = [i for i in range(min(len(ym_m), len(ym_g))) if ym_m[i][1:] != ym_g[i][1:]]
+        if ym_d:
+            max_dt = max((abs(int(ym_m[i][0]) - int(ym_g[i][0])) for i in range(min(len(ym_m), len(ym_g)))), default=0)
+            print(f"    YM2151 values (ignoring cycle): {len(ym_val_d)} differ, max cycle delta = {max_dt}")
+        ok_m, ok_g = lines(OUT / "mame_oki.txt"), lines(OUT / "gref_oki.txt")
+        ok_d = compare_lists("OKI M6295 writes (cycle, chip, val)", ok_m, ok_g)
+        ok_val_d = [i for i in range(min(len(ok_m), len(ok_g))) if ok_m[i][1:] != ok_g[i][1:]]
+        if ok_d:
+            max_dt = max((abs(int(ok_m[i][0]) - int(ok_g[i][0])) for i in range(min(len(ok_m), len(ok_g)))), default=0)
+            print(f"    OKI values (ignoring cycle): {len(ok_val_d)} differ, max cycle delta = {max_dt}")
+        sound_ok = (len(ym_val_d) == 0 and len(ok_val_d) == 0 and len(ym_m) == len(ym_g) and len(ok_m) == len(ok_g))
     pictures_ok = True
     if args.pictures > 0:
         pictures_ok = compare_pictures(OUT / "mame_pictures.bin", OUT / "gref_pictures.bin", args.pictures)
@@ -164,8 +188,8 @@ def main():
         print(f"frame {frame}: {len(differ)} bytes differ")
         for i in differ[:24]:
             print(f"    {address_of(i):06X}: MAME {x[i]:02X}, gref {y[i]:02X}")
-    # Exit non-zero if hashes differ (when testing gref) or pictures differ
-    sys.exit(0 if (not hashes and pictures_ok) else 1)
+    # Exit non-zero if hashes differ (when testing gref) or pictures/sound differ
+    sys.exit(0 if (not hashes and pictures_ok and sound_ok) else 1)
 
 
 if __name__ == "__main__":
