@@ -72,7 +72,8 @@ powershell -ExecutionPolicy Bypass -File tools\make_release.ps1
 ## Documentation
 
 - [docs/hardware.md](docs/hardware.md) — board hardware reference and findings
-- [TODO.md](TODO.md) — milestone checklist and roadmap (including upcoming real PCB Board mode)
+- [docs/accuracy.md](docs/accuracy.md) — MAME 1:1 vs Board mode (`jn-00.17l` priority PROM decoding & sprite sync)
+- [TODO.md](TODO.md) — milestone checklist and roadmap
 - [CHANGELOG.md](CHANGELOG.md) — player-facing release notes
 
 ## License

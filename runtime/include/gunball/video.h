@@ -67,6 +67,7 @@ typedef struct gb_video {
 	/* Scratch bitmaps (320 x 256, matching MAME's registered screen bitmaps) */
 	uint16_t sprite_bitmap[2][GB_SCREEN_TOTAL_W * GB_SCREEN_TOTAL_H];
 	uint8_t priority_bitmap[GB_SCREEN_TOTAL_W * GB_SCREEN_TOTAL_H];
+	uint32_t pf2_bitmap[GB_SCREEN_WIDTH * GB_SCREEN_HEIGHT]; /* Board mode: separate PF2 layer (0 = transparent) */
 
 	gb_accuracy_mode accuracy;
 } gb_video;

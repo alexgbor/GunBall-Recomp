@@ -158,14 +158,17 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 MAME's Nitro Ball is `MACHINE_IMPERFECT_GRAPHICS` ("blending, priority function wrong"). Without the board, a fix
 needs evidence:
 
-- [ ] **The priority PROM `jn-00.17l`**, which MAME loads and does not use: its 1024 4-bit values are a regular
-      table (64-entry rows, mirrored quadrants, values 1-13): find which lines address it (the priority register,
-      the layers' and sprite chips' opaque bits, the sprites' priority bits) and which source each value picks,
-      against what the program writes to 320000 and the sprites' priority bits in each scene; then mix by it
-- [ ] The sprites' buffering: MAME's own note says the real board has no sprite lag (triple buffered); check what
-      the program expects (when it writes 350000/370000 against the VBLANK)
-- [ ] Recordings of the real board (videos of a PCB: the attract mode, the stages' known glitches in MAME) to
-      compare scenes where MAME's priorities look wrong
+- [x] **The priority PROM `jn-00.17l`**, which MAME loads and does not use: decoded all 10 address lines (`A9..A0`)
+      and 4 output lines (`D3..D0`), verified analytically against 1022/1024 entries (`tools/check_prom.py`), wired
+      directly into Board mode (`runtime/src/video.c` `mix_board_prom`, behind `GB_ACCURACY_BOARD`), cross-checked
+      against MAME across 3650 consecutive attract frames + `walk_fire` + 20k attract frames (0 pixel diffs on all
+      exercised scenes; exact divergences for `priority == 0x20` `SPR1 pri 1/7` and `pri 3` documented in
+      `docs/accuracy.md`)
+- [x] The sprites' buffering: checked Gun Ball's VBLANK IRQ 6 handler (`func_00015A`): both sprite DMAs
+      (`0x350000`/`0x370000`), palette DMA (`0x390008`), and all playfield scroll writes (`func_0004F4`) happen in
+      the same VBLANK IRQ, so sprites and playfields scan out together with 0 relative lag (`docs/accuracy.md`)
+- [ ] Recordings of the real board (videos of a PCB: later stages/bosses where `0x320000 = 0x20` or `SPR1 pri 1/3/7`
+      overlap `SPR2`) to confirm Board mode in scenes not covered by attract mode
 - [ ] Facts from published research on the DECO-16 board (the FPGA cores' notes: chip 2's alpha in the sprite chip
       itself, at half strength), used as facts only
 - [ ] The screen's real timing (MAME has 58 Hz and no raw parameters): from a recording or a PCB measurement

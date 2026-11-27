@@ -591,6 +591,71 @@ static void mix_sprites_mame(
 	}
 }
 
+/* --- Board mode: hardware priority PROM jn-00.17l (MB7116, 1024 x 4-bit) ------------------------------------- */
+/*
+ * Decoded from jn-00.17l (verified analytically against 1022/1024 entries; 2 entries 0x166/0x167 suppress SPR2 alpha
+ * over SPR1 pri 3 in mode 0, reproduced verbatim by direct PROM lookup):
+ *   A9    = (gb.priority >> 5) & 1   (0: SPR2 over PF2; 1: PF2 over SPR2)
+ *   A8    = (pix2 & 0x100) != 0      (alpha enable: SPR2 alpha bit)
+ *   A7    = 0                        (alpha target: 0 = SPR2 alpha; 1 = PF3 alpha, unused in combined 8 bpp PF3+4)
+ *   A6    = (pf2_rgb == 0)           (/PF2_opaque: 0 = opaque, 1 = transparent)
+ *   A5    = 0                        (/PF3_opaque: 0 = combined 8 bpp PF3+4 background always opaque on bank 2)
+ *   A4    = ((pix2 & 0x0f) == 0)     (/SPR2_opaque: 0 = opaque, 1 = transparent)
+ *   A3    = ((pix1 & 0x0f) == 0)     (/SPR1_opaque: 0 = opaque, 1 = transparent)
+ *   A2:A1 = (pix1 >> 9) & 3          (SPR1 2-bit priority 0..3: 0=top .. 3=bottom)
+ *   A0    = (pix1 >> 8) & 1          (SPR1 palette bank: 0 -> bank 4 [0x400], 1 -> bank 5 [0x500])
+ *
+ * Output D2..D0 selects the base palette bank / layer (1=PF2, 2=PF3+4, 3=fallback, 4/5=SPR1, 6=SPR2 solid);
+ * D3 (0x8) blends SPR2 at 50% (0x80) over the base source selected by D2..D0.
+ * PF1 (bank 0, 0x000..0x0FF) is always drawn on top after the PROM mux.
+ */
+static void mix_board_prom(
+	const gb_video *v,
+	uint32_t *framebuffer,
+	int clip_top, int clip_bottom)
+{
+	const unsigned a9 = (gb.priority & 0x20u) ? 0x200u : 0u;
+
+	for (int y = clip_top; y <= clip_bottom; y++)
+	{
+		const uint16_t *srcline1 = v->sprite_bitmap[0] + y * GB_SCREEN_TOTAL_W;
+		const uint16_t *srcline2 = v->sprite_bitmap[1] + y * GB_SCREEN_TOTAL_W;
+		const uint32_t *pf2line  = v->pf2_bitmap + (y - GB_VIS_TOP) * GB_SCREEN_WIDTH;
+		uint32_t *dstline        = framebuffer + (y - GB_VIS_TOP) * GB_SCREEN_WIDTH;
+
+		for (int x = 0; x < GB_SCREEN_WIDTH; x++)
+		{
+			const uint32_t pf34_col = dstline[x];
+			const uint32_t pf2_col  = pf2line[x];
+			const uint16_t pix1     = srcline1[x];
+			const uint16_t pix2     = srcline2[x];
+
+			const unsigned a8 = (pix2 & 0x100u) ? 0x100u : 0u;
+			const unsigned a6 = (pf2_col == 0u) ? 0x040u : 0u;
+			const unsigned a4 = ((pix2 & 0x0fu) == 0u) ? 0x010u : 0u;
+			const unsigned a3 = ((pix1 & 0x0fu) == 0u) ? 0x008u : 0u;
+			const unsigned a210 = (unsigned)((pix1 >> 8) & 7u);
+
+			const uint8_t sel = v->proms[a9 | a8 | a6 | a4 | a3 | a210] & 0x0fu;
+			uint32_t out;
+			switch (sel & 7u)
+			{
+			case 1:  out = pf2_col; break;
+			case 4:
+			case 5:  out = 0xff000000u | gb.palette[(pix1 & 0x1ffu) + 0x400u]; break;
+			case 6:  out = 0xff000000u | gb.palette[(pix2 & 0x0ffu) + 0x600u]; break;
+			default: out = pf34_col; break;
+			}
+			if (sel & 8u)
+			{
+				const uint32_t s2 = 0xff000000u | gb.palette[(pix2 & 0x0ffu) + 0x600u];
+				out = alpha_blend_r32_opaque(out, s2, 0x80u);
+			}
+			dstline[x] = out;
+		}
+	}
+}
+
 /* --- Full frame render (rohga.cpp: screen_update_nitrobal) --------------------------------------------------- */
 
 void gb_video_render_lines(gb_video *v, uint32_t *framebuffer, uint64_t frame_number, int y_top, int y_bottom)
@@ -664,12 +729,21 @@ void gb_video_render_lines(gb_video *v, uint32_t *framebuffer, uint64_t frame_nu
 	/* 1. pf3 + pf4 combined 8 bpp background (rohga.cpp line 591) */
 	draw_tilemap_pf34_combine(&pf3, &pf4, framebuffer, flip, y_top, y_bottom);
 
-	/* 2. pf2 16x16 playfield with priority tag 0x08 or 0x40 (rohga.cpp lines 593-602) */
-	const uint8_t pf2_pri = (gb.priority == 0x20u) ? 0x40u : 0x08u;
-	draw_tilemap_single(&pf2, framebuffer, v->priority_bitmap, flip, pf2_pri, y_top, y_bottom);
-
-	/* 3. Sprite chips 1 and 2 priority/alpha mixing (rohga.cpp line 605) */
-	mix_sprites_mame(v, framebuffer, y_top, y_bottom);
+	if (v->accuracy == GB_ACCURACY_BOARD && v->proms)
+	{
+		/* Board mode: render PF2 separately (0 = transparent) and mix PF2, PF3+4, SPR1, SPR2 via jn-00.17l */
+		memset(v->pf2_bitmap + (y_top - GB_VIS_TOP) * GB_SCREEN_WIDTH, 0,
+			(size_t)(y_bottom - y_top + 1) * GB_SCREEN_WIDTH * sizeof(uint32_t));
+		draw_tilemap_single(&pf2, v->pf2_bitmap, v->priority_bitmap, flip, 0u, y_top, y_bottom);
+		mix_board_prom(v, framebuffer, y_top, y_bottom);
+	}
+	else
+	{
+		/* MAME 0.289 mode: pf2 with priority tag 0x08 or 0x40 + mixnitroballlayer (rohga.cpp lines 593-605) */
+		const uint8_t pf2_pri = (gb.priority == 0x20u) ? 0x40u : 0x08u;
+		draw_tilemap_single(&pf2, framebuffer, v->priority_bitmap, flip, pf2_pri, y_top, y_bottom);
+		mix_sprites_mame(v, framebuffer, y_top, y_bottom);
+	}
 
 	/* 4. pf1 foreground text/HUD layer on top (rohga.cpp line 607) */
 	draw_tilemap_single(&pf1, framebuffer, v->priority_bitmap, flip, 0u, y_top, y_bottom);

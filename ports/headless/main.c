@@ -158,6 +158,7 @@ int main(int argc, char **argv)
 	const char *sound_hashes_path = NULL, *ym_writes_path = NULL, *oki_writes_path = NULL, *wav_path = NULL;
 	const char *save_state_path = NULL, *load_state_path = NULL;
 	int frames = 600, dump_frame = -1, dumps_from = 0, dumps_count = 1 << 30, pictures_every = 1, save_state_frame = -1;
+	int accuracy_mode = GB_ACCURACY_MAME;
 	bool no_stack = false;
 
 	for (int i = 1; i < argc; i++)
@@ -181,6 +182,11 @@ int main(int argc, char **argv)
 		else if (strcmp(a, "--wav") == 0 && i + 1 < argc) wav_path = argv[++i];
 		else if (strcmp(a, "--save-state") == 0 && i + 2 < argc) { save_state_frame = atoi(argv[++i]); save_state_path = argv[++i]; }
 		else if (strcmp(a, "--load-state") == 0 && i + 1 < argc) load_state_path = argv[++i];
+		else if (strcmp(a, "--accuracy") == 0 && i + 1 < argc)
+		{
+			const char *m = argv[++i];
+			accuracy_mode = (strcmp(m, "board") == 0) ? GB_ACCURACY_BOARD : GB_ACCURACY_MAME;
+		}
 		else if (strcmp(a, "--no-slowdown") == 0) gb_program_set_slowdown(false);
 		else if (strcmp(a, "--no-stack") == 0) no_stack = true;
 		else { fprintf(stderr, "gb_headless: unknown option %s\n", a); return 1; }
@@ -204,6 +210,7 @@ int main(int argc, char **argv)
 			gb_regions_free(&reg);
 			return 1;
 		}
+		gb_video_set_accuracy(&video, (gb_accuracy_mode)accuracy_mode);
 		video_ready = true;
 	}
 	gb_sound sound;

@@ -148,13 +148,22 @@ regions in memory: all ten regions the same byte for byte.
   - Across attract (6000 frames), `walk_fire`, `two_players`, and Flip Screen DIP ON (`7FBF`), full-frame rendering at
     VBLANK matches MAME 0.289 with 0 differing pixels (no mid-frame `control_w` raster splits hit in these runs).
 
-### The priority PROM (found on the ROM set)
+### The priority PROM (`jn-00.17l`, decoded)
 
-`jn-00.17l` (MB7116, read as 1024 4-bit values) is a real mixing table that MAME does not use: its values are layer
-or source codes (0-13, mostly 1, 6, 4, 5), in a regular pattern of 64-entry rows with 4 mirrored quadrants: the
-address is very likely the priority register's bits and the "pixel is opaque" lines of the layers and sprite
-chips, the value which source the pixel takes. Decoding it is the way to the board's real priorities (the board
-mode, `TODO.md`).
+`jn-00.17l` (MB7116, 1024 × 4-bit) is the real hardware mixing PROM that MAME loads and does not use. Its 10-bit
+address encodes `A9 = (gb.priority >> 5) & 1`, `A8 = alpha enable`, `A7 = alpha target (0 = SPR2, 1 = PF3)`,
+`A6 = /PF2_opaque`, `A5 = /PF3_opaque`, `A4 = /SPR2_opaque`, `A3 = /SPR1_opaque`, `A2:A1 = (pix1 >> 9) & 3`
+(SPR1 2-bit priority `0..3`), `A0 = (pix1 >> 8) & 1` (SPR1 bank `4` vs `5`). Its 4-bit output selects palette
+bank `D2..D0` (`1=PF2, 2=PF3+4, 3=PF4, 4/5=SPR1, 6=SPR2`) with `D3` enabling 50% alpha blending of `SPR2` (or `PF3`
+when `A7=1`). Full derivation, MAME differences, and verification results are documented in
+[docs/accuracy.md](accuracy.md) and checked by `tools/check_prom.py`.
+
+### Sprite buffering vs VBLANK (found in the program)
+
+In `func_00015A` (VBLANK IRQ 6), the 68000 triggers `0x350000` (Sprite DMA 1), `0x370000` (Sprite DMA 2), and
+`0x390008` (Palette DMA) and then immediately commits all four playfield scroll registers (`func_0004F4`) within
+the same VBLANK interrupt. Thus sprites and tilemaps scan out together on the following active frame with 0 frames
+of relative lag (see [docs/accuracy.md](accuracy.md)).
 
 ## Inputs (`INPUT_PORTS_START( nitrobal )`)
 
