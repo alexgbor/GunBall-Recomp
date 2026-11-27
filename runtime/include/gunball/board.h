@@ -43,7 +43,7 @@ enum {
 typedef struct gb_board {
 	const uint8_t *program;        /* the 68000's 1 MB, big-endian */
 
-	uint8_t ram[0x10000];          /* work RAM: FEC000-FF3FFF at 0x0000, FF8000-FFFFFF at 0x8000 */
+	uint8_t ram[0x10000];          /* work RAM, FEC000-FF3FFF then FF8000-FFFFFF, the other way round: gb_work_ram_at */
 	uint8_t pf1[0x1000], pf2[0x800], pf3[0x800], pf4[0x800];    /* the tilegens' playfields */
 	uint8_t rowscroll[4][0x800];
 	uint16_t pf12_control[8], pf34_control[8];                   /* tilegen 1 and 2's control registers */
@@ -71,6 +71,27 @@ typedef struct gb_board {
 } gb_board;
 
 extern gb_board gb;
+
+/* The work RAM: its two pieces one after the other (FEC000-FF3FFF at 0, FF8000-FFFFFF at 0x8000) and stored the other
+   way round, as the Cave runtime's (Cave68kSDK, cave/machine.h): the host's place of the 'size' bytes from 'address'
+   holds the big-endian value there as a little-endian one, so that the decompiled C reads and writes the work RAM's
+   variables and structures in place (game/support.h: RAM16(address), ram(address, size)) */
+static inline uint32_t gb_work_ram_offset(uint32_t address)
+{
+	address &= 0xFFFFFFu;
+	return address >= 0xFF8000u ? 0x8000u + (address - 0xFF8000u) : address - 0xFEC000u;
+}
+
+static inline int gb_is_work_ram(uint32_t address)
+{
+	address &= 0xFFFFFFu;
+	return (address >= 0xFEC000u && address < 0xFF4000u) || address >= 0xFF8000u;
+}
+
+static inline void *gb_work_ram_at(uint32_t address, uint32_t size)
+{
+	return &gb.ram[sizeof(gb.ram) - size - gb_work_ram_offset(address)];
+}
 
 void gb_board_init(const uint8_t *program);    /* power-on: the memories cleared, the 146's RAM 0xFFFF */
 void gb_board_reset(void);

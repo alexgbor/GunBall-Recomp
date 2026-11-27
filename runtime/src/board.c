@@ -155,12 +155,16 @@ static void store16(uint8_t *p, uint16_t data, uint16_t mem_mask)
 		p[1] = (uint8_t)((p[1] & ~mem_mask) | (data & mem_mask));
 }
 
-/* the place a RAM address of the bus reaches, or NULL */
+/* a byte of the work RAM (stored the other way round: gb_work_ram_at) */
+static uint8_t *work_ram_byte(uint32_t address)
+{
+	return (uint8_t *)gb_work_ram_at(address, 1);
+}
+
+/* the place another RAM's address of the bus reaches (big-endian), or NULL */
 static uint8_t *ram_at(uint32_t address)
 {
 	address &= 0xFFFFFE;
-	if (address >= 0xFEC000 && address < 0xFF4000) return &gb.ram[address - 0xFEC000];
-	if (address >= 0xFF8000) return &gb.ram[0x8000 + (address - 0xFF8000)];
 	if (address >= 0x200000 && address < 0x210000)
 	{
 		const uint32_t offset = address & 0xFFFF;
@@ -193,6 +197,8 @@ uint16_t gb_read16(uint32_t address, uint16_t mem_mask)
 		return gb_deco146_read(&gb.deco146, deco146_address(address), deco146_ports);
 	if (address == 0x320000)
 		return gb.dsw3;
+	if (gb_is_work_ram(address))
+		return (uint16_t)(*work_ram_byte(address) << 8 | *work_ram_byte(address + 1));
 	const uint8_t *p = ram_at(address);
 	return p ? be16(p) : 0;
 }
@@ -228,6 +234,15 @@ void gb_write16(uint32_t address, uint16_t data, uint16_t mem_mask)
 	case 0x390008: palette_dma(); return;
 	default: break;
 	}
+	if (gb_is_work_ram(address))
+	{
+		uint8_t *high = work_ram_byte(address), *low = work_ram_byte(address + 1);
+		if (mem_mask & 0xFF00)
+			*high = (uint8_t)((*high & ~(mem_mask >> 8)) | ((data >> 8) & (mem_mask >> 8)));
+		if (mem_mask & 0x00FF)
+			*low = (uint8_t)((*low & ~mem_mask) | (data & mem_mask));
+		return;
+	}
 	uint8_t *p = ram_at(address);
 	if (!p)
 		return;
@@ -248,6 +263,12 @@ void gb_state_bytes(uint8_t *out)
 	for (size_t r = 0; r < sizeof(STATE_RANGES) / sizeof(STATE_RANGES[0]); r++)
 		for (uint32_t address = STATE_RANGES[r].start; address < STATE_RANGES[r].end; address += 2)
 		{
+			if (gb_is_work_ram(address))
+			{
+				*out++ = *work_ram_byte(address);
+				*out++ = *work_ram_byte(address + 1);
+				continue;
+			}
 			const uint8_t *p = ram_at(address);
 			*out++ = p ? p[0] : 0;
 			*out++ = p ? p[1] : 0;
