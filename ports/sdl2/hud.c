@@ -95,6 +95,50 @@ static void right_text(const gb_video *v, uint32_t *pixels, int y, const char *s
 	text_at(v, pixels, HUD_W - PAD - 8 * (int)strlen(s), y, s, colour);
 }
 
+static void put_char_2x(const gb_video *v, uint32_t *pixels, int x0, int y0, char c, uint32_t colour)
+{
+	const unsigned char uc = (unsigned char)toupper((unsigned char)c);
+	if (uc <= ' ' || uc > 0x7fu)
+		return;
+	for (int y = 0; y < 8; y++)
+	{
+		for (int x = 0; x < 8; x++)
+		{
+			const int pen = gb_video_char_pen(v, uc, x, y);
+			if (pen == 0)
+				continue;
+			const uint32_t col = (pen == 15) ? colour : COL_SHADOW;
+			for (int dy = 0; dy < 2; dy++)
+			{
+				const int py = y0 + y * 2 + dy;
+				if ((unsigned)py >= (unsigned)HUD_H) continue;
+				for (int dx = 0; dx < 2; dx++)
+				{
+					const int px = x0 + x * 2 + dx;
+					if ((unsigned)px < (unsigned)HUD_W)
+						pixels[py * HUD_W + px] = col;
+				}
+			}
+		}
+	}
+}
+
+static void center_text_2x(const gb_video *v, uint32_t *pixels, int y, const char *s, uint32_t colour)
+{
+	const int len = (int)strlen(s);
+	if (len * 16 <= HUD_W - 2 * PAD)
+	{
+		int x = (HUD_W - len * 16) / 2;
+		for (int i = 0; i < len; i++, x += 16)
+			put_char_2x(v, pixels, x, y, s[i], colour);
+	}
+	else
+	{
+		const int x = (HUD_W - len * 8) / 2;
+		text_at(v, pixels, x > PAD ? x : PAD, y + 4, s, colour);
+	}
+}
+
 static void box(uint32_t *pixels, int x0, int y0, int w, int h, uint32_t colour)
 {
 	for (int y = y0; y < y0 + h; y++)
@@ -203,7 +247,7 @@ static void draw_left_panel(const gb_video *v, uint32_t *p, const hud_info *info
 	const int heights[SEC_COUNT] = {
 		TITLE_H + 2 * LINE + PAD,
 		TITLE_H + (playing ? players_shown * 32 : 42) + PAD,
-		info->timer ? TITLE_H + LINE + 6 + PAD : 0,
+		info->timer ? TITLE_H + 18 + PAD : 0,
 		TITLE_H + players_shown * pad_h + 16 + PAD,
 	};
 	sec_layout at[SEC_COUNT];
@@ -260,7 +304,10 @@ static void draw_left_panel(const gb_video *v, uint32_t *p, const hud_info *info
 		else if (info->timer_status == SPEEDRUN_RUNNING)
 			right_text(v, p, at[SEC_TIMER].top + 6, "RUN", COL_GREEN);
 		speedrun_format(buf, sizeof(buf), info->timer_frames);
-		right_text(v, p, at[SEC_TIMER].content + 2, buf,
+		const int body_top = at[SEC_TIMER].top + TITLE_H;
+		const int body_h = at[SEC_TIMER].height - TITLE_H;
+		const int ty = body_top + (body_h - 16) / 2;
+		center_text_2x(v, p, ty, buf,
 			info->timer_status == SPEEDRUN_RUNNING ? COL_WHITE
 			: (info->timer_status == SPEEDRUN_OVER ? COL_GREY : COL_UNLIT));
 	}
