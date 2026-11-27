@@ -4,7 +4,7 @@
 # cores (C++20; never in the game): gref (the original 68000 program on MAME's 68000 core against the board model)
 # and oracle_m68k (MAME's 68000 disassembler, for tools/core's compare_m68k_with_mame.py).
 cmake_minimum_required(VERSION 3.20)
-project(gunball VERSION 0.0.1 LANGUAGES C CXX)
+project(gunball VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -24,9 +24,12 @@ add_library(gunball_runtime STATIC
 	runtime/src/board.c
 	runtime/src/deco146.c
 	runtime/src/deco146_table.c
+	runtime/src/decocrpt_table.c
 	runtime/src/h6280.c
+	runtime/src/inflate.c
 	runtime/src/oki6295.c
 	runtime/src/regions.c
+	runtime/src/rom_set.c
 	runtime/src/sound.c
 	runtime/src/video.c
 	runtime/src/ym2151.c
@@ -49,6 +52,40 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 
 	add_executable(gb_headless ports/headless/main.c)
 	target_link_libraries(gb_headless PRIVATE gunball_program)
+
+	# --- the game in a window (ports/sdl2): SDL2 from the system, or on Windows SDL2-devel-2.x.x-VC unpacked in
+	# build/downloads/sdl2 ----------------------------------------------------------------------------------------
+	file(GLOB GUNBALL_SDL2_HINT "${CMAKE_SOURCE_DIR}/build/downloads/sdl2/SDL2-*/cmake")
+	find_package(SDL2 CONFIG QUIET HINTS ${GUNBALL_SDL2_HINT})
+	if(SDL2_FOUND)
+		add_executable(gunball
+			ports/sdl2/main.c
+			ports/sdl2/audio_out.c
+			ports/sdl2/crt.c
+			ports/sdl2/hud.c
+			ports/sdl2/menu.c
+			ports/sdl2/recorder.c
+			ports/sdl2/replays.c
+			ports/sdl2/resampler.c
+			ports/sdl2/rom_drop.c
+			ports/sdl2/settings.c
+			ports/sdl2/speedrun.c
+		)
+		target_link_libraries(gunball PRIVATE gunball_program SDL2::SDL2)
+		if(TARGET SDL2::SDL2main)
+			target_link_libraries(gunball PRIVATE SDL2::SDL2main)
+		endif()
+		target_compile_definitions(gunball PRIVATE GUNBALL_VERSION="${PROJECT_VERSION}")
+		if(WIN32)
+			set_target_properties(gunball PROPERTIES WIN32_EXECUTABLE TRUE)
+			add_custom_command(TARGET gunball POST_BUILD
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL2::SDL2> $<TARGET_FILE_DIR:gunball>)
+		else()
+			target_link_libraries(gunball PRIVATE m)
+		endif()
+	else()
+		message(STATUS "No SDL2: the windowed game (gunball) is not built")
+	endif()
 endif()
 
 # --- the reference tools: MAME's 68000 core (tools/core's vendored copy, its handlers written from m68000.lst at

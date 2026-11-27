@@ -82,7 +82,8 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
       taken for the ROM's (the ROM holds the value compared), never taken in gref's runs for the others (a target
       gref executes is never taken for a trap: the game hides instructions inside others on purpose too). The
       disassembler still matches MAME's at every offset
-- [ ] symbols.txt's tables bounded where the analysis reads past a 0 (00AB72 done)
+- [x] symbols.txt's tables bounded where the analysis reads past a 0 (`00AB72` done; verified: 0 of 279 tables still
+      contain a 0 entry)
 - [x] The runtime (`runtime/`): the bus, the reversed work RAM (`gb_work_ram_at`), the DECO 146, IRQ 6 and its ack,
       the DMA triggers, the board's time (14 MHz, MAME's 58 Hz attosecond VBLANKs and `vpa_sync`/`vpa_after` E-clock
       delay), `m68000/cpu.h`, `m68000/ops.h`, `game/support.h`, `host/tasks.h`/`tasks.c`, `gunball/program.h`,
@@ -132,9 +133,17 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M5. The window (`ports/sdl2/`, Makaimura's features)
 
-- [ ] The game in a window, vertical (rotated), 4:3 or square pixels; keyboard and gamepads for three players
-- [ ] `gunball.ini`, the menu, the DIP switches, save states, replays, high scores, the CRT look, recording, side
-      panels for a wide window, the ROM drop window, updates, releases (Windows and Linux)
+- [x] The game in a window (`build/bin/gunball`), vertical (ROT270, 240×320), 3:4 or square pixels, fit/integer/stretch,
+      sharp integer prescale or smooth; keyboard and up to three gamepads for three players; stereo 55.937 kHz -> 48 kHz
+      Kaiser sinc resampled audio; direct ROM `.zip`/folder loader with C11 DECO 56 / DECO 74 decryption
+      (`runtime/src/rom_set.c`, `inflate.c`, `decocrpt_table.c`)
+- [x] `gunball.ini`, the in-game menu and side HUD gadgets rendered in Gun Ball's own 8×8 ROM font (live HI-SCORE,
+      CREDITS, P1/P2/P3 scores/lives/balls, 58 Hz speedrun timer, live joystick & button gadgets, board mode & FPS,
+      60-frame IRQ 6 slowdown graph, contextual menu help), all 10 DIP switches, replays (`replays/*.inp`), high score
+      persistence (`gunball.hi`), TATE vertical CRT (`scanlines`, `arcade`, `pvm`), lossless AVI recording (`F12`),
+      and the ROM drag-and-drop window (`rom_drop.c`)
+- [ ] Remaining M5 polish (as needed): save states (coroutine/stack state), MP4 Media Foundation encoder, auto-updater,
+      and release scripts (`tools/make_release.ps1` / Linux)
 
 ## M6. The readable C
 

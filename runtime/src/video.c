@@ -679,3 +679,11 @@ void gb_video_render(gb_video *v, uint32_t *framebuffer, uint64_t frame_number)
 {
 	gb_video_render_lines(v, framebuffer, frame_number, GB_VIS_TOP, GB_VIS_BOTTOM);
 }
+
+int gb_video_char_pen(const gb_video *v, uint8_t ch, int x, int y)
+{
+	if (!v || !v->chars || (unsigned)x >= 8u || (unsigned)y >= 8u)
+		return 0;
+	/* ROM chars are stored for a ROT270 vertical monitor: reading (col=x, row=7-y) rotates 270 deg CCW upright. */
+	return (int)v->chars[(uint32_t)ch * 64u + (uint32_t)x * 8u + (uint32_t)(7 - y)];
+}

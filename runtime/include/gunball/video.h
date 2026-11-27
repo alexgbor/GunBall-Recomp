@@ -84,6 +84,10 @@ void gb_video_render(gb_video *v, uint32_t *framebuffer, uint64_t frame_number);
 /* Renders scanlines [y_top, y_bottom] (clamped to [GB_VIS_TOP, GB_VIS_BOTTOM]) into framebuffer. */
 void gb_video_render_lines(gb_video *v, uint32_t *framebuffer, uint64_t frame_number, int y_top, int y_bottom);
 
+/* Returns the 4 bpp pen (0..15; 0 transparent, 15 glyph body, 6 drop shadow) of ASCII tile 'ch' (0x20..0x7F)
+   at upright horizontal coordinates (x, y) in [0..7] (rotated 270 deg CCW from the vertical ROM layout). */
+int gb_video_char_pen(const gb_video *v, uint8_t ch, int x, int y);
+
 #ifdef __cplusplus
 }
 #endif
