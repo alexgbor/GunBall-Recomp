@@ -4,7 +4,7 @@
 # cores (C++20; never in the game): gref (the original 68000 program on MAME's 68000 core against the board model)
 # and oracle_m68k (MAME's 68000 disassembler, for tools/core's compare_m68k_with_mame.py).
 cmake_minimum_required(VERSION 3.20)
-project(gunball VERSION 0.1.0 LANGUAGES C CXX)
+project(gunball VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -48,6 +48,7 @@ target_include_directories(gunball_runtime PUBLIC runtime/include)
 # --- the decompiled 68000 program (src/, generated from the user's ROM by tools/decompile.py; git-ignored) -------
 if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 	file(GLOB GUNBALL_PROGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.c")
+	list(REMOVE_ITEM GUNBALL_PROGRAM_SOURCES "${CMAKE_SOURCE_DIR}/src/sound_h6280.c")
 	add_library(gunball_program STATIC
 		${GUNBALL_PROGRAM_SOURCES}
 		runtime/src/game_program.c
@@ -55,7 +56,13 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/table.c)
 		runtime/src/tasks.c
 	)
 	target_include_directories(gunball_program PUBLIC ${CMAKE_SOURCE_DIR}/src runtime/include)
-	target_link_libraries(gunball_program PUBLIC gunball_runtime)
+	if(EXISTS ${CMAKE_SOURCE_DIR}/src/sound_h6280.c)
+		add_library(gunball_sound_aot STATIC "${CMAKE_SOURCE_DIR}/src/sound_h6280.c")
+		target_include_directories(gunball_sound_aot PRIVATE runtime/include)
+		target_link_libraries(gunball_program PUBLIC gunball_runtime gunball_sound_aot gunball_runtime)
+	else()
+		target_link_libraries(gunball_program PUBLIC gunball_runtime)
+	endif()
 	if(MSVC)
 		target_compile_options(gunball_program PRIVATE /W2 /wd4101 /wd4102 /wd4146 /wd4244 /wd4267 /wd4310)
 	endif()

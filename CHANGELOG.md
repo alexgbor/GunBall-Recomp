@@ -3,6 +3,14 @@
 Player-facing changes for each release. The version is set in `CMakeLists.txt` (`project(gunball VERSION ...)`);
 `tools/make_release.ps1` reads it from there and requires its matching section here.
 
+## v0.2.0 (2026-11-28)
+
+- **Ahead-of-time HuC6280 sound CPU (`tools/h6280/`):** Gun Ball's entire HuC6280 sound program (4,271 instructions
+  across Bank 0 and Bank 6, compiled into 191 native C functions) now runs ahead-of-time as native compiled C with
+  zero CPU interpreters linked into `gunball` or `gb_headless`. Verified cycle-for-cycle with 0 differences against
+  MAME 0.289 (51,899 YM2151 writes, 637 OKI M6295 writes), across all 5 stages / 5 bosses / Bonus Slot / Ending
+  (20,000 frames, 616,876 YM2151 writes, 10,180 OKI writes), and across save-state round-trips (`check_states.py`).
+
 ## v0.1.0 (2026-11-28)
 
 The first release.
