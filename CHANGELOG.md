@@ -3,14 +3,15 @@
 Player-facing changes for each release. The version is set in `CMakeLists.txt` (`project(gunball VERSION ...)`);
 `tools/make_release.ps1` reads it from there and requires its matching section here.
 
-## v0.1.0 (2026-11-27)
+## v0.1.0 (2026-11-28)
 
 The first release.
 
-- **The arcade game, decompiled:** Gun Ball (Data East 1992, MAME's `gunball`, Japanese *Nitro Ball*), its 68000
-  program decompiled into C and running on a cycle-accurate model of the DE-0358-3 board (DECO 146, dual DECO16IC
-  tilemaps, dual sprite chips with 50% alpha blending, HuC6280 sound CPU, YM2151 FM, and dual banked OKI M6295
-  ADPCM), verified frame for frame, pixel for pixel, and sample for sample against MAME 0.289.
+- **The arcade game, decompiled:** Gun Ball (Data East 1992, MAME's `gunball`, Japanese *Nitro Ball*), its entire
+  68000 program decompiled into 27 readable C modules (100% of functions and work RAM named, 0 gotos) and running on
+  a cycle-accurate model of the DE-0358-3 board (DECO 146, dual DECO16IC tilemaps, dual sprite chips with 50% alpha
+  blending, HuC6280 sound CPU, YM2151 FM, and dual banked OKI M6295 ADPCM), verified frame for frame, pixel for
+  pixel, and sample for sample against MAME 0.289.
 - **Native SDL2 window:** upright 240 x 320 vertical (ROT270) display, 3:4 monitor or square-pixel aspect,
   integer/fit/stretch scaling, sharp or smooth filtering, and TATE vertical CRT presets (SCANLINES, ARCADE, PVM).
 - **Side HUD gadgets:** rendered in Gun Ball's own 8x8 ROM font, showing live P1/P2/P3 stats, hi-score, credits,
