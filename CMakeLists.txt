@@ -34,7 +34,7 @@ add_library(gunball_runtime STATIC
 	runtime/src/deco146.c
 	runtime/src/deco146_table.c
 	runtime/src/decocrpt_table.c
-	runtime/src/h6280.c
+	runtime/src/h6280_base.c
 	runtime/src/inflate.c
 	runtime/src/oki6295.c
 	runtime/src/regions.c
@@ -137,7 +137,10 @@ if(GUNBALL_REFERENCE)
 	add_executable(oracle_m68k ${CORE_REFERENCE}/oracle_m68k.cpp)
 	target_link_libraries(oracle_m68k PRIVATE m68000_reference)
 
-	add_executable(gref tools/reference/gref.cpp)
+	add_executable(gref
+		tools/reference/gref.cpp
+		runtime/src/h6280.c
+	)
 	target_link_libraries(gref PRIVATE m68000_reference gunball_runtime)
 
 	add_executable(ymcheck

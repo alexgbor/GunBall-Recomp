@@ -36,3 +36,13 @@ stack_constants.install(PROGRAM)
 gunball_adapt.install()
 sys.argv[0] = str(TOOLS / "core" / "decompile.py")
 runpy.run_path(str(TOOLS / "core" / "decompile.py"), run_name="__main__")
+
+# Also regenerate the ahead-of-time translated HuC6280 sound program (src/sound_h6280.c)
+if "--check" not in sys.argv[1:]:
+    from h6280.translate import main as h6280_main
+    saved_argv = sys.argv
+    try:
+        sys.argv = [str(TOOLS / "h6280" / "translate.py")]
+        h6280_main()
+    finally:
+        sys.argv = saved_argv

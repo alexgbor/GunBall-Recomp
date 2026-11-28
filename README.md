@@ -2,9 +2,10 @@
 
 A native PC port of Data East's 1992 arcade game **Gun Ball** (the Japanese version of *Nitro Ball*), built in the
 same style as [Makaimura Recomp](https://github.com/alexgbor/Makaimura-Recomp) and
-[DonPachi Recomp](https://github.com/CapsLock4284/DonPachi-Recomp): the arcade board's 68000 program decompiled ahead
-of time into C and run on a model of the DE-0358-3 board, verified frame for frame, pixel for pixel, and sample for
-sample against MAME 0.289. Not an emulator, not a remake.
+[DonPachi Recomp](https://github.com/CapsLock4284/DonPachi-Recomp): both arcade CPUs — the main 68000 program and
+the HuC6280 sound program — are translated ahead of time into native C and run on a cycle-accurate model of the
+DE-0358-3 board, verified frame for frame, pixel for pixel, and sample for sample against MAME 0.289. Zero CPU
+interpreters, not an emulator, not a remake.
 
 ## Features
 

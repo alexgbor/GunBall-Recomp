@@ -125,10 +125,14 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M4. The sound
 
-- [x] The HuC6280 (`runtime/src/h6280.c`, C11 interpreter after MAME 0.289's `h6280.cpp`): all 256 opcodes, MPR0-7,
-      internal timer (`0x1FEC00-0x1FEFFF`), IRQ1/IRQ2/TIMER/NMI with 1-instruction `irq_pending` delay, T-flag ALU
-      ops, BCD ADC/SBC, block transfers (`TII`/`TDD`/`TIN`/`TIA`/`TAI`), `CSH`/`CSL` (optional future AOT
-      translation in `tools/h6280/` if ever needed)
+- [x] The HuC6280 (`tools/h6280/`: `isa.py`, `translate.py` -> `src/sound_h6280.c`, hooked into `tools/decompile.py`;
+      shared primitives in `runtime/include/gunball/h6280_ops.h` and `runtime/src/h6280_base.c`): all 4271 reachable
+      sound-driver instructions (Bank 0 `0xE000-0xFFFF`: 3757 insns, Bank 6 `0x4000-0x5FFF`: 514 insns) translated
+      ahead of time into 191 native C functions with cycle-exact timing, MPR0-7, internal timer, 1-instruction
+      `irq_pending` delay, T-flag ALU ops, BCD ADC/SBC, block transfers, and `CSH`/`CSL` (zero CPU interpreters
+      linked into `gunball` or `gb_headless`; `runtime/src/h6280.c` kept only for `gref` reference checks).
+      Verified with 0 diffs across `all_stages` (20000 frames, 616876 YM2151 writes, 10180 OKI writes), MAME 0.289
+      attract (2000 frames, 51899 YM2151 writes, 637 OKI writes), and `check_states.py` (800 frames, 0 diffs)
 - [x] YM2151 (`runtime/src/ym2151.c`, C11 after ymfm's OPM, BSD-3-Clause; verified sample-for-sample against
       vendored `tools/reference/mame/ymfm` by `build/bin/ymcheck`: 131072 stereo samples, 0 diffs), the two OKI
       M6295s (`runtime/src/oki6295.c`, after `okim6295.cpp` & `okiadpcm.cpp`) and their 256 KB banks from the
