@@ -32,19 +32,15 @@ The model is Makaimura Recomp's plan (`D:/repositories/Makaimura-Recomp/TODO.md`
       20000 frames, `walk_fire`, `two_players`, `three_players`, `dips_flip_shot`, `all_stages` 20000 frames covering
       all 5 stages, all 5 Bonus Arenas, Bonus Slot and Ending: `--trace`): 23733/23733 found without traces
       (`missing: 0`), `0` executed addresses inside a decoded instruction
-- [x] `symbols.txt`: 2111 named functions (plus 2 `code` attract-loop entry points), 9 hardware I/O registers, 377
+- [x] `symbols.txt`: 3980 named functions (plus 2 `code` attract-loop entry points), 9 hardware I/O registers, 724
       work RAM variables, and 27 thematic `file` modules splitting `src/` along the original ROM linker boundaries
       (`core.c`, `objects.c`, `ui_pf1.c`, `stages.c`, `players.c`, `stage_scripts.c`, `engine_mid.c`, `bosses.c`,
       `enemies_football.c`, `enemies_early.c`, `sprites.c`, `boss_parts.c`, `pinball.c`, `enemies_heavy.c`,
       `boss_ghost.c`, `bonus_slot.c`, `enemies_combat.c`, `enemies_aliens.c`, `enemies_ghost.c`, `enemies_space.c`,
       `enemies_shared.c`, `stage_props.c`, `attract.c`, `frontend.c`, `enemies_space_boss.c`, `name_entry.c`,
-      `boot_io.c`): 20 entire modules 100% named (`core.c`, `objects.c`, `ui_pf1.c`, `stages.c`, `players.c`,
-      `stage_scripts.c`, `engine_mid.c`, `bosses.c`, `enemies_football.c`, `sprites.c`, `pinball.c`,
-      `enemies_heavy.c`, `boss_ghost.c`, `bonus_slot.c`, `enemies_aliens.c`, `stage_props.c`, `attract.c`,
-      `frontend.c`, `name_entry.c`, `boot_io.c`), all 295/295 master `00D630` object dispatchers, all 106/106 stage
-      script steps, all 5 stage pinball controllers, title/high-score/HUD/score renderers, and Ghost Town /
-      Football / Heavy / Aliens / stage-prop entities (77.4% of all function call sites and 89.4% of all RAM/IO refs
-      in `src/` named)
+      `boot_io.c`): **all 27/27 modules 100% named** (0 `func_` remaining across the entire 1 MB program; 95.4% of
+      all function call sites named, the remaining 4.6% being indexed `branch_` jump-table slots; and **100.0%**
+      of all 8058 typed RAM/IO references named, 0 `unk_` remaining)
 - [x] The board model (`runtime/`: `board.c`, the bus of nitrobal_map, the memories, the palette DMA, the sprite
       DMAs, IRQ 6 and its ack, the VBLANK bit; MAME's times in attoseconds: a frame 17241379310344827, a cycle
       71428571428, the VBLANK 529 us) and the DECO 146 (`deco146.c`, after deco146.cpp: its RAM banks, latch, XOR and
@@ -166,14 +162,12 @@ the decompiler's C, timed, and that C is checked against gref (M6's readable nam
 
 ## M6. The readable C
 
-- [~] The program decompiled (`m68000/decompile.py`): all 4572 functions decompiled cleanly (0 gotos, 341 tables)
-      into 27 thematic C modules, with 2111 named functions (20 modules 100% named: every core, engine, UI/PF1,
-      player, stage, script, boss, ghost-boss, sprite, pinball, bonus, attract, frontend, name-entry, boot/I/O,
-      stage-prop, football, heavy, and aliens module; plus all 295/295 `00D630` object dispatchers and 106/106 stage
-      script steps), 9 I/O registers, and 377 work RAM variables in `symbols.txt` (77.4% of all function call sites
-      and 89.4% of all RAM/IO references named), verified against gref (`attract`, `three_players`, `dips_flip_shot`,
-      `check_states.py` 0 diffs, `check_prom.py` 0 diffs, 23733/23733 static coverage); ongoing: naming individual
-      per-stage enemy/boss-part sub-states in the remaining 7 modules (`symbols.txt`)
+- [x] The program decompiled (`m68000/decompile.py`): all 4572 functions decompiled cleanly (0 gotos, 341 tables)
+      into 27 thematic C modules, with **all 3980 non-branch functions named (27/27 modules 100%, 0 `func_`
+      remaining)**, 9 hardware I/O registers, and **all 724 typed work RAM variables named (8058/8058 = 100.0%
+      RAM/IO references, 0 `unk_` remaining; 95.4% of all call sites named)** in `symbols.txt`, verified against
+      gref (`attract`, `three_players`, `dips_flip_shot`, `check_states.py` 0 diffs, `check_prom.py` 0 diffs,
+      23733/23733 static coverage)
 
 ## Board mode (`docs/accuracy.md`): what MAME gets wrong
 

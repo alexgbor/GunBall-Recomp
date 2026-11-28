@@ -2576,6 +2576,2238 @@ FFA1DC var coin_service_counter u16
 FFA1DE var coin_service_prev u16
 FFA204 var global_rng_or_frame_seed u32
 
+# ---- Remaining enemies_space_boss.c functions (193: 100%) ----
+07077A func draw_ending_pf1_text
+07084A func ending_text_scroll_step_a
+0708A2 func ending_text_scroll_step_b
+0708FE func space_boss_04D0_stamp_bg_col_00
+07091A func space_boss_04D0_spawn_sub_00
+07094A func space_boss_04D0_fire_or_explode
+0709BA func space_boss_04D0_despawn_clear_bg
+070A0C func space_boss_04D0_stamp_bg_col_01
+070A62 func space_boss_04D0_spawn_sub_01
+070A88 func space_boss_04D0_nop
+070A8A func space_boss_04D0_state_step
+070AC8 func space_boss_04F0_spawn_sub_00
+070B32 func space_boss_04F0_spawn_sub_01
+070BE0 func space_boss_04F0_stamp_bg_col
+070C62 func space_boss_04F0_fire_or_explode
+070CD4 func space_boss_04F0_clear_bg_col
+070CFC func space_boss_04F0_spawn_sub_02
+070D4E func space_boss_04F4_spawn_sub_00
+070DBE func space_boss_04F4_spawn_sub_01
+070E6C func space_boss_04F4_stamp_bg_col
+070EEE func space_boss_04F4_fire_or_explode
+070F5E func space_boss_04F4_clear_bg_col
+070F86 func space_boss_04F4_spawn_sub_02
+070FAE func space_boss_04F4_state_step
+071056 func space_boss_0500_stamp_bg_col_00
+07106E func space_boss_0500_play_sfx_step
+071090 func space_boss_0500_despawn_clear_bg
+071128 func space_boss_0500_state_step
+07114A func space_boss_0500_stamp_bg_col_01
+0711B2 func space_boss_0504_stamp_bg_col_00
+0711CA func space_boss_0504_despawn_clear_bg
+071262 func space_boss_0504_stamp_bg_col_01
+0712B8 func space_boss_04FC_stamp_bg_col
+0712C8 func space_boss_04FC_state_step
+0712DE func space_boss_04FC_clear_bg_col
+07133A func space_boss_0508_stamp_bg_col_00
+071354 func space_boss_0508_spawn_sub
+071372 func space_boss_0508_stamp_bg_col_01
+071384 func space_boss_0508_stamp_bg_col_02
+0713C0 func space_boss_0508_state_step
+0715E6 func space_boss_050C_state_step_00
+0715F4 func space_boss_050C_state_step_01
+071A3A func space_boss_0514_set_front_depth_00
+071A4A func space_boss_0514_set_front_depth_01
+071A68 func space_boss_0514_set_front_depth_02
+071A80 func space_boss_0514_set_front_depth_03
+071AD2 func space_boss_0514_set_front_depth_04
+071AE2 func space_boss_0514_set_front_depth_05
+071B28 func space_boss_0514_update_depth
+071B5E func space_boss_0514_set_front_depth_06
+071B8C func space_boss_0514_set_front_depth_07
+071BD0 func space_boss_0514_set_front_depth_08
+071BF8 func space_boss_0514_set_front_depth_09
+071C10 func space_boss_0514_set_front_depth_10
+071C9A func space_boss_0514_state_step_00
+071CB2 func space_boss_0514_state_step_01
+071CE2 func space_boss_0514_state_step_02
+071D12 func space_boss_0514_state_step_03
+071D2A func space_boss_0514_state_step_04
+071D74 func space_boss_0518_state_step_00
+071D82 func space_boss_0518_state_step_01
+071D9E func space_boss_0518_state_step_02
+071DEE func space_boss_0518_state_step_03
+071EAA func space_boss_0528_state_step_00
+072650 func space_boss_0528_state_step_01
+0728B6 func space_boss_0528_state_step_02
+0728EA func space_boss_0528_state_step_03
+072958 func space_boss_052C_state_step_00
+072966 func space_boss_052C_state_step_01
+07296E func space_boss_052C_state_step_02
+07297E func space_boss_052C_state_step_03
+072990 func space_boss_052C_state_step_04
+0729B0 func space_boss_052C_state_step_05
+0729C8 func space_boss_052C_spawn_sub
+072A12 func space_boss_052C_state_step_06
+072A32 func space_boss_052C_state_step_07
+072A4A func space_boss_052C_state_step_08
+072A62 func space_boss_052C_state_step_09
+072AF2 func space_boss_0564_state_step_00
+072B00 func space_boss_0564_state_step_01
+072B1E func space_boss_0564_state_step_02
+072B38 func space_boss_0564_state_step_03
+072B58 func space_boss_0564_state_step_04
+072B76 func space_boss_0564_state_step_05
+072B96 func space_boss_0564_state_step_06
+072BA6 func space_boss_0564_state_step_07
+072BC4 func space_boss_0564_state_step_08
+072BDE func space_boss_0564_state_step_09
+072BF4 func space_boss_0564_state_step_10
+072C12 func space_boss_0564_state_step_11
+072C2C func space_boss_0564_state_step_12
+072C42 func space_boss_0564_state_step_13
+072C58 func space_boss_0564_state_step_14
+072C76 func space_boss_0564_state_step_15
+072CB0 func space_boss_0564_state_step_16
+072CDC func space_boss_0564_state_step_17
+072CF2 func space_boss_0564_state_step_18
+072D08 func space_boss_0564_state_step_19
+072D1E func space_boss_0564_state_step_20
+072D34 func space_boss_0564_state_step_21
+072D4A func space_boss_0564_state_step_22
+072D58 func space_boss_0564_state_step_23
+072D76 func space_boss_0564_state_step_24
+072D90 func space_boss_0564_state_step_25
+072DAC func space_boss_0564_state_step_26
+072DDE func space_boss_0564_state_step_27
+072E44 func space_boss_0568_state_step_00
+072E66 func space_boss_0568_state_step_01
+072EA2 func space_boss_0568_state_step_02
+072EB2 func space_boss_0568_state_step_03
+072EEC func space_boss_0568_state_step_04
+072F18 func space_boss_0568_state_step_05
+072F3A func space_boss_0568_state_step_06
+072F58 func space_boss_0568_state_step_07
+072F62 func space_boss_0568_state_step_08
+072FC0 func space_boss_0568_state_step_09
+0730DE func space_boss_0568_state_step_10
+073112 func space_boss_0568_state_step_11
+0731AE func space_boss_0568_state_step_12
+0731BC func space_boss_0568_state_step_13
+0731D4 func space_boss_0568_state_step_14
+0731F4 func space_boss_0568_state_step_15
+073288 func space_boss_0568_state_step_16
+0732B4 func space_boss_0568_state_step_17
+07332A func space_boss_0568_state_step_18
+073356 func space_boss_0568_state_step_19
+07335E func space_boss_0568_state_step_20
+07339C func space_boss_0568_state_step_21
+0733C4 func space_boss_0568_state_step_22
+0733FA func space_boss_0568_state_step_23
+073430 func space_boss_0568_state_step_24
+0734B2 func space_boss_0568_state_step_25
+0734F6 func space_boss_0568_state_step_26
+07468C func space_boss_0568_state_step_27
+0747FC func space_boss_0568_state_step_28
+07480A func space_boss_0568_update_depth_00
+074826 func space_boss_0568_update_depth_01
+07484E func space_boss_0568_update_depth_02
+0748B8 func space_boss_0568_nop
+0748C2 func space_boss_0568_state_step_29
+0748EA func space_boss_0568_state_step_30
+074988 func space_boss_0568_state_step_31
+074AAA func space_boss_0674_state_step
+074B40 func space_boss_05A4_state_step_00
+074B64 func space_boss_05A4_play_sfx_step
+074C08 func space_boss_05A4_state_step_01
+074C3A func space_boss_05A4_state_step_02
+074C68 func space_boss_05A4_state_step_03
+074CA2 func space_boss_05A4_state_step_04
+074CFA func space_boss_05A4_state_step_05
+074D84 func space_boss_065C_state_step
+074D9C func space_boss_065C_nop
+074E3C func space_boss_05B0_spawn_sub_00
+074E84 func space_boss_05B0_spawn_sub_01
+074EAA func space_boss_05B0_spawn_sub_02
+074ED6 func space_boss_05B0_spawn_sub_03
+074EFA func space_boss_05B0_state_step_00
+074F14 func space_boss_05B0_state_step_01
+074F30 func space_boss_05B0_state_step_02
+074F56 func space_boss_05B0_spawn_sub_04
+074FCA func space_boss_05B0_state_step_03
+074FF0 func space_boss_05B0_state_step_04
+075012 func space_boss_05B0_state_step_05
+075072 func space_boss_05BC_state_step_00
+075080 func space_boss_05BC_state_step_01
+0750A0 func space_boss_05BC_state_step_02
+0750E2 func space_boss_05B8_state_step_00
+075110 func space_boss_05B8_state_step_01
+075134 func space_boss_05B8_state_step_02
+075148 func space_boss_05B8_state_step_03
+07516C func space_boss_05B8_state_step_04
+075384 func space_boss_05D4_state_step_00
+0753A4 func space_boss_05D4_state_step_01
+0755A0 func space_boss_0604_state_step_00
+0755F8 func space_boss_0604_state_step_01
+075600 func space_boss_0604_state_step_02
+075656 func space_boss_0604_state_step_03
+07567E func space_boss_0604_state_step_04
+0756A6 func space_boss_0604_state_step_05
+0756CE func space_boss_0604_state_step_06
+075AB8 func space_boss_0608_state_step_00
+075AC6 func space_boss_0608_state_step_01
+075AD6 func space_boss_0608_state_step_02
+075B1A func space_boss_0608_state_step_03
+075B36 func space_boss_0608_state_step_04
+075C0A func space_boss_0608_state_step_05
+075CDE func space_boss_0608_state_step_06
+075CF2 func space_boss_0608_state_step_07
+075D7E func space_boss_0608_state_step_08
+075E0A func space_boss_0608_state_step_09
+075E96 func space_boss_0608_state_step_10
+075F26 func space_boss_0608_state_step_11
+075F6A func space_boss_0608_state_step_12
+
+# ---- Remaining enemies_combat.c functions (216: 100%) ----
+04CD02 func combat_028C_state_step
+04CD0E func combat_028C_stamp_bg_col
+04CDBC func combat_028C_check_hit_award
+04CE78 func combat_028C_clear_bg_col
+04CFBC func combat_0280_update_ai_pal_00
+04CFE6 func combat_0280_update_ai_pal_01
+04D010 func combat_0280_update_ai_pal_02
+04D03A func combat_0280_update_ai_pal_03
+04D064 func combat_0280_despawn_clear_bg_00
+04D0A6 func combat_0280_despawn_clear_bg_01
+04D0E8 func combat_0280_despawn_clear_bg_02
+04D12A func combat_0280_despawn_clear_bg_03
+04D17C func combat_0280_hit_state_pal_00
+04D1E8 func combat_0280_hit_state_pal_01
+04D22C func combat_0280_hit_state_pal_02
+04D26E func combat_0280_hit_state_pal_03
+04D2B0 func combat_0280_hit_state_pal_04
+04D2F2 func combat_0280_update_ai_pal_04
+04D31C func combat_0280_update_ai_pal_05
+04D346 func combat_0280_update_ai_pal_06
+04D370 func combat_0280_update_ai_pal_07
+04D39A func combat_0280_despawn_clear_bg_04
+04D3DC func combat_0280_despawn_clear_bg_05
+04D41E func combat_0280_despawn_clear_bg_06
+04D460 func combat_0280_despawn_clear_bg_07
+04D4A2 func combat_0280_hit_state_pal_05
+04D50E func combat_0280_hit_state_pal_06
+04D552 func combat_0280_hit_state_pal_07
+04D594 func combat_0280_hit_state_pal_08
+04D5D6 func combat_0280_hit_state_pal_09
+04D618 func combat_0280_init_bg_col_pal_00
+04D778 func combat_0280_init_bg_col_pal_01
+04D90A func combat_0280_update_ai_pal_08
+04D930 func combat_0280_update_ai_pal_09
+04D95A func combat_0280_update_ai_pal_10
+04D984 func combat_0280_update_ai_pal_11
+04D9AE func combat_0280_clear_bg_pal_00
+04D9CE func combat_0280_clear_bg_pal_01
+04D9E2 func combat_0280_clear_bg_pal_02
+04D9F6 func combat_0280_clear_bg_pal_03
+04DA0A func combat_0280_spawn_sub_00
+04DA42 func combat_0280_update_ai_pal_12
+04DA74 func combat_0280_update_ai_pal_13
+04DAAA func combat_0280_update_ai_pal_14
+04DADE func combat_0280_update_ai_pal_15
+04DB08 func combat_0280_clear_bg_pal_04
+04DB1C func combat_0280_clear_bg_pal_05
+04DB3C func combat_0280_clear_bg_pal_06
+04DB5A func combat_0280_clear_bg_pal_07
+04DB7A func combat_0280_spawn_sub_01
+04DBD4 func combat_0274_nop
+04DD16 func combat_0274_init_bg_col_hit
+04DD8E func combat_0274_update_ai_00
+04DDAE func combat_0274_update_ai_01
+04DDDC func combat_0274_clear_bg_col_00
+04DDF8 func combat_0274_clear_bg_col_01
+04DE14 func combat_0274_set_front_depth_00
+04DE2E func combat_0274_init_bg_col_pal_00
+04DF0C func combat_0274_init_bg_col_pal_01
+04DFE0 func combat_0274_init_bg_col_pal_02
+04E0CA func combat_0274_init_bg_col_pal_03
+04E1AA func combat_0274_init_bg_col_pal_04
+04E29A func combat_0274_state_step
+04E2A4 func combat_0274_init_bg_col_pal_05
+04E39E func combat_0274_update_ai_pal_00
+04E3C4 func combat_0274_update_ai_pal_01
+04E3EE func combat_0274_update_ai_pal_02
+04E418 func combat_0274_clear_bg_pal_00
+04E438 func combat_0274_clear_bg_pal_01
+04E458 func combat_0274_clear_bg_pal_02
+04E478 func combat_0274_spawn_sub_00
+04E4A4 func combat_0274_update_ai_pal_03
+04E4CA func combat_0274_update_ai_pal_04
+04E4F4 func combat_0274_update_ai_pal_05
+04E51E func combat_0274_clear_bg_pal_03
+04E53E func combat_0274_clear_bg_pal_04
+04E55E func combat_0274_clear_bg_pal_05
+04E57E func combat_0274_spawn_sub_01
+04E5AA func combat_0274_update_ai_pal_06
+04E5D0 func combat_0274_update_ai_pal_07
+04E5FA func combat_0274_update_ai_pal_08
+04E624 func combat_0274_clear_bg_pal_06
+04E648 func combat_0274_clear_bg_pal_07
+04E668 func combat_0274_clear_bg_pal_08
+04E688 func combat_0274_spawn_sub_02
+04E6B4 func combat_0274_update_ai_pal_09
+04E6DA func combat_0274_update_ai_pal_10
+04E704 func combat_0274_update_ai_pal_11
+04E72E func combat_0274_clear_bg_pal_09
+04E752 func combat_0274_clear_bg_pal_10
+04E772 func combat_0274_clear_bg_pal_11
+04E792 func combat_0274_spawn_sub_03
+04E7BE func combat_0274_update_ai_pal_12
+04E7E4 func combat_0274_update_ai_pal_13
+04E80E func combat_0274_update_ai_pal_14
+04E838 func combat_0274_clear_bg_pal_12
+04E85C func combat_0274_clear_bg_pal_13
+04E87C func combat_0274_clear_bg_pal_14
+04E89C func combat_0274_spawn_sub_04
+04E8C8 func combat_0274_update_ai_pal_15
+04E8EE func combat_0274_update_ai_pal_16
+04E918 func combat_0274_clear_bg_col_02
+04E93C func combat_0274_clear_bg_col_03
+04E95C func combat_0274_set_front_depth_01
+04E98C func combat_0288_nop
+04EA2E func combat_0288_load_pal_00
+04EA56 func combat_0288_award_popup_00
+04EAF2 func combat_0288_load_pal_01
+04EB84 func combat_0288_step_anim_00
+04EBD6 func combat_0288_load_pal_02
+04EBFE func combat_0288_award_popup_01
+04EC9A func combat_0288_load_pal_03
+04ED2C func combat_0288_step_anim_01
+04ED7E func combat_0288_state_step_00
+04ED9E func combat_0288_award_popup_02
+04EE0E func combat_0288_state_step_01
+04EE1C func combat_0288_state_step_02
+04EE24 func combat_0288_spawn_sub_00
+04EE7A func combat_0288_spawn_sub_01
+04EED0 func combat_0288_award_hit_00
+04EF32 func combat_0288_state_step_03
+04EF4E func combat_0288_spawn_sub_02
+04F010 func combat_0288_step_anim_02
+04F2A4 func combat_0288_spawn_sub_03
+04F2D8 func combat_0288_award_hit_01
+04F334 func combat_0288_step_anim_03
+04F37C func combat_0288_set_front_depth_00
+04F392 func combat_0288_spawn_sub_04
+04F3D4 func combat_0288_load_pal_04
+04F3E2 func combat_0288_award_hit_02
+04F43E func combat_0288_step_anim_04
+04F4AA func combat_0288_load_pal_05
+04F4DC func combat_0288_set_front_depth_01
+04F4F2 func combat_0288_load_pal_06
+04F52E func combat_0288_award_hit_03
+04F58A func combat_0288_step_anim_05
+04F610 func combat_0288_set_front_depth_02
+04F626 func combat_0288_load_pal_07
+04F662 func combat_0288_award_hit_04
+04F6BE func combat_0288_step_anim_06
+04F744 func combat_0288_set_front_depth_03
+04F76A func combat_0290_nop_00
+04F870 func combat_0290_load_pal_00
+04F88E func combat_0290_load_pal_01
+04F8F4 func combat_0290_load_pal_02
+04F912 func combat_0290_load_pal_03
+04F978 func combat_0290_spawn_sub_00
+04F9BC func combat_0290_step_anim_00
+04F9E2 func combat_0290_play_sfx_step_00
+04F9EE func combat_0290_step_anim_01
+04FA36 func combat_0290_state_step_00
+04FA40 func combat_0290_spawn_sub_01
+04FC22 func combat_0290_play_sfx_step_01
+04FC30 func combat_0290_pick_rng_step_00
+04FC46 func combat_0290_pick_rng_step_01
+04FC5A func combat_0290_set_angle_vel_00
+04FCB8 func combat_0290_play_sfx_step_02
+04FCE2 func combat_0290_set_angle_vel_01
+04FD32 func combat_0290_state_step_01
+04FD7E func combat_0290_set_angle_vel_02
+04FDE8 func combat_0290_state_step_02
+04FE62 func combat_0290_state_step_03
+04FEFE func combat_0290_state_step_04
+04FF9A func combat_0290_load_pal_04
+04FFE4 func combat_0290_state_step_05
+050046 func combat_0290_load_pal_05
+05007C func combat_0290_draw_pf1_text
+0500F4 func combat_0290_nop_01
+0500F6 func combat_0290_state_step_06
+0501D8 func combat_0290_load_pal_06
+050258 func combat_0290_load_pal_07
+0502E0 func combat_0290_load_pal_08
+05032C func combat_0290_state_step_07
+050386 func combat_0290_load_pal_09
+0503BC func combat_0290_load_pal_10
+0503D2 func combat_0290_spawn_sub_02
+050418 func combat_0290_load_pal_11
+050448 func combat_0290_load_pal_12
+05047E func combat_0290_pick_rng_step_02
+0504B0 func combat_0290_load_pal_13
+050598 func combat_0290_state_step_08
+050622 func combat_0290_state_step_09
+050642 func combat_0290_state_step_10
+050662 func combat_0290_load_pal_14
+050694 func combat_0290_load_pal_15
+0506C2 func combat_0290_load_pal_16
+0506FE func combat_0290_load_pal_17
+05072C func combat_0290_step_anim_02
+05076C func combat_0290_state_step_11
+050802 func combat_0290_state_step_12
+05080C func combat_0290_spawn_sub_03
+050836 func combat_0290_spawn_sub_04
+050860 func combat_0290_spawn_sub_05
+0508DE func combat_0290_spawn_sub_06
+050950 func combat_0290_spawn_sub_07
+050B1C func combat_0290_set_angle_vel_03
+050B7C func combat_0290_state_step_13
+050BE8 func combat_0290_state_step_14
+050C4C func combat_02B4_load_pal
+050C5A func combat_02B4_set_front_depth_00
+050C8C func combat_02B4_set_front_depth_01
+050CAE func combat_02B4_spawn_sub
+050D28 func combat_02B8_award_hit
+050D8C func combat_02B8_state_step
+050F16 func combat_0538_state_step_00
+050F4C func combat_0538_play_sfx_step
+050F86 func combat_0538_state_step_01
+050FBC func combat_0538_state_step_02
+051034 func combat_053C_award_hit
+05108E func combat_053C_state_step
+051118 func combat_0350_load_pal
+051130 func combat_0350_award_hit
+05119C func combat_0350_state_step
+0511BC func combat_0350_spawn_sub
+05122C func combat_0354_award_hit
+05129E func combat_0354_state_step
+
+# ---- Remaining enemies_shared.c functions (253: 100%) ----
+05E3B0 func shared_02E4_stamp_bg_col_00
+05E402 func shared_02E4_spawn_sub_00
+05E426 func shared_02E4_despawn_clear_bg
+05E488 func shared_02E4_spawn_sub_01
+05E500 func shared_02E4_clear_bg_col
+05E50C func shared_02E4_stamp_bg_col_01
+05E518 func shared_02E4_spawn_sub_02
+05E536 func shared_02E4_load_pal
+05E596 func shared_02E8_stamp_bg_col_00
+05E5B2 func shared_02E8_spawn_sub_00
+05E5C8 func shared_02E8_despawn_clear_bg
+05E622 func shared_02E8_spawn_sub_01
+05E69A func shared_02E8_clear_bg_col
+05E6A6 func shared_02E8_stamp_bg_col_01
+05E6B2 func shared_02E8_spawn_sub_02
+05E6CC func shared_02E8_load_pal_00
+05E6D6 func shared_02E8_state_step
+05E780 func shared_02E8_load_pal_01
+05E7E2 func shared_023C_nop
+05E884 func shared_023C_set_angle_vel_00
+05E8D2 func shared_023C_state_step_00
+05E900 func shared_023C_state_step_01
+05E90C func shared_023C_aim_and_move
+05E98C func shared_023C_state_step_02
+05E9D2 func shared_023C_turn_toward_target
+05EA10 func shared_023C_step_anim_00
+05EA56 func shared_023C_state_step_03
+05EA74 func shared_023C_step_anim_01
+05EAB0 func shared_023C_state_step_04
+05EAE2 func shared_023C_set_angle_vel_01
+05EB48 func shared_023C_set_diff_vel_00
+05EC06 func shared_023C_step_anim_02
+05EC4A func shared_023C_state_step_05
+05EC8E func shared_023C_state_step_06
+05ECD4 func shared_023C_state_step_07
+05ECF6 func shared_023C_spawn_sub_00
+05ED3C func shared_023C_step_anim_03
+05ED64 func shared_023C_state_step_08
+05ED82 func shared_023C_aim_at_player_00
+05EDDA func shared_023C_aim_at_player_01
+05EE2A func shared_023C_spawn_sub_01
+05EE56 func shared_023C_award_hit
+05EF74 func shared_023C_state_step_09
+05EFA0 func shared_023C_step_anim_04
+05EFC2 func shared_023C_set_diff_vel_01
+05F290 func shared_02F0_play_sfx_step
+05F2AC func shared_02F0_state_step_00
+05F2CE func shared_02F0_state_step_01
+05F2F0 func shared_02F0_state_step_02
+05F312 func shared_02F0_spawn_sub_00
+05F37A func shared_02F0_state_step_03
+05F3A4 func shared_02F0_state_step_04
+05F404 func shared_02F0_state_step_05
+05F46A func shared_02F0_state_step_06
+05F4CC func shared_02F0_state_step_07
+05F4DE func shared_02F0_state_step_08
+05F4EC func shared_02F0_spawn_sub_01
+05F5D8 func shared_02F0_state_step_09
+05F622 func shared_02F0_state_step_10
+05F63A func shared_02F0_state_step_11
+05F64E func shared_02F0_state_step_12
+05F668 func shared_02F0_state_step_13
+05F6B2 func shared_02F0_award_hit
+05F764 func shared_02F0_state_step_14
+05F77A func shared_02F0_state_step_15
+05F7A4 func shared_02F0_state_step_16
+05F800 func shared_0660_step_anim_00
+05F83C func shared_0660_state_step_00
+05F866 func shared_0660_step_anim_01
+05F8A4 func shared_0660_state_step_01
+05F8CE func shared_0660_state_step_02
+05F8E8 func shared_0660_state_step_03
+05F902 func shared_0660_spawn_sub_00
+05F936 func shared_0660_spawn_sub_01
+05F988 func shared_02F4_state_step_00
+05F9B4 func shared_02F4_state_step_01
+05F9D6 func shared_02F4_state_step_02
+05F9FE func shared_02F4_state_step_03
+05FA24 func shared_02F4_state_step_04
+05FA6E func shared_02F4_state_step_05
+05FB0A func shared_02F4_state_step_06
+05FBAE func shared_02F4_fire_or_explode
+05FBD6 func shared_02F4_state_step_07
+05FC06 func shared_02F4_state_step_08
+05FC36 func shared_02F4_state_step_09
+05FC60 func shared_02F4_state_step_10
+05FC86 func shared_02F4_state_step_11
+05FCD0 func shared_02F4_state_step_12
+05FD9C func shared_02F4_state_step_13
+05FDB0 func shared_02F4_state_step_14
+05FDC4 func shared_02F4_state_step_15
+05FDD8 func shared_02F4_state_step_16
+060250 func shared_02FC_state_step_00
+060272 func shared_02FC_state_step_01
+060298 func shared_02FC_state_step_02
+0602B6 func shared_02FC_nop
+0602B8 func shared_02FC_state_step_03
+0602C0 func shared_02FC_award_hit
+060466 func shared_02FC_state_step_04
+06048A func shared_02FC_spawn_sub
+060580 func shared_0300_set_diff_vel
+0605F8 func shared_0300_state_step_00
+06064A func shared_0300_update_depth
+06068A func shared_0300_state_step_01
+06068E func shared_0300_state_step_02
+0606CA func shared_0300_state_step_03
+060780 func shared_0304_set_angle_vel
+0607D8 func shared_0304_update_depth_00
+060830 func shared_0304_update_depth_01
+06086C func shared_0304_update_depth_02
+060898 func shared_0304_state_step
+06093A func shared_037C_state_step_00
+060958 func shared_037C_state_step_01
+060974 func shared_037C_state_step_02
+060990 func shared_037C_state_step_03
+0609AC func shared_037C_state_step_04
+0609C8 func shared_037C_state_step_05
+0609F8 func shared_037C_state_step_06
+060A1A func shared_037C_state_step_07
+060A3C func shared_037C_state_step_08
+060A5E func shared_037C_state_step_09
+060A80 func shared_037C_state_step_10
+060AC4 func shared_037C_state_step_11
+060C46 func shared_037C_state_step_12
+060D22 func shared_037C_state_step_13
+060D48 func shared_037C_state_step_14
+060D6E func shared_037C_state_step_15
+060DDE func shared_037C_state_step_16
+060E00 func shared_037C_seek_player
+060E18 func shared_037C_state_step_17
+060E52 func shared_037C_state_step_18
+060EE4 func shared_037C_state_step_19
+060F1A func shared_037C_state_step_20
+060F4C func shared_037C_state_step_21
+060F60 func shared_037C_state_step_22
+060F72 func shared_037C_state_step_23
+060F7E func shared_037C_state_step_24
+060F98 func shared_037C_state_step_25
+060FB2 func shared_037C_state_step_26
+060FBC func shared_037C_state_step_27
+060FEA func shared_037C_state_step_28
+06101E func shared_037C_spawn_sub_00
+061042 func shared_037C_spawn_sub_01
+06109A func shared_037C_state_step_29
+0610A6 func shared_037C_state_step_30
+0610D0 func shared_037C_state_step_31
+0610E0 func shared_037C_state_step_32
+0610FE func shared_037C_aim_at_player
+061184 func shared_02EC_nop_00
+0612E6 func shared_02EC_set_angle_vel_00
+061346 func shared_02EC_state_step_00
+06137A func shared_02EC_set_angle_vel_01
+0614A8 func shared_02EC_state_step_01
+0614BC func shared_02EC_state_step_02
+0614D0 func shared_02EC_load_pal_00
+06150C func shared_02EC_load_pal_01
+06158E func shared_02EC_pick_rng_step_00
+0615A0 func shared_02EC_spawn_sub_00
+0615D2 func shared_02EC_pick_rng_step_01
+0615E4 func shared_02EC_spawn_sub_01
+061616 func shared_02EC_pick_rng_step_02
+061628 func shared_02EC_spawn_sub_02
+06165A func shared_02EC_pick_rng_step_03
+06166C func shared_02EC_spawn_sub_03
+06169E func shared_02EC_set_front_depth
+0616CA func shared_02EC_state_step_03
+0616D8 func shared_02EC_set_diff_vel
+0617D0 func shared_02EC_update_depth
+0617E4 func shared_02EC_state_step_04
+061948 func shared_02EC_state_step_05
+061954 func shared_02EC_state_step_06
+061960 func shared_02EC_state_step_07
+061976 func shared_02EC_state_step_08
+061980 func shared_02EC_spawn_sub_04
+061B78 func shared_02EC_load_pal_02
+061BBE func shared_02EC_state_step_09
+061BCE func shared_02EC_spawn_sub_05
+061C4C func shared_02EC_load_pal_03
+061C82 func shared_02EC_state_step_10
+061CA0 func shared_02EC_load_pal_04
+061CE4 func shared_02EC_load_pal_05
+061D28 func shared_02EC_load_pal_06
+061D72 func shared_02EC_state_step_11
+061DC6 func shared_02EC_load_pal_07
+061DE6 func shared_02EC_load_pal_08
+061DEA func shared_02EC_load_pal_09
+061DFC func shared_02EC_load_pal_10
+061E16 func shared_02EC_load_pal_11
+061E30 func shared_02EC_load_pal_12
+061E4A func shared_02EC_load_pal_13
+061E64 func shared_02EC_load_pal_14
+061E86 func shared_02EC_load_pal_15
+061EB0 func shared_02EC_load_pal_16
+061EDA func shared_02EC_load_pal_17
+061F04 func shared_02EC_load_pal_18
+061F2E func shared_02EC_load_pal_19
+061F58 func shared_02EC_load_pal_20
+061FFA func shared_02EC_load_pal_21
+062048 func shared_02EC_spawn_sub_06
+0620AC func shared_02EC_nop_01
+0620AE func shared_02EC_state_step_12
+0620DC func shared_02EC_state_step_13
+062112 func shared_02EC_load_pal_22
+06212C func shared_02EC_load_pal_23
+062146 func shared_02EC_load_pal_24
+062160 func shared_02EC_load_pal_25
+062186 func shared_02EC_state_step_14
+0621B8 func shared_02EC_load_pal_26
+0621F8 func shared_02EC_load_pal_27
+062238 func shared_02EC_load_pal_28
+06227A func shared_02EC_load_pal_29
+0622C0 func shared_02EC_load_pal_30
+0622CC func shared_02EC_state_step_15
+062302 func shared_02EC_load_pal_31
+062316 func shared_02EC_load_pal_32
+062336 func shared_02EC_load_pal_33
+062358 func shared_02EC_load_pal_34
+06237A func shared_02EC_load_pal_35
+06238A func shared_02EC_state_step_16
+0623C0 func shared_02EC_load_pal_36
+0623E6 func shared_02EC_state_step_17
+06249E func shared_02EC_load_pal_37
+0624EA func shared_02EC_load_pal_38
+06251A func shared_02EC_state_step_18
+06256C func shared_02EC_state_step_19
+06257E func shared_02EC_state_step_20
+062590 func shared_02EC_state_step_21
+0625A2 func shared_02EC_state_step_22
+0625B4 func shared_02EC_spawn_sub_07
+06271C func shared_02EC_nop_02
+06271E func shared_02EC_spawn_sub_08
+062744 func shared_02EC_nop_03
+062746 func shared_02EC_spawn_sub_09
+06278C func shared_02EC_spawn_sub_10
+0627D2 func shared_02EC_spawn_sub_11
+06281C func shared_02EC_spawn_sub_12
+062866 func shared_02EC_step_anim_00
+0628A4 func shared_02EC_step_anim_01
+0628C2 func shared_02EC_step_anim_02
+0628E0 func shared_02EC_step_anim_03
+062900 func shared_02EC_step_anim_04
+062920 func shared_02EC_state_step_23
+0629B6 func shared_02EC_state_step_24
+062A4C func shared_02EC_state_step_25
+062BE8 func shared_02EC_state_step_26
+062BEE func shared_02EC_state_step_27
+062BF4 func shared_02EC_state_step_28
+062BFC func shared_02EC_state_step_29
+062C04 func shared_02EC_state_step_30
+062CA6 func shared_02EC_load_pal_39
+062CD8 func shared_02EC_load_pal_40
+062D06 func shared_02EC_load_pal_41
+062D42 func shared_02EC_load_pal_42
+
+# ---- Remaining enemies_ghost.c functions (270: 100%) ----
+054148 func ghost_0410_nop
+0541FA func ghost_0410_spawn_sub_00
+054226 func ghost_0410_award_hit_00
+0542D8 func ghost_0410_stamp_bg_col
+0542F4 func ghost_0410_spawn_sub_01
+054326 func ghost_0410_load_pal_00
+05437C func ghost_0410_award_popup_00
+05440A func ghost_0410_load_pal_01
+05449C func ghost_0410_step_anim_00
+0544F6 func ghost_0410_state_step_00
+05451A func ghost_0410_award_popup_01
+054592 func ghost_0410_state_step_01
+05459A func ghost_0410_load_pal_02
+0545E8 func ghost_0410_award_popup_02
+054676 func ghost_0410_load_pal_03
+054708 func ghost_0410_step_anim_01
+054762 func ghost_0410_set_front_depth_00
+054782 func ghost_0410_award_popup_03
+054802 func ghost_0410_step_anim_02
+054858 func ghost_0410_step_anim_03
+05489A func ghost_0410_step_anim_04
+0548C4 func ghost_0410_state_step_02
+0548E2 func ghost_0410_fire_or_explode
+054950 func ghost_0410_load_pal_04
+05496A func ghost_0410_spawn_sub_02
+0549C8 func ghost_0410_set_front_depth_01
+0549D8 func ghost_0410_load_pal_05
+0549F2 func ghost_0410_spawn_sub_03
+054A50 func ghost_0410_set_front_depth_02
+054A60 func ghost_0410_load_pal_06
+054A7A func ghost_0410_spawn_sub_04
+054ADA func ghost_0410_spawn_sub_05
+054B40 func ghost_0410_update_depth_00
+054B52 func ghost_0410_award_hit_01
+054BAC func ghost_0410_step_anim_05
+054C18 func ghost_0410_set_front_depth_03
+054C28 func ghost_0410_update_depth_01
+054C40 func ghost_0410_award_hit_02
+054C9A func ghost_0410_step_anim_06
+054D06 func ghost_0410_set_front_depth_04
+054D48 func ghost_0428_nop
+054D9A func ghost_0428_stamp_bg_col_00
+054DC2 func ghost_0428_clear_bg_col_00
+054E24 func ghost_0428_state_step_00
+054E32 func ghost_0428_stamp_bg_col_01
+054E5A func ghost_0428_clear_bg_col_01
+054EBC func ghost_0428_state_step_01
+054ECA func ghost_0428_stamp_bg_col_02
+054EF2 func ghost_0428_clear_bg_col_02
+054F54 func ghost_0428_state_step_02
+054F60 func ghost_0428_load_pal_00
+054F9C func ghost_0428_award_popup_00
+055036 func ghost_0428_load_pal_01
+055076 func ghost_0428_stamp_bg_col_03
+05515E func ghost_0428_award_popup_01
+0551BA func ghost_0428_clear_bg_pal
+05522A func ghost_0428_award_hit
+0552E4 func ghost_04B8_set_front_depth_00
+0552F4 func ghost_04B8_nop_00
+055616 func ghost_04B8_init_bg_col_hit
+055762 func ghost_04B8_state_step_00
+055768 func ghost_04B8_set_front_depth_01
+055782 func ghost_04B8_init_bg_col_pal_00
+055922 func ghost_04B8_fire_or_explode
+055960 func ghost_04B8_load_pal_00
+055982 func ghost_04B8_load_pal_01
+05599E func ghost_04B8_load_pal_02
+0559BA func ghost_04B8_load_pal_03
+0559D6 func ghost_04B8_load_pal_04
+0559F2 func ghost_04B8_load_pal_05
+055A0E func ghost_04B8_play_sfx_step
+055A46 func ghost_04B8_set_front_depth_02
+055A5E func ghost_04B8_mark_hit_state_00
+055AD6 func ghost_04B8_stamp_bg_col_00
+055B0A func ghost_04B8_stamp_bg_col_01
+055B42 func ghost_04B8_stamp_bg_col_02
+055B84 func ghost_04B8_update_ai_00
+055B98 func ghost_04B8_update_ai_01
+055BB0 func ghost_04B8_update_ai_02
+055BD2 func ghost_04B8_defeat_clear_bg
+055C70 func ghost_04B8_set_front_depth_03
+055CC0 func ghost_04B8_set_front_depth_04
+055CDA func ghost_04B8_set_front_depth_05
+055CF4 func ghost_04B8_hit_state_pal_00
+055DA0 func ghost_04B8_update_ai_pal_00
+055DC2 func ghost_04B8_update_ai_pal_01
+055DE8 func ghost_04B8_update_ai_pal_02
+055E0E func ghost_04B8_load_pal_06
+055E2A func ghost_04B8_load_pal_07
+055E42 func ghost_04B8_load_pal_08
+055E5A func ghost_04B8_state_step_01
+055E68 func ghost_04B8_hit_state_pal_01
+055EBE func ghost_04B8_update_ai_pal_03
+055EE0 func ghost_04B8_update_ai_pal_04
+055F06 func ghost_04B8_load_pal_09
+055F20 func ghost_04B8_load_pal_10
+055F3A func ghost_04B8_hit_state_pal_02
+055F90 func ghost_04B8_update_ai_pal_05
+055FB2 func ghost_04B8_update_ai_pal_06
+055FD8 func ghost_04B8_load_pal_11
+055FF2 func ghost_04B8_load_pal_12
+05600C func ghost_04B8_hit_state_pal_03
+056062 func ghost_04B8_update_ai_pal_07
+056084 func ghost_04B8_update_ai_pal_08
+0560AA func ghost_04B8_load_pal_13
+0560C4 func ghost_04B8_load_pal_14
+0560DE func ghost_04B8_hit_state_pal_04
+056134 func ghost_04B8_update_ai_pal_09
+056156 func ghost_04B8_update_ai_pal_10
+05617C func ghost_04B8_load_pal_15
+056196 func ghost_04B8_load_pal_16
+0561B0 func ghost_04B8_state_step_02
+0561C2 func ghost_04B8_award_hit
+056240 func ghost_04B8_init_bg_col_pal_01
+05633C func ghost_04B8_update_ai_pal_11
+056362 func ghost_04B8_update_ai_pal_12
+056382 func ghost_04B8_update_ai_pal_13
+0563A2 func ghost_04B8_update_ai_pal_14
+0563C2 func ghost_04B8_clear_bg_pal_00
+0563E2 func ghost_04B8_clear_bg_pal_01
+056402 func ghost_04B8_clear_bg_pal_02
+056422 func ghost_04B8_clear_bg_pal_03
+056442 func ghost_04B8_spawn_sub_00
+05646E func ghost_04B8_init_bg_col_pal_02
+05656A func ghost_04B8_update_ai_pal_15
+056590 func ghost_04B8_update_ai_pal_16
+0565B0 func ghost_04B8_update_ai_pal_17
+0565D0 func ghost_04B8_update_ai_pal_18
+0565F0 func ghost_04B8_clear_bg_pal_04
+056610 func ghost_04B8_clear_bg_pal_05
+056630 func ghost_04B8_clear_bg_pal_06
+056650 func ghost_04B8_clear_bg_pal_07
+056670 func ghost_04B8_spawn_sub_01
+05669C func ghost_04B8_init_bg_col_pal_03
+056752 func ghost_04B8_update_ai_pal_19
+05676E func ghost_04B8_update_ai_pal_20
+05678E func ghost_04B8_update_ai_pal_21
+0567AE func ghost_04B8_clear_bg_pal_08
+0567D2 func ghost_04B8_clear_bg_pal_09
+0567F6 func ghost_04B8_clear_bg_pal_10
+05681A func ghost_04B8_hit_state_pal_05
+056892 func ghost_04B8_hit_state_pal_06
+0568E2 func ghost_04B8_hit_state_pal_07
+056930 func ghost_04B8_hit_state_pal_08
+05697E func ghost_04B8_init_bg_col_pal_04
+056A34 func ghost_04B8_update_ai_pal_22
+056A50 func ghost_04B8_update_ai_pal_23
+056A70 func ghost_04B8_update_ai_pal_24
+056A90 func ghost_04B8_clear_bg_pal_11
+056AB4 func ghost_04B8_clear_bg_pal_12
+056AD8 func ghost_04B8_clear_bg_pal_13
+056AFC func ghost_04B8_hit_state_pal_09
+056B74 func ghost_04B8_hit_state_pal_10
+056BC4 func ghost_04B8_hit_state_pal_11
+056C12 func ghost_04B8_hit_state_pal_12
+056C60 func ghost_04B8_init_bg_col_pal_05
+056DD4 func ghost_04B8_update_ai_pal_25
+056E00 func ghost_04B8_update_ai_pal_26
+056E34 func ghost_04B8_update_ai_pal_27
+056E68 func ghost_04B8_clear_bg_pal_14
+056E8C func ghost_04B8_clear_bg_pal_15
+056EB0 func ghost_04B8_clear_bg_pal_16
+056ED4 func ghost_04B8_set_front_depth_06
+056EE4 func ghost_04B8_nop_01
+056EE6 func ghost_04B8_update_ai_pal_28
+056F1A func ghost_04B8_update_ai_pal_29
+056F88 func ghost_04B8_clear_bg_pal_17
+056FAC func ghost_04B8_clear_bg_pal_18
+056FD0 func ghost_04B8_set_front_depth_07
+056FE0 func ghost_04B8_mark_hit_state_01
+057074 func ghost_04B8_update_ai_03
+0570BA func ghost_04B8_clear_bg_col_00
+057108 func ghost_04B8_update_ai_04
+057144 func ghost_04B8_clear_bg_col_01
+057192 func ghost_04B8_update_ai_05
+0571CE func ghost_04B8_clear_bg_col_02
+0571FA func ghost_04B8_stamp_bg_col_03
+057234 func ghost_04B8_update_ai_06
+05726C func ghost_04B8_clear_bg_col_03
+0572BA func ghost_04B8_update_ai_07
+0572F2 func ghost_04B8_clear_bg_col_04
+057340 func ghost_04B8_update_ai_08
+057378 func ghost_04B8_clear_bg_col_05
+0573A4 func ghost_04B8_stamp_bg_col_04
+0573DE func ghost_04B8_update_ai_09
+057464 func ghost_04B8_update_ai_10
+0574EA func ghost_04B8_update_ai_11
+05754E func ghost_04B8_hit_state_pal_13
+0575A4 func ghost_04B8_update_ai_pal_30
+0575BA func ghost_04B8_update_ai_pal_31
+0575D0 func ghost_04B8_load_pal_17
+0575EA func ghost_04B8_load_pal_18
+057604 func ghost_04B8_spawn_sub_02
+057630 func ghost_04B8_hit_state_pal_14
+057686 func ghost_04B8_update_ai_pal_32
+05769C func ghost_04B8_update_ai_pal_33
+0576B2 func ghost_04B8_load_pal_19
+0576CC func ghost_04B8_load_pal_20
+0576E6 func ghost_04B8_spawn_sub_03
+057712 func ghost_04B8_hit_state_pal_15
+057768 func ghost_04B8_update_ai_pal_34
+05777E func ghost_04B8_update_ai_pal_35
+057794 func ghost_04B8_load_pal_21
+0577AE func ghost_04B8_load_pal_22
+0577C8 func ghost_04B8_spawn_sub_04
+057A0E func ghost_0420_update_ai_pal_00
+057A3E func ghost_0420_update_ai_pal_01
+057A72 func ghost_0420_update_ai_pal_02
+057AA8 func ghost_0420_update_ai_pal_03
+057AD2 func ghost_0420_clear_bg_pal_00
+057AF2 func ghost_0420_clear_bg_pal_01
+057B12 func ghost_0420_clear_bg_pal_02
+057B26 func ghost_0420_clear_bg_pal_03
+057B46 func ghost_0420_set_front_depth_00
+057B62 func ghost_0420_update_ai_pal_04
+057B94 func ghost_0420_update_ai_pal_05
+057BCA func ghost_0420_update_ai_pal_06
+057BF4 func ghost_0420_update_ai
+057C16 func ghost_0420_clear_bg_pal_04
+057C36 func ghost_0420_clear_bg_pal_05
+057C4A func ghost_0420_clear_bg_pal_06
+057C5E func ghost_0420_clear_bg_col
+057C74 func ghost_0420_set_front_depth_01
+057C8E func ghost_0420_nop
+057C90 func ghost_0420_hit_state_pal_00
+057D64 func ghost_0420_hit_state_pal_01
+057E7A func ghost_0420_init_bg_col_pal_00
+057EFA func ghost_0420_init_bg_col_pal_01
+057F78 func ghost_0420_init_bg_col_pal_02
+0580E4 func ghost_0420_update_ai_pal_07
+058118 func ghost_0420_update_ai_pal_08
+058150 func ghost_0420_update_ai_pal_09
+058188 func ghost_0420_update_ai_pal_10
+0581C0 func ghost_0420_state_step_00
+0581CC func ghost_0420_clear_bg_pal_07
+0581E4 func ghost_0420_state_step_01
+0581F0 func ghost_0420_clear_bg_pal_08
+058204 func ghost_0420_state_step_02
+058210 func ghost_0420_clear_bg_pal_09
+058224 func ghost_0420_state_step_03
+058230 func ghost_0420_clear_bg_pal_10
+058244 func ghost_0420_spawn_sub_00
+058270 func ghost_0420_update_ai_pal_11
+0582A4 func ghost_0420_update_ai_pal_12
+0582DC func ghost_0420_state_step_04
+0582E8 func ghost_0420_clear_bg_pal_11
+058300 func ghost_0420_state_step_05
+05830C func ghost_0420_clear_bg_pal_12
+058320 func ghost_0420_spawn_sub_01
+05834C func ghost_0420_update_ai_pal_13
+058380 func ghost_0420_update_ai_pal_14
+0583B8 func ghost_0420_state_step_06
+0583C4 func ghost_0420_clear_bg_pal_13
+0583DC func ghost_0420_state_step_07
+0583E8 func ghost_0420_clear_bg_pal_14
+0583FC func ghost_0420_spawn_sub_02
+05849E func ghost_040C_nop
+0584A0 func ghost_040C_stamp_bg_col_00
+05850C func ghost_040C_check_hit_award_00
+0585A4 func ghost_040C_clear_bg_col_00
+0585CE func ghost_040C_state_step_00
+0585EC func ghost_040C_check_hit_award_01
+058650 func ghost_040C_set_front_depth_00
+05866C func ghost_040C_state_step_01
+05868A func ghost_040C_check_hit_award_02
+0586EE func ghost_040C_set_front_depth_01
+058716 func ghost_040C_stamp_bg_col_01
+058764 func ghost_040C_award_hit
+0587D8 func ghost_040C_load_pal
+058818 func ghost_040C_clear_bg_col_01
+
+# ---- Remaining enemies_early.c functions (273: 100%) ----
+02095E func early_0170_state_step_00
+020B44 func early_0170_state_step_01
+020DA2 func early_0170_set_diff_vel
+0210B0 func early_0174_state_step_00
+021196 func early_0174_state_step_01
+0211F0 func early_0174_state_step_02
+021588 func early_0180_state_step_00
+0216CE func early_0180_state_step_01
+0218D2 func early_01A4_init_bg_col_pal
+0218F2 func early_01A4_spawn_sub_00
+021920 func early_01A4_despawn_clear_bg_00
+0219CE func early_01A4_despawn_clear_bg_01
+021A0E func early_01A4_stamp_bg_col
+021A42 func early_01A4_spawn_sub_01
+021A6C func early_01A4_nop
+021A98 func early_01A8_stamp_bg_col
+021AAE func early_01A8_state_step
+021AD2 func early_01A8_despawn_clear_bg
+021B52 func early_01B0_spawn_sub
+021B76 func early_01B0_despawn_clear_bg
+021C5A func early_02E0_stamp_bg_col_00
+021C80 func early_02E0_spawn_sub
+021CA4 func early_02E0_despawn_clear_bg
+021D1E func early_02E0_stamp_bg_col_01
+021D74 func early_02E0_stamp_bg_col_02
+021DB2 func early_02E0_state_step
+021E48 func early_038C_state_step
+021E5E func early_038C_despawn_clear_bg_00
+021E98 func early_038C_despawn_clear_bg_01
+021ED8 func early_038C_spawn_sub
+021F62 func early_0334_stamp_bg_col_00
+021F7A func early_0334_spawn_sub
+021F9A func early_0334_despawn_clear_bg
+022008 func early_0334_stamp_bg_col_01
+022046 func early_0334_stamp_bg_col_02
+0220E0 func early_0434_stamp_bg_col_00
+0220F8 func early_0434_spawn_sub
+02211E func early_0434_despawn_clear_bg
+02218C func early_0434_stamp_bg_col_01
+0221CA func early_0434_stamp_bg_col_02
+022312 func early_0434_state_step_00
+022404 func early_0434_state_step_01
+022420 func early_0324_state_step_00
+022436 func early_0324_seek_player
+022452 func early_0324_aim_at_player
+0224F6 func early_0324_state_step_01
+022558 func early_0324_state_step_02
+022578 func early_0324_award_hit
+022624 func early_0324_state_step_03
+022650 func early_0324_despawn_clear_bg
+0226BC func early_0324_state_step_04
+0226D2 func early_0324_state_step_05
+0226F6 func early_0324_state_step_06
+022716 func early_0324_state_step_07
+022730 func early_0324_state_step_08
+02279E func early_016C_state_step_00
+0227E2 func early_016C_state_step_01
+022826 func early_016C_stamp_bg_col
+022872 func early_016C_state_step_02
+0228AA func early_016C_state_step_03
+0228E2 func early_016C_state_step_04
+02294E func early_016C_state_step_05
+0229BA func early_016C_state_step_06
+022A9E func early_016C_state_step_07
+022B82 func early_016C_state_step_08
+022BAA func early_016C_state_step_09
+022BBC func early_016C_state_step_10
+022BCE func early_016C_state_step_11
+022BF0 func early_016C_state_step_12
+022C06 func early_016C_state_step_13
+022C1C func early_016C_state_step_14
+022C30 func early_016C_play_sfx_step_00
+022C4E func early_016C_state_step_15
+022C62 func early_016C_play_sfx_step_01
+022C96 func early_016C_fire_or_explode
+022D28 func early_016C_state_step_16
+022D7A func early_016C_state_step_17
+022D94 func early_016C_state_step_18
+022DB6 func early_016C_state_step_19
+022E0E func early_017C_set_diff_vel
+022E4C func early_017C_state_step_00
+022E76 func early_017C_state_step_01
+022E9A func early_017C_state_step_02
+022F76 func early_0294_state_step_00
+022FB2 func early_0294_state_step_01
+022FEE func early_0294_state_step_02
+02302A func early_0294_state_step_03
+023066 func early_0294_state_step_04
+0230A2 func early_0294_state_step_05
+0230DE func early_0294_state_step_06
+02311A func early_0294_state_step_07
+023132 func early_0294_spawn_sub_00
+023154 func early_0294_state_step_08
+02316A func early_0294_state_step_09
+023184 func early_0294_state_step_10
+02319A func early_0294_state_step_11
+0231D6 func early_0294_state_step_12
+023212 func early_0294_state_step_13
+02324E func early_0294_stamp_bg_col_00
+0232A0 func early_0294_stamp_bg_col_01
+0232F2 func early_0294_stamp_bg_col_02
+02334A func early_0294_update_depth
+023374 func early_0294_state_step_14
+0233B4 func early_0294_state_step_15
+0233F4 func early_0294_state_step_16
+023434 func early_0294_state_step_17
+023474 func early_0294_state_step_18
+0234B4 func early_0294_state_step_19
+0234F4 func early_0294_state_step_20
+023534 func early_0294_state_step_21
+02356C func early_0294_state_step_22
+023582 func early_0294_state_step_23
+023598 func early_0294_state_step_24
+0235AE func early_0294_state_step_25
+0235C4 func early_0294_state_step_26
+0235DE func early_0294_state_step_27
+0235F8 func early_0294_state_step_28
+023612 func early_0294_state_step_29
+023626 func early_0294_state_step_30
+02363E func early_0294_state_step_31
+023660 func early_0294_state_step_32
+02369A func early_0294_state_step_33
+0236D4 func early_0294_state_step_34
+023736 func early_0294_state_step_35
+023776 func early_0294_state_step_36
+02379E func early_0294_state_step_37
+0237C0 func early_0294_state_step_38
+0237D4 func early_0294_fire_or_explode
+02382A func early_0294_spawn_sub_01
+023864 func early_0294_spawn_sub_02
+02389E func early_0294_state_step_39
+0238D4 func early_0294_state_step_40
+023932 func early_0294_state_step_41
+023968 func early_0294_state_step_42
+02399E func early_0294_state_step_43
+0239D4 func early_0294_state_step_44
+023A00 func early_0294_state_step_45
+023A2C func early_0294_state_step_46
+023A58 func early_0294_state_step_47
+023A76 func early_0294_state_step_48
+023A98 func early_0294_state_step_49
+023AB0 func early_0294_clear_bg_col_00
+023AC4 func early_0294_clear_bg_col_01
+023AF6 func early_0294_state_step_50
+023B18 func early_0294_state_step_51
+023B2E func early_0294_state_step_52
+023B56 func early_0294_state_step_53
+023B6C func early_0294_state_step_54
+023B82 func early_0294_state_step_55
+023B98 func early_0294_state_step_56
+023BB4 func early_0294_state_step_57
+023BD8 func early_0294_state_step_58
+023BE4 func early_0294_state_step_59
+023D04 func early_0294_state_step_60
+023D0E func early_0294_state_step_61
+023D18 func early_0294_state_step_62
+023D22 func early_0294_state_step_63
+023DB2 func early_0294_state_step_64
+023E48 func early_0294_state_step_65
+023EFC func early_0294_aim_at_player_00
+023F88 func early_0294_aim_at_player_01
+024014 func early_0294_aim_at_player_02
+0240A0 func early_0294_state_step_66
+0240BC func early_0294_state_step_67
+0240E0 func early_0294_state_step_68
+024104 func early_0294_state_step_69
+024128 func early_0294_state_step_70
+02413E func early_0294_state_step_71
+024154 func early_0294_state_step_72
+024198 func early_0294_award_hit
+02423C func early_0294_state_step_73
+024280 func early_0298_set_diff_vel
+0242D4 func early_0298_update_depth_00
+024346 func early_0298_update_depth_01
+024376 func early_0298_update_depth_02
+024396 func early_0298_state_step_00
+0243A0 func early_0298_state_step_01
+0243A6 func early_0298_state_step_02
+02445C func early_0298_state_step_03
+0244BE func early_0298_state_step_04
+02451A func early_03B0_spawn_sub
+0245F4 func early_03B0_update_depth_00
+024632 func early_03B0_update_depth_01
+02467E func early_03B0_state_step_00
+024682 func early_03B0_state_step_01
+02470E func early_03AC_state_step_00
+024736 func early_03AC_state_step_01
+024772 func early_03AC_state_step_02
+024780 func early_03AC_state_step_03
+0247C4 func early_03AC_state_step_04
+024842 func early_03C8_state_step_00
+02487E func early_03C8_stamp_bg_col
+0248B2 func early_03C8_state_step_01
+024926 func early_03C8_state_step_02
+02493C func early_03C8_state_step_03
+024952 func early_03C8_state_step_04
+02497E func early_03C8_state_step_05
+0249A0 func early_03C8_state_step_06
+0249B6 func early_03C8_state_step_07
+0249CC func early_03C8_state_step_08
+0249E2 func early_03C8_state_step_09
+024A12 func early_03C8_state_step_10
+024A66 func early_03C8_state_step_11
+024A7C func early_03C8_state_step_12
+024A92 func early_03C8_state_step_13
+024ABE func early_03C8_state_step_14
+024AD6 func early_03C8_state_step_15
+024AEC func early_03C8_state_step_16
+024B06 func early_03C8_clear_bg_col
+024B1C func early_03C8_state_step_17
+024B4A func early_03C8_state_step_18
+024BD0 func early_03C8_state_step_19
+024BE6 func early_03C8_state_step_20
+024BFC func early_03C8_spawn_sub_00
+024C1A func early_03C8_spawn_sub_01
+024C38 func early_03C8_spawn_sub_02
+024C56 func early_03C8_spawn_sub_03
+024C74 func early_03C8_spawn_sub_04
+024C92 func early_03C8_spawn_sub_05
+024CB0 func early_03C8_spawn_sub_06
+024CCE func early_03C8_spawn_sub_07
+024CEC func early_03C8_spawn_sub_08
+024D0A func early_03C8_spawn_sub_09
+024DEA func early_03C8_award_hit
+024E7A func early_03C8_seek_player
+024E9A func early_03C8_state_step_21
+024EE4 func early_03CC_state_step_00
+024F0A func early_03CC_set_diff_vel
+024F5E func early_03CC_state_step_01
+024F9C func early_03CC_state_step_02
+024FBE func early_03CC_spawn_sub
+024FE2 func early_03CC_state_step_03
+02503E func early_03CC_state_step_04
+025046 func early_03CC_state_step_05
+025050 func early_03CC_state_step_06
+02505A func early_03CC_state_step_07
+025064 func early_03CC_state_step_08
+02506A func early_03CC_state_step_09
+0250C4 func early_03CC_state_step_10
+0250D8 func early_03CC_state_step_11
+0250EE func early_03CC_state_step_12
+025104 func early_03CC_state_step_13
+02511A func early_03CC_state_step_14
+02512C func early_03CC_state_step_15
+025208 func early_03CC_state_step_16
+025246 func early_05C0_stamp_bg_col
+0252C0 func early_05C0_state_step_00
+025322 func early_05C0_state_step_01
+025348 func early_05C0_state_step_02
+025366 func early_05C0_spawn_sub
+025398 func early_05C0_state_step_03
+0253AE func early_05C0_state_step_04
+0253E2 func early_05C0_state_step_05
+0253F8 func early_05C0_state_step_06
+025432 func early_05C0_state_step_07
+02551E func early_05C0_award_hit
+025606 func early_05C0_despawn_clear_bg
+0256B4 func early_05C4_state_step_00
+0256E6 func early_05C4_state_step_01
+025700 func early_05C4_state_step_02
+025736 func early_05C4_state_step_03
+02574E func early_05C4_set_diff_vel
+0257AE func early_05C4_state_step_04
+02589A func early_05C4_step_anim
+025968 func early_05C4_state_step_05
+025980 func early_05C4_state_step_06
+0259B0 func early_05C4_state_step_07
+0259EC func early_05C4_state_step_08
+025A0A func early_05C4_state_step_09
+025A60 func early_05C4_state_step_10
+025A78 func early_05C4_state_step_11
+025A90 func early_05C4_state_step_12
+025B7E func early_05C4_state_step_13
+
+# ---- Remaining enemies_space.c functions (326: 100%) ----
+058890 func space_04D4_nop
+05898A func space_04D4_step_anim_00
+0589C0 func space_04D4_play_sfx_step_00
+058A1C func space_04D4_state_step_00
+058A44 func space_04D4_step_anim_01
+058A7A func space_04D4_play_sfx_step_01
+058AD6 func space_04D4_state_step_01
+058AFE func space_04D4_state_step_02
+058B22 func space_04D4_award_popup_00
+058B92 func space_04D4_spawn_sub_00
+058BF6 func space_04D4_spawn_sub_01
+058C34 func space_04D4_award_popup_01
+058CE8 func space_04D4_step_anim_02
+058D36 func space_04D4_spawn_sub_02
+058D70 func space_04D4_award_popup_02
+058E18 func space_04D4_step_anim_03
+058E66 func space_04D4_spawn_sub_03
+058EA4 func space_04D4_award_popup_03
+058F5A func space_04D4_step_anim_04
+058FA8 func space_04D4_spawn_sub_04
+058FEE func space_04D4_award_popup_04
+059086 func space_04D4_step_anim_05
+0590D4 func space_04D4_state_step_03
+0590E0 func space_04D4_set_front_depth_00
+0590FC func space_04D4_award_popup_05
+05918C func space_04D4_step_anim_06
+0591DA func space_04D4_state_step_04
+0591E6 func space_04D4_set_front_depth_01
+059208 func space_04D4_award_popup_06
+059298 func space_04D4_step_anim_07
+0592E6 func space_04D4_spawn_sub_05
+05937C func space_04D4_spawn_sub_06
+0593BE func space_04D4_award_hit_00
+05943E func space_04D4_step_anim_08
+0594C4 func space_04D4_set_front_depth_02
+0594EE func space_04D4_spawn_sub_07
+059584 func space_04D4_spawn_sub_08
+0595C6 func space_04D4_award_hit_01
+059646 func space_04D4_step_anim_09
+0596CC func space_04D4_set_front_depth_03
+0596F6 func space_04D4_spawn_sub_09
+05972C func space_04D4_award_hit_02
+05978E func space_04D4_step_anim_10
+059814 func space_04D4_set_front_depth_04
+05982A func space_04D4_step_anim_11
+059854 func space_04D4_play_sfx_step_02
+0598B0 func space_04D4_state_step_05
+0598DE func space_04D8_nop_00
+059AFE func space_04D8_init_bg_col_hit_00
+059C0A func space_04D8_nop_01
+059C0C func space_04D8_stamp_bg_col_00
+059C40 func space_04D8_stamp_bg_col_01
+059C74 func space_04D8_state_step_00
+059C82 func space_04D8_stamp_bg_col_02
+059CA8 func space_04D8_update_ai_00
+059CCC func space_04D8_update_ai_01
+059CF4 func space_04D8_update_ai_02
+059D1A func space_04D8_state_step_01
+059D1E func space_04D8_update_ai_03
+059D40 func space_04D8_clear_bg_col_00
+059D66 func space_04D8_clear_bg_col_01
+059D8A func space_04D8_clear_bg_col_02
+059DAE func space_04D8_clear_bg_col_03
+059DD2 func space_04D8_state_step_02
+059DEA func space_04D8_spawn_sub_00
+059DFC func space_04D8_mark_hit_state_00
+059EC2 func space_04D8_update_ai_04
+059EDC func space_04D8_update_ai_05
+059EFA func space_04D8_update_ai_06
+059F18 func space_04D8_state_step_03
+059F2C func space_04D8_state_step_04
+059F3E func space_04D8_state_step_05
+059F50 func space_04D8_state_step_06
+059F68 func space_04D8_mark_hit_state_01
+05A040 func space_04D8_update_ai_07
+05A05A func space_04D8_update_ai_08
+05A078 func space_04D8_update_ai_09
+05A096 func space_04D8_state_step_07
+05A0AA func space_04D8_state_step_08
+05A0BC func space_04D8_state_step_09
+05A0CE func space_04D8_state_step_10
+05A0E6 func space_04D8_spawn_sub_01
+05A110 func space_04D8_spawn_sub_02
+05A138 func space_04D8_init_bg_col_hit_01
+05A1E8 func space_04D8_update_ai_10
+05A202 func space_04D8_update_ai_11
+05A220 func space_04D8_update_ai_12
+05A23E func space_04D8_clear_bg_col_04
+05A25A func space_04D8_clear_bg_col_05
+05A274 func space_04D8_clear_bg_col_06
+05A28E func space_04D8_state_step_11
+05A2A6 func space_04D8_mark_hit_state_02
+05A328 func space_04D8_update_ai_13
+05A368 func space_04D8_update_ai_14
+05A3AC func space_04D8_update_ai_15
+05A3F8 func space_04D8_nop_02
+05A3FA func space_04D8_state_step_12
+05A40C func space_04D8_state_step_13
+05A41E func space_04D8_state_step_14
+05A430 func space_04D8_nop_03
+05A432 func space_04D8_spawn_sub_03
+05A458 func space_04D8_state_step_15
+05A47A func space_04D8_state_step_16
+05A49C func space_04D8_state_step_17
+05A4BE func space_04D8_mark_hit_state_03
+05A50C func space_04D8_mark_hit_state_04
+05A55A func space_04D8_update_ai_16
+05A582 func space_04D8_update_ai_17
+05A5AA func space_04D8_update_ai_18
+05A5D2 func space_04D8_update_ai_19
+05A5FA func space_04D8_update_ai_20
+05A60E func space_04D8_update_ai_21
+05A636 func space_04D8_update_ai_22
+05A65E func space_04D8_update_ai_23
+05A686 func space_04D8_update_ai_24
+05A6AE func space_04D8_update_ai_25
+05A6C2 func space_04D8_state_step_18
+05A6F0 func space_04D8_update_depth_00
+05A73A func space_04D8_state_step_19
+05A768 func space_04D8_update_depth_01
+05A7B2 func space_04D8_state_step_20
+05A7E0 func space_04D8_update_depth_02
+05A82A func space_04D8_state_step_21
+05A858 func space_04D8_update_depth_03
+05A8AA func space_04D8_state_step_22
+05A8D8 func space_04D8_update_depth_04
+05A910 func space_04D8_set_front_depth_00
+05A92A func space_04D8_state_step_23
+05A958 func space_04D8_update_depth_05
+05A9A2 func space_04D8_state_step_24
+05A9D0 func space_04D8_update_depth_06
+05AA1A func space_04D8_state_step_25
+05AA48 func space_04D8_update_depth_07
+05AA92 func space_04D8_state_step_26
+05AAC0 func space_04D8_update_depth_08
+05AB0C func space_04D8_state_step_27
+05AB3A func space_04D8_update_depth_09
+05AB72 func space_04D8_set_front_depth_01
+05ABA8 func space_04E0_nop
+05ABAA func space_04E0_set_front_depth
+05ADC4 func space_04E0_init_bg_col_hit_00
+05AF1A func space_04E0_init_bg_col_hit_01
+05B070 func space_04E0_update_ai_00
+05B096 func space_04E0_update_ai_01
+05B0B4 func space_04E0_update_ai_02
+05B0D2 func space_04E0_update_ai_03
+05B0F0 func space_04E0_clear_bg_col_00
+05B118 func space_04E0_clear_bg_col_01
+05B132 func space_04E0_clear_bg_col_02
+05B146 func space_04E0_state_step_00
+05B156 func space_04E0_clear_bg_col_03
+05B17A func space_04E0_state_step_01
+05B182 func space_04E0_state_step_02
+05B19E func space_04E0_init_bg_col_hit_02
+05B2E8 func space_04E0_update_ai_04
+05B302 func space_04E0_update_ai_05
+05B320 func space_04E0_update_ai_06
+05B33E func space_04E0_update_ai_07
+05B35C func space_04E0_clear_bg_col_04
+05B378 func space_04E0_clear_bg_col_05
+05B392 func space_04E0_clear_bg_col_06
+05B3AC func space_04E0_clear_bg_col_07
+05B3C6 func space_04E0_state_step_03
+05B3DE func space_04E0_init_bg_col_hit_03
+05B504 func space_04E0_update_ai_08
+05B51E func space_04E0_update_ai_09
+05B53C func space_04E0_update_ai_10
+05B55A func space_04E0_update_ai_11
+05B578 func space_04E0_clear_bg_col_08
+05B594 func space_04E0_clear_bg_col_09
+05B5AE func space_04E0_clear_bg_col_10
+05B5C8 func space_04E0_clear_bg_col_11
+05B5E2 func space_04E0_state_step_04
+05B5FA func space_04E0_init_bg_col_hit_04
+05B720 func space_04E0_update_ai_12
+05B73A func space_04E0_update_ai_13
+05B758 func space_04E0_update_ai_14
+05B776 func space_04E0_update_ai_15
+05B794 func space_04E0_clear_bg_col_12
+05B7B0 func space_04E0_clear_bg_col_13
+05B7CA func space_04E0_clear_bg_col_14
+05B7E4 func space_04E0_clear_bg_col_15
+05B7FE func space_04E0_state_step_05
+05B816 func space_04E0_mark_hit_state_00
+05B91C func space_04E0_update_ai_16
+05B936 func space_04E0_update_ai_17
+05B954 func space_04E0_update_ai_18
+05B972 func space_04E0_update_ai_19
+05B990 func space_04E0_clear_bg_col_16
+05B9AC func space_04E0_state_step_06
+05B9BE func space_04E0_clear_bg_col_17
+05B9D8 func space_04E0_clear_bg_col_18
+05B9F2 func space_04E0_state_step_07
+05BA0A func space_04E0_mark_hit_state_01
+05BB28 func space_04E0_update_ai_20
+05BB42 func space_04E0_update_ai_21
+05BB60 func space_04E0_update_ai_22
+05BB7E func space_04E0_update_ai_23
+05BB9C func space_04E0_clear_bg_col_19
+05BBBC func space_04E0_clear_bg_col_20
+05BBDC func space_04E0_clear_bg_col_21
+05BBFC func space_04E0_clear_bg_col_22
+05BC1C func space_04E0_mark_hit_state_02
+05BC66 func space_04E0_mark_hit_state_03
+05BCA2 func space_04E0_mark_hit_state_04
+05BCE2 func space_04E0_mark_hit_state_05
+05BD22 func space_04E0_mark_hit_state_06
+05BD62 func space_04E0_mark_hit_state_07
+05BE40 func space_04E0_update_ai_24
+05BE5A func space_04E0_update_ai_25
+05BE78 func space_04E0_update_ai_26
+05BE96 func space_04E0_clear_bg_col_23
+05BEB6 func space_04E0_clear_bg_col_24
+05BED6 func space_04E0_clear_bg_col_25
+05BEF6 func space_04E0_mark_hit_state_08
+05BF40 func space_04E0_mark_hit_state_09
+05BF7C func space_04E0_mark_hit_state_10
+05BFBC func space_04E0_mark_hit_state_11
+05C00E func space_01E8_nop_00
+05C0D0 func space_01E8_nop_01
+05C0DC func space_01E8_draw_pf1_text
+05C186 func space_01E8_state_step_00
+05C18E func space_01E8_update_depth_00
+05C1A6 func space_01E8_update_depth_01
+05C1BE func space_01E8_state_step_01
+05C1FC func space_01E8_update_depth_02
+05C230 func space_01E8_state_step_02
+05C276 func space_01E8_set_front_depth_00
+05C286 func space_01E8_update_depth_03
+05C300 func space_01E8_state_step_03
+05C324 func space_01E8_state_step_04
+05C35C func space_01E8_state_step_05
+05C3DC func space_01E8_state_step_06
+05C40A func space_01E8_state_step_07
+05C42C func space_01E8_state_step_08
+05C450 func space_01E8_state_step_09
+05C498 func space_01E8_state_step_10
+05C4A0 func space_01E8_spawn_sub_00
+05C504 func space_01E8_step_anim_00
+05C55A func space_01E8_update_depth_04
+05C58E func space_01E8_step_anim_01
+05C5C2 func space_01E8_state_step_11
+05C5CA func space_01E8_spawn_sub_01
+05C654 func space_01E8_step_anim_02
+05C6F0 func space_01E8_update_depth_05
+05C74E func space_01E8_step_anim_03
+05C782 func space_01E8_state_step_12
+05C79A func space_01E8_state_step_13
+05C7A2 func space_01E8_spawn_sub_02
+05C7FA func space_01E8_step_anim_04
+05C850 func space_01E8_update_depth_06
+05C88A func space_01E8_step_anim_05
+05C8BE func space_01E8_state_step_14
+05C8C6 func space_01E8_spawn_sub_03
+05C91E func space_01E8_step_anim_06
+05C974 func space_01E8_update_depth_07
+05C9AE func space_01E8_step_anim_07
+05C9E2 func space_01E8_state_step_15
+05C9EA func space_01E8_spawn_sub_04
+05CA56 func space_01E8_step_anim_08
+05CACE func space_01E8_update_depth_08
+05CB02 func space_01E8_step_anim_09
+05CB36 func space_01E8_set_front_depth_01
+05CB66 func space_01E8_state_step_16
+05CB70 func space_01E8_spawn_sub_05
+05CD82 func space_04E8_nop
+05CE34 func space_04E8_stamp_bg_col_00
+05CEC0 func space_04E8_stamp_bg_col_01
+05CF42 func space_04E8_check_hit_award
+05CFBA func space_04E8_step_anim
+05CFFE func space_04E8_clear_bg_col_00
+05D02E func space_04E8_clear_bg_col_01
+05D05E func space_04E8_stamp_bg_col_02
+05D0E0 func space_04E8_award_hit_00
+05D16E func space_04E8_award_hit_01
+05D206 func space_04E8_clear_bg_col_02
+05D244 func space_04E8_stamp_bg_col_03
+05D2D0 func space_04E8_stamp_bg_col_04
+05D35C func space_04E8_clear_bg_col_03
+05D39A func space_04E8_stamp_bg_col_05
+05D412 func space_04E8_clear_bg_col_04
+05D45A func space_05DC_nop
+05D48C func space_05DC_spawn_sub_00
+05D4EE func space_05DC_aim_at_player
+05D52E func space_05DC_spawn_sub_01
+05D592 func space_05DC_spawn_sub_02
+05D5FA func space_05DC_spawn_sub_03
+05D662 func space_05DC_set_angle_vel_00
+05D6B2 func space_05DC_award_hit
+05D83C func space_05DC_aim_and_move
+05D898 func space_05DC_state_step
+05D8F4 func space_05DC_set_angle_vel_01
+05D92A func space_05DC_step_anim
+05D95E func space_05F0_nop
+05D9C0 func space_05F0_spawn_sub_00
+05DA52 func space_05F0_state_step_00
+05DA6E func space_05F0_state_step_01
+05DA7A func space_05F0_state_step_02
+05DA96 func space_05F0_award_hit
+05DAEA func space_05F0_step_anim
+05DB7A func space_05F0_set_diff_vel
+05DBC4 func space_05F0_spawn_sub_01
+05DBF2 func space_05F0_state_step_03
+05DC46 func space_05F0_state_step_04
+05DC72 func space_05F0_spawn_sub_02
+05DCE8 func space_05F0_state_step_05
+05DCFC func space_05F0_update_depth
+05DD52 func space_05F0_state_step_06
+05DD64 func space_05F0_pick_rng_step
+05DDA4 func space_05F0_state_step_07
+05DDB2 func space_05F0_turn_toward_target_00
+05DDD0 func space_05F0_state_step_08
+05DDDE func space_05F0_turn_toward_target_01
+05DDFC func space_05F0_state_step_09
+05DE0A func space_05F0_turn_toward_target_02
+05DE28 func space_05F0_state_step_10
+05DE36 func space_05F0_turn_toward_target_03
+05DE54 func space_05F0_state_step_11
+05DE6A func space_05F0_aim_at_player
+05DF30 func space_05F0_fire_or_explode_00
+05DF98 func space_05F0_fire_or_explode_01
+05E000 func space_05F0_aim_and_move
+05E10C func space_05F0_state_step_12
+05E13A func space_05F0_set_angle_vel_00
+05E224 func space_05F0_set_angle_vel_01
+05E320 func space_05F0_state_step_13
+
+# ---- Remaining boss_parts.c functions (338: 100%) ----
+026308 func boss_part_00A8_state_step_00
+026316 func boss_part_00A8_play_sfx_step
+026330 func boss_part_00A8_step_anim_00
+0263E0 func boss_part_00A8_set_angle_vel
+026408 func boss_part_00A8_step_anim_01
+026422 func boss_part_00A8_step_anim_02
+0264A6 func boss_part_00A8_state_step_01
+0264B8 func boss_part_00A8_pick_rng_step_00
+026560 func boss_part_00A8_state_step_02
+02657E func boss_part_00A8_state_step_03
+02659C func boss_part_00A8_state_step_04
+0265BA func boss_part_00A8_state_step_05
+0265D8 func boss_part_00A8_step_anim_03
+026608 func boss_part_00A8_step_anim_04
+026628 func boss_part_00A8_pick_rng_step_01
+02668A func boss_part_00AC_nop
+026718 func boss_part_00AC_step_anim_00
+0267AE func boss_part_00AC_play_sfx_step_00
+0267BA func boss_part_00AC_step_anim_01
+0267DA func boss_part_00AC_fire_or_explode_00
+026800 func boss_part_00AC_fire_or_explode_01
+026826 func boss_part_00AC_fire_or_explode_02
+02684C func boss_part_00AC_play_sfx_step_01
+02686A func boss_part_00AC_play_sfx_step_02
+026888 func boss_part_00AC_play_sfx_step_03
+0268A6 func boss_part_00AC_fire_or_explode_03
+0268CC func boss_part_00AC_fire_or_explode_04
+0268F2 func boss_part_00AC_fire_or_explode_05
+026918 func boss_part_00AC_play_sfx_step_04
+02691E func boss_part_00AC_spawn_sub_00
+02693E func boss_part_00AC_play_sfx_step_05
+026944 func boss_part_00AC_spawn_sub_01
+026964 func boss_part_00AC_play_sfx_step_06
+02696A func boss_part_00AC_spawn_sub_02
+02698A func boss_part_00AC_fire_or_explode_06
+0269C0 func boss_part_00AC_step_anim_02
+0269E8 func boss_part_00AC_step_anim_03
+026A10 func boss_part_00AC_step_anim_04
+026A38 func boss_part_00AC_step_anim_05
+026A6C func boss_part_00AC_step_anim_06
+026AA8 func boss_part_00AC_step_anim_07
+026ADC func boss_part_00AC_step_anim_08
+026B12 func boss_part_0104_nop
+026D14 func boss_part_0104_turn_toward_target_00
+026D7C func boss_part_0104_turn_toward_target_01
+026DCC func boss_part_0104_turn_toward_target_02
+026E20 func boss_part_0104_aim_at_player_00
+026EDE func boss_part_0104_aim_at_player_01
+026FD0 func boss_part_0104_spawn_sub_00
+027080 func boss_part_0104_state_step_00
+02709A func boss_part_0104_state_step_01
+0270BC func boss_part_0104_state_step_02
+0270DA func boss_part_0104_state_step_03
+027136 func boss_part_0104_step_anim_00
+027194 func boss_part_0104_set_angle_vel_00
+0271A8 func boss_part_0104_set_diff_vel
+0271E0 func boss_part_0104_set_angle_vel_01
+027202 func boss_part_0104_state_step_04
+027232 func boss_part_0104_seek_player
+02726C func boss_part_0104_state_step_05
+0272DA func boss_part_0104_state_step_06
+027342 func boss_part_0104_state_step_07
+0273D6 func boss_part_0104_aim_at_player_02
+027410 func boss_part_0104_pick_rng_step
+027486 func boss_part_0104_state_step_08
+02749E func boss_part_0104_state_step_09
+0274D2 func boss_part_0104_state_step_10
+027512 func boss_part_0104_aim_at_player_03
+0275C2 func boss_part_0104_state_step_11
+0275E0 func boss_part_0104_spawn_sub_01
+027690 func boss_part_0104_state_step_12
+0276D0 func boss_part_0104_award_hit
+0278C8 func boss_part_0104_state_step_13
+0278FA func boss_part_0104_step_anim_01
+0279F6 func boss_part_0104_state_step_14
+027A28 func boss_part_0104_step_anim_02
+027B24 func boss_part_0104_step_anim_03
+027B68 func boss_part_0104_step_anim_04
+027BAC func boss_part_0104_state_step_15
+027BF0 func boss_part_0104_state_step_16
+027C36 func boss_part_0104_state_step_17
+027C84 func boss_part_0104_state_step_18
+027CA0 func boss_part_0104_state_step_19
+027CF4 func boss_part_0238_nop
+027E16 func boss_part_0238_state_step_00
+027E48 func boss_part_0238_state_step_01
+027E68 func boss_part_0238_state_step_02
+027E90 func boss_part_0238_state_step_03
+027EAC func boss_part_0238_state_step_04
+027ECE func boss_part_0238_state_step_05
+027EF0 func boss_part_0238_state_step_06
+027F12 func boss_part_0238_state_step_07
+027F34 func boss_part_0238_state_step_08
+027F56 func boss_part_0238_state_step_09
+02805E func boss_part_0238_aim_at_player_00
+028148 func boss_part_0238_aim_at_player_01
+02826A func boss_part_0238_aim_at_player_02
+028300 func boss_part_0238_spawn_sub_00
+028364 func boss_part_0238_aim_at_player_03
+028446 func boss_part_0238_state_step_10
+028460 func boss_part_0238_state_step_11
+028482 func boss_part_0238_state_step_12
+0284A0 func boss_part_0238_pick_rng_step_00
+02850C func boss_part_0238_step_anim_00
+02852E func boss_part_0238_set_diff_vel_00
+02854C func boss_part_0238_set_angle_vel_00
+028560 func boss_part_0238_set_diff_vel_01
+028576 func boss_part_0238_set_angle_vel_01
+028598 func boss_part_0238_set_angle_vel_02
+0285BA func boss_part_0238_state_step_13
+0285EA func boss_part_0238_state_step_14
+028608 func boss_part_0238_seek_player
+02861C func boss_part_0238_state_step_15
+028634 func boss_part_0238_state_step_16
+028678 func boss_part_0238_state_step_17
+0286CE func boss_part_0238_state_step_18
+028746 func boss_part_0238_state_step_19
+0287A0 func boss_part_0238_spawn_sub_01
+0287F0 func boss_part_0238_state_step_20
+02880E func boss_part_0238_state_step_21
+0288A2 func boss_part_0238_aim_at_player_04
+0288DC func boss_part_0238_pick_rng_step_01
+02894A func boss_part_0238_state_step_22
+028962 func boss_part_0238_state_step_23
+028996 func boss_part_0238_state_step_24
+0289D2 func boss_part_0238_aim_at_player_05
+028A9C func boss_part_0238_state_step_25
+028ABA func boss_part_0238_spawn_sub_02
+028B14 func boss_part_0238_spawn_sub_03
+028B6E func boss_part_0238_state_step_26
+028BAA func boss_part_0238_award_hit
+028CE0 func boss_part_0238_state_step_27
+028CF8 func boss_part_0238_state_step_28
+028E74 func boss_part_0238_state_step_29
+028EAA func boss_part_0238_step_anim_01
+028FC6 func boss_part_0238_state_step_30
+028FFC func boss_part_0238_step_anim_02
+029118 func boss_part_0238_step_anim_03
+02915C func boss_part_0238_step_anim_04
+0291A0 func boss_part_0238_state_step_31
+0291E4 func boss_part_0238_state_step_32
+02922A func boss_part_0238_state_step_33
+029278 func boss_part_0238_state_step_34
+029294 func boss_part_0238_state_step_35
+0297C4 func boss_part_02B0_nop
+029886 func boss_part_02B0_state_step_00
+0298C8 func boss_part_02B0_spawn_sub_00
+029A30 func boss_part_02B0_state_step_01
+029A4C func boss_part_02B0_turn_toward_target_00
+029B1A func boss_part_02B0_spawn_sub_01
+029C82 func boss_part_02B0_state_step_02
+029C9E func boss_part_02B0_state_step_03
+029CCC func boss_part_02B0_state_step_04
+029CDA func boss_part_02B0_turn_toward_target_01
+029E68 func boss_part_02B0_state_step_05
+029F0A func boss_part_02B0_set_diff_vel
+02A24C func boss_part_02B0_state_step_06
+02A2E0 func boss_part_02B0_state_step_07
+02A34A func boss_part_02B0_state_step_08
+02A3E6 func boss_part_02B0_state_step_09
+02A42A func boss_part_02B0_step_anim_00
+02A44C func boss_part_02B0_step_anim_01
+02A4CE func boss_part_02B0_state_step_10
+02A4F4 func boss_part_02B0_turn_toward_target_02
+02A5CE func boss_part_02B0_aim_at_player_00
+02A64C func boss_part_02B0_state_step_11
+02A68C func boss_part_02B0_aim_at_player_01
+02A704 func boss_part_02B0_turn_toward_target_03
+02A7C2 func boss_part_02B0_aim_at_player_02
+02A852 func boss_part_02B0_aim_at_player_03
+02A8B4 func boss_part_02B0_step_anim_02
+02A9A8 func boss_part_02B0_step_anim_03
+02AA82 func boss_part_02B0_spawn_sub_02
+02AABE func boss_part_02B0_state_step_12
+02AAC4 func boss_part_02B0_turn_toward_target_04
+02AB36 func boss_part_02B0_spawn_sub_03
+02AB72 func boss_part_02B0_state_step_13
+02AB78 func boss_part_02B0_state_step_14
+02AB86 func boss_part_02B0_turn_toward_target_05
+02ABF8 func boss_part_02B0_state_step_15
+02AC04 func boss_part_02B0_set_angle_vel_00
+02AC44 func boss_part_02B0_set_angle_vel_01
+02ACA0 func boss_part_02B0_set_angle_vel_02
+02AD38 func boss_part_02B0_set_angle_vel_03
+02ADD6 func boss_part_02B0_set_angle_vel_04
+02AE4A func boss_part_02B0_state_step_16
+02AE56 func boss_part_02B0_state_step_17
+02AE94 func boss_part_02B0_award_hit
+02B0CA func boss_part_0188_nop
+02B1BC func boss_part_0188_set_diff_vel_00
+02B208 func boss_part_0188_aim_and_move_00
+02B2A4 func boss_part_0188_step_anim_00
+02B2D8 func boss_part_0188_step_anim_01
+02B35A func boss_part_0188_state_step_00
+02B36C func boss_part_0188_set_angle_vel
+02B444 func boss_part_0188_spawn_sub_00
+02B50E func boss_part_0188_step_anim_02
+02B594 func boss_part_0188_set_diff_vel_01
+02B5CE func boss_part_0188_aim_and_move_01
+02B656 func boss_part_0188_state_step_01
+02B666 func boss_part_0188_step_anim_03
+02B744 func boss_part_0188_set_diff_vel_02
+02B77A func boss_part_0188_set_diff_vel_03
+02B79A func boss_part_0188_step_anim_04
+02B830 func boss_part_0188_step_anim_05
+02B860 func boss_part_0188_state_step_02
+02B870 func boss_part_0188_state_step_03
+02B880 func boss_part_0188_state_step_04
+02B890 func boss_part_0188_state_step_05
+02B8A0 func boss_part_0188_state_step_06
+02B8B0 func boss_part_0188_set_diff_vel_04
+02B8DE func boss_part_0188_step_anim_06
+02B962 func boss_part_0188_state_step_07
+02B96E func boss_part_0188_set_diff_vel_05
+02B9A0 func boss_part_0188_aim_and_move_02
+02BA14 func boss_part_0188_state_step_08
+02BA20 func boss_part_0188_spawn_sub_01
+02BB14 func boss_part_0188_state_step_09
+02BB34 func boss_part_0188_state_step_10
+02BB4C func boss_part_0188_state_step_11
+02BB64 func boss_part_0188_state_step_12
+02BB84 func boss_part_0188_state_step_13
+02BB9C func boss_part_0188_state_step_14
+02BBB4 func boss_part_0188_state_step_15
+02BBD4 func boss_part_0188_state_step_16
+02BBEC func boss_part_0188_state_step_17
+02BC04 func boss_part_0188_state_step_18
+02BC24 func boss_part_0188_state_step_19
+02BC3C func boss_part_0188_state_step_20
+02BC54 func boss_part_0188_state_step_21
+02BC74 func boss_part_0188_state_step_22
+02BC8C func boss_part_0188_state_step_23
+02BCA4 func boss_part_0188_state_step_24
+02BCC4 func boss_part_0188_state_step_25
+02BCDC func boss_part_0188_state_step_26
+02BCF4 func boss_part_0188_state_step_27
+02BD14 func boss_part_0188_state_step_28
+02BD2C func boss_part_0188_state_step_29
+02BD44 func boss_part_0188_state_step_30
+02BD64 func boss_part_0188_state_step_31
+02BD7C func boss_part_0188_state_step_32
+02BD94 func boss_part_0188_state_step_33
+02BDBA func boss_part_0188_state_step_34
+02BE12 func boss_part_0188_state_step_35
+02BEAA func boss_part_0188_set_diff_vel_06
+02BECE func boss_part_0188_state_step_36
+02BEE8 func boss_part_0188_state_step_37
+02BEF4 func boss_part_0188_state_step_38
+02BF38 func boss_part_0188_step_anim_07
+02BF50 func boss_part_0188_state_step_39
+02BF82 func boss_part_0270_state_step_00
+02BFC4 func boss_part_0270_state_step_01
+02BFE8 func boss_part_0184_nop_00
+02C14E func boss_part_0184_load_pal_00
+02C162 func boss_part_0184_load_pal_01
+02C176 func boss_part_0184_load_pal_02
+02C18A func boss_part_0184_state_step_00
+02C194 func boss_part_0184_spawn_sub_00
+02C378 func boss_part_0184_set_angle_vel
+02C3D6 func boss_part_0184_state_step_01
+02C3F8 func boss_part_0184_nop_01
+02C3FA func boss_part_0184_pick_rng_step
+02C4CA func boss_part_0184_set_front_depth_00
+02C4D4 func boss_part_0184_update_depth
+02C4DE func boss_part_0184_load_pal_03
+02C506 func boss_part_0184_stamp_bg_col_00
+02C516 func boss_part_0184_stamp_bg_col_01
+02C526 func boss_part_0184_stamp_bg_col_02
+02C536 func boss_part_0184_stamp_bg_col_03
+02C546 func boss_part_0184_state_step_02
+02C558 func boss_part_0184_state_step_03
+02C562 func boss_part_0184_load_pal_04
+02C5EE func boss_part_0184_state_step_04
+02C5F8 func boss_part_0184_step_anim
+02C630 func boss_part_0184_load_pal_05
+02C6BC func boss_part_0184_spawn_sub_01
+02C6EE func boss_part_0184_load_pal_06
+02C71E func boss_part_0184_load_pal_07
+02C74E func boss_part_0184_load_pal_08
+02C7A4 func boss_part_0184_load_pal_09
+02C7FA func boss_part_0184_load_pal_10
+02C85C func boss_part_0184_load_pal_11
+02C8B4 func boss_part_0184_spawn_sub_02
+02C8F8 func boss_part_0184_state_step_05
+02C930 func boss_part_0184_load_pal_12
+02C9A8 func boss_part_0184_load_pal_13
+02CA10 func boss_part_0184_spawn_sub_03
+02CA54 func boss_part_0184_state_step_06
+02CA8C func boss_part_0184_load_pal_14
+02CB14 func boss_part_0184_load_pal_15
+02CB90 func boss_part_0184_spawn_sub_04
+02CBD4 func boss_part_0184_state_step_07
+02CC0C func boss_part_0184_load_pal_16
+02CC84 func boss_part_0184_load_pal_17
+02CCEC func boss_part_0184_load_pal_18
+02CD30 func boss_part_0184_free_slot
+02CD54 func boss_part_0184_load_pal_19
+02CDE8 func boss_part_0184_load_pal_20
+02CE7C func boss_part_0184_load_pal_21
+02CF10 func boss_part_0184_load_pal_22
+02CFA4 func boss_part_0184_load_pal_23
+02D00C func boss_part_0184_load_pal_24
+02D046 func boss_part_0184_load_pal_25
+02D080 func boss_part_0184_load_pal_26
+02D0DC func boss_part_0184_load_pal_27
+02D138 func boss_part_0184_load_pal_28
+02D196 func boss_part_0184_load_pal_29
+02D1F4 func boss_part_0184_load_pal_30
+02D248 func boss_part_0184_load_pal_31
+02D29C func boss_part_0184_load_pal_32
+02D2FA func boss_part_0184_load_pal_33
+02D32A func boss_part_0184_load_pal_34
+02D35A func boss_part_0184_load_pal_35
+02D3B6 func boss_part_0184_load_pal_36
+02D412 func boss_part_0184_load_pal_37
+02D448 func boss_part_0184_load_pal_38
+02D47E func boss_part_0184_state_step_08
+02D492 func boss_part_0184_state_step_09
+02D4A6 func boss_part_0184_state_step_10
+02D4BA func boss_part_0184_state_step_11
+02D4CE func boss_part_0184_state_step_12
+02D4E2 func boss_part_0184_state_step_13
+02D4F6 func boss_part_0184_state_step_14
+02D50A func boss_part_0184_state_step_15
+02D51E func boss_part_0184_state_step_16
+02D532 func boss_part_0184_state_step_17
+02D546 func boss_part_0184_spawn_sub_05
+02D5B6 func boss_part_0184_spawn_sub_06
+02D626 func boss_part_0184_spawn_sub_07
+02D6A0 func boss_part_0184_spawn_sub_08
+02D71A func boss_part_0184_spawn_sub_09
+02D7C8 func boss_part_0184_spawn_sub_10
+02D878 func boss_part_0184_spawn_sub_11
+02D928 func boss_part_0184_set_front_depth_01
+02D968 func boss_part_0184_spawn_sub_12
+02D9D2 func boss_part_0184_spawn_sub_13
+02DA3C func boss_part_0184_load_pal_39
+02DE38 func boss_part_0184_load_pal_40
+
+# ---- All remaining typed Work RAM variables (347: 100% of typed RAM) ----
+FEC004 var core_ram_fec004 u16
+FEC036 var stages_ram_fec036 u32
+FEC042 var core_ram_fec042 u16
+FEC044 var frontend_ram_fec044 u16
+FEC04A var objects_ram_fec04a u32
+FEC04E var objects_ram_fec04e u32
+FEC052 var objects_ram_fec052 u32
+FEC056 var objects_ram_fec056 u32
+FEC05A var objects_ram_fec05a u16
+FEC070 var boss_parts_pal_flag u8
+FEC0C2 var ui_pf1_ram_fec0c2 u32
+FEC2BA var frontend_ram_fec2ba u32
+FEC2FE var frontend_ram_fec2fe u32
+FEC306 var frontend_ram_fec306 u32
+FEC3C7 var frontend_ram_fec3c7 u8
+FEC3D8 var frontend_ram_fec3d8 u8
+FEC3DA var frontend_ram_fec3da u8
+FEC436 var ui_pf1_ram_fec436 u16
+FEC43A var ui_pf1_ram_fec43a u16
+FEC4AE var nearest_player_radius_ptr u32
+FEC4BC var ui_pf1_ram_fec4bc u16
+FEC4C0 var ui_pf1_ram_fec4c0 u16
+FEC548 var ui_pf1_ram_fec548 u16
+FEC54C var stages_ram_fec54c u16
+FEC54E var stages_ram_fec54e u16
+FEC560 var engine_mid_ram_fec560 u16
+FEC564 var engine_mid_ram_fec564 u16
+FEC568 var stages_ram_fec568 u16
+FEC56A var stages_ram_fec56a u16
+FEC56C var stages_ram_fec56c u16
+FEC56F var stages_ram_fec56f u8
+FEC572 var stages_ram_fec572 u16
+FEC578 var stages_ram_fec578 u16
+FEC57C var stages_ram_fec57c u16
+FEC582 var stage_clear_bonus_lock u16
+FEC586 var pickup_proximity_target_ptr u32
+FEC58A var stages_ram_fec58a u32
+FEC602 var stages_ram_fec602 u32
+FEC622 var core_ram_fec622 u16
+FEC626 var enemies_combat_ram_fec626 u8
+FEC627 var enemies_space_boss_ram_fec627 u8
+FEC638 var enemies_heavy_ram_fec638 u32
+FEC645 var enemies_space_boss_ram_fec645 u8
+FEC646 var name_entry_ram_fec646 u16
+FEC64C var enemies_space_boss_ram_fec64c u32
+FEC652 var name_entry_ram_fec652 u16
+FEC65A var name_entry_ram_fec65a u16
+FEC666 var enemies_space_boss_ram_fec666 u16
+FEC668 var stage_props_ram_fec668 u16
+FEC66A var enemies_space_boss_ram_fec66a u16
+FEC682 var core_ram_fec682 u16
+FEC686 var enemies_combat_ram_fec686 u8
+FEC687 var enemies_space_boss_ram_fec687 u8
+FEC698 var enemies_heavy_ram_fec698 u32
+FEC6A5 var enemies_space_boss_ram_fec6a5 u8
+FEC6A6 var name_entry_ram_fec6a6 u16
+FEC6AC var enemies_space_boss_ram_fec6ac u32
+FEC6B2 var name_entry_ram_fec6b2 u16
+FEC6BA var name_entry_ram_fec6ba u16
+FEC6C4 var frontend_ram_fec6c4 u16
+FEC6C6 var attract_ram_fec6c6 u16
+FEC6C8 var stage_props_ram_fec6c8 u16
+FEC6CA var enemies_space_boss_ram_fec6ca u16
+FEC6E2 var core_ram_fec6e2 u16
+FEC6E6 var enemies_combat_ram_fec6e6 u8
+FEC6E7 var enemies_space_boss_ram_fec6e7 u8
+FEC6F8 var enemies_heavy_ram_fec6f8 u32
+FEC705 var enemies_space_boss_ram_fec705 u8
+FEC706 var name_entry_ram_fec706 u16
+FEC70C var enemies_space_boss_ram_fec70c u32
+FEC712 var name_entry_ram_fec712 u16
+FEC71A var name_entry_ram_fec71a u16
+FEC724 var enemies_heavy_ram_fec724 u16
+FEC726 var attract_ram_fec726 u16
+FEC728 var stage_props_ram_fec728 u16
+FEC72A var enemies_space_boss_ram_fec72a u16
+FEC740 var stages_ram_fec740 u16
+FEEF60 var bonus_slot_ram_feef60 u16
+FEEF94 var name_entry_cursor_timer u16
+FEEF96 var name_entry_ram_feef96 u16
+FEEF98 var name_entry_ram_feef98 u16
+FEEF9C var name_entry_ram_feef9c u16
+FEEFAF var name_entry_ram_feefaf u8
+FF20E0 var stage_scripts_ram_ff20e0 u16
+FF2140 var stage_scripts_ram_ff2140 u16
+FF21A0 var stage_scripts_ram_ff21a0 u16
+FF2802 var p1_status_flags u16
+FF2804 var frontend_ram_ff2804 u16
+FF2810 var objects_ram_ff2810 u8
+FF2811 var objects_ram_ff2811 u8
+FF2812 var objects_ram_ff2812 u8
+FF2813 var objects_ram_ff2813 u8
+FF2814 var engine_mid_ram_ff2814 u32
+FF2818 var engine_mid_ram_ff2818 u32
+FF281C var engine_mid_ram_ff281c u8
+FF281D var engine_mid_ram_ff281d u8
+FF281E var engine_mid_ram_ff281e u8
+FF281F var engine_mid_ram_ff281f u8
+FF2824 var p1_extra_ball_counter u16
+FF2828 var stage_props_ram_ff2828 u16
+FF282C var objects_ram_ff282c u8
+FF282D var objects_ram_ff282d u8
+FF282E var objects_ram_ff282e u8
+FF282F var objects_ram_ff282f u8
+FF2851 var core_ram_ff2851 u8
+FF2862 var frontend_ram_ff2862 u16
+FF2864 var frontend_ram_ff2864 u16
+FF2870 var objects_ram_ff2870 u8
+FF2871 var objects_ram_ff2871 u8
+FF2872 var objects_ram_ff2872 u8
+FF2873 var objects_ram_ff2873 u8
+FF2874 var engine_mid_ram_ff2874 u32
+FF2878 var engine_mid_ram_ff2878 u32
+FF287C var engine_mid_ram_ff287c u8
+FF287D var engine_mid_ram_ff287d u8
+FF287E var engine_mid_ram_ff287e u8
+FF287F var engine_mid_ram_ff287f u8
+FF2884 var frontend_ram_ff2884 u16
+FF2888 var stage_props_ram_ff2888 u16
+FF288C var objects_ram_ff288c u8
+FF288D var objects_ram_ff288d u8
+FF288E var objects_ram_ff288e u8
+FF288F var objects_ram_ff288f u8
+FF28B1 var core_ram_ff28b1 u8
+FF28C2 var attract_ram_ff28c2 u16
+FF28C4 var frontend_ram_ff28c4 u16
+FF28D0 var objects_ram_ff28d0 u8
+FF28D1 var objects_ram_ff28d1 u8
+FF28D2 var objects_ram_ff28d2 u8
+FF28D3 var objects_ram_ff28d3 u8
+FF28D4 var engine_mid_ram_ff28d4 u32
+FF28D8 var engine_mid_ram_ff28d8 u32
+FF28DC var engine_mid_ram_ff28dc u8
+FF28DD var engine_mid_ram_ff28dd u8
+FF28DE var engine_mid_ram_ff28de u8
+FF28DF var engine_mid_ram_ff28df u8
+FF28E4 var frontend_ram_ff28e4 u16
+FF28E8 var stage_props_ram_ff28e8 u16
+FF28EC var objects_ram_ff28ec u8
+FF28ED var objects_ram_ff28ed u8
+FF28EE var objects_ram_ff28ee u8
+FF28EF var objects_ram_ff28ef u8
+FF2911 var core_ram_ff2911 u8
+FF292A var engine_mid_ram_ff292a u8
+FF2934 var engine_mid_ram_ff2934 u16
+FF2936 var engine_mid_ram_ff2936 u16
+FF2938 var core_ram_ff2938 u32
+FF2940 var core_ram_ff2940 u32
+FF2948 var engine_mid_ram_ff2948 u16
+FF294A var engine_mid_ram_ff294a u16
+FF294C var engine_mid_ram_ff294c u16
+FF294E var engine_mid_ram_ff294e u16
+FF295A var engine_mid_ram_ff295a u16
+FF296C var stage_props_ram_ff296c u16
+FF2996 var enemies_football_ram_ff2996 u16
+FF2998 var enemies_football_ram_ff2998 u16
+FF299C var enemies_football_ram_ff299c u16
+FF299E var enemies_football_ram_ff299e u16
+FF29A0 var enemies_football_ram_ff29a0 u16
+FF2A0C var enemies_football_ram_ff2a0c u8
+FF2A12 var enemies_early_ram_ff2a12 u16
+FF2A1C var enemies_shared_ram_ff2a1c u32
+FF2A20 var enemies_shared_ram_ff2a20 u32
+FF2A24 var enemies_shared_ram_ff2a24 u32
+FF2A28 var enemies_shared_ram_ff2a28 u32
+FF2A2E var name_entry_ram_ff2a2e u16
+FF2A30 var boss_parts_wave_mask u8
+FF2A38 var enemies_heavy_ram_ff2a38 u32
+FF2A60 var enemies_heavy_ram_ff2a60 u32
+FF2A64 var enemies_heavy_ram_ff2a64 u32
+FF2A68 var enemies_heavy_ram_ff2a68 u32
+FF2A6C var enemies_heavy_ram_ff2a6c u32
+FF2A7C var enemies_heavy_ram_ff2a7c u16
+FF2A84 var enemies_heavy_ram_ff2a84 u16
+FF2A86 var enemies_heavy_ram_ff2a86 u16
+FF2A8A var enemies_heavy_ram_ff2a8a u16
+FF2A8C var enemies_heavy_ram_ff2a8c u16
+FF2A90 var enemies_heavy_ram_ff2a90 u16
+FF2A92 var enemies_heavy_ram_ff2a92 u16
+FF2A94 var enemies_heavy_ram_ff2a94 u16
+FF2A96 var enemies_heavy_ram_ff2a96 u16
+FF2A9C var enemies_heavy_ram_ff2a9c u16
+FF2A9E var enemies_heavy_ram_ff2a9e u16
+FF2AA0 var heavy_boss_pal_cycle_idx u16
+FF2AA2 var enemies_heavy_ram_ff2aa2 u16
+FF2AAC var ghost_boss_hit_flash_flag u8
+FF2AB0 var bonus_slot_reel_0_ptr u32
+FF2AB4 var bonus_slot_reel_1_ptr u32
+FF2AB8 var bonus_slot_reel_2_ptr u32
+FF2ABC var bonus_slot_icon_0_ptr u32
+FF2AC0 var bonus_slot_icon_1_ptr u32
+FF2AC4 var bonus_slot_icon_2_ptr u32
+FF2ADE var bonus_slot_ram_ff2ade u16
+FF2AE4 var bonus_slot_ram_ff2ae4 u32
+FF2AF2 var bonus_slot_stage_timer u16
+FF2AF4 var bonus_slot_ram_ff2af4 u8
+FF2AF5 var bonus_slot_ram_ff2af5 u8
+FF2AF6 var bonus_slot_ram_ff2af6 u8
+FF2B12 var enemies_space_ram_ff2b12 u16
+FF2B14 var enemies_space_ram_ff2b14 u16
+FF2B16 var enemies_space_ram_ff2b16 u16
+FF2B18 var enemies_space_ram_ff2b18 u16
+FF2B1A var enemies_space_ram_ff2b1a u16
+FF2B1C var enemies_space_ram_ff2b1c u16
+FF2B1E var enemies_space_ram_ff2b1e u16
+FF2B30 var enemies_space_ram_ff2b30 u16
+FF2B32 var enemies_space_ram_ff2b32 u16
+FF2B34 var enemies_space_ram_ff2b34 u16
+FF2B36 var enemies_space_ram_ff2b36 u16
+FF2B38 var enemies_space_ram_ff2b38 u16
+FF2B3A var enemies_space_ram_ff2b3a u16
+FF2B3C var enemies_space_ram_ff2b3c u16
+FF2C48 var enemies_combat_ram_ff2c48 u16
+FF2C50 var ghost_stage_flash_ptr u32
+FF2C76 var enemies_space_ram_ff2c76 u32
+FF2C7A var enemies_space_ram_ff2c7a u32
+FF2CA2 var enemies_shared_ram_ff2ca2 u8
+FF2CA3 var enemies_shared_ram_ff2ca3 u8
+FF2CA4 var enemies_shared_ram_ff2ca4 u8
+FF2CA5 var enemies_shared_ram_ff2ca5 u8
+FF2CA6 var aliens_stage_pal_ptr u32
+FF2CAA var enemies_aliens_ram_ff2caa u32
+FF2CAE var enemies_shared_ram_ff2cae u32
+FF2CB4 var stage_props_ram_ff2cb4 u16
+FF2CB6 var stage_props_ram_ff2cb6 u16
+FF2CB8 var stage_scripts_ram_ff2cb8 u16
+FF2CBC var stage_props_ram_ff2cbc u16
+FF2CC0 var stage_props_ram_ff2cc0 u16
+FF2CC2 var stage_props_ram_ff2cc2 u16
+FF2CC8 var stage_props_ram_ff2cc8 u16
+FF2CCA var stage_prop_scroll_anchor u16
+FF2CCE var stage_prop_scroll_step u16
+FF2CD2 var stage_props_ram_ff2cd2 u16
+FF2CD8 var stage_props_ram_ff2cd8 u16
+FF2CDA var stage_props_ram_ff2cda u16
+FF2CE0 var boot_io_ram_ff2ce0 u32
+FF2CE4 var attract_demo_input_base_ptr u32
+FF2D3E var frontend_ram_ff2d3e u32
+FF2D42 var frontend_ram_ff2d42 u16
+FF2D44 var frontend_ram_ff2d44 u16
+FF2D46 var frontend_ram_ff2d46 u16
+FF2D5E var enemies_space_boss_ram_ff2d5e u16
+FF2D60 var enemies_space_boss_ram_ff2d60 u16
+FF2D62 var enemies_space_boss_ram_ff2d62 u32
+FF2D78 var enemies_space_boss_ram_ff2d78 u16
+FF2D7A var enemies_space_boss_ram_ff2d7a u16
+FF2D82 var space_boss_core_obj_ptr u32
+FF2D86 var enemies_space_boss_ram_ff2d86 u32
+FF2D8A var enemies_space_boss_ram_ff2d8a u16
+FF2D8C var enemies_football_ram_ff2d8c u32
+FF2D90 var stages_ram_ff2d90 u16
+FF2D92 var stages_ram_ff2d92 u16
+FF2D94 var stages_ram_ff2d94 u16
+FF2EBA var enemies_space_boss_ram_ff2eba u16
+FF2EBC var enemies_space_boss_ram_ff2ebc u16
+FF2EBE var space_boss_final_timer u16
+FF2EC0 var enemies_space_boss_ram_ff2ec0 u8
+FF2EC2 var enemies_space_boss_ram_ff2ec2 u16
+FF2EDA var bonus_slot_ram_ff2eda u16
+FF8008 var boot_io_ram_ff8008 u16
+FF905C var stage_scripts_ram_ff905c u16
+FF98B2 var sprite_list_buf1_write_ptr u32
+FF98B6 var sprite_list_buf2_write_ptr u32
+FF98BE var enemies_heavy_ram_ff98be u32
+FF98C8 var enemies_heavy_ram_ff98c8 u8
+FF98C9 var enemies_heavy_ram_ff98c9 u8
+FF98D0 var enemies_heavy_ram_ff98d0 u32
+FF98D4 var enemies_heavy_ram_ff98d4 u32
+FF98D8 var stage_props_ram_ff98d8 u32
+FF9DD8 var stage_props_ram_ff9dd8 u32
+FF9DDC var game_over_continue_timer u16
+FF9DE0 var boot_io_ram_ff9de0 u16
+FF9DE2 var boot_io_ram_ff9de2 u16
+FF9DE4 var boot_io_ram_ff9de4 u16
+FF9F42 var high_score_row_index u8
+FF9F43 var frontend_ram_ff9f43 u8
+FF9F44 var frontend_ram_ff9f44 u8
+FF9F46 var frontend_ram_ff9f46 u16
+FF9F4A var frontend_ram_ff9f4a u32
+FF9F4E var frontend_ram_ff9f4e u32
+FF9F52 var frontend_ram_ff9f52 u32
+FF9F56 var frontend_ram_ff9f56 u32
+FF9F5E var frontend_ram_ff9f5e u16
+FF9F60 var high_score_flash_counter u8
+FF9F62 var frontend_ram_ff9f62 u32
+FF9F68 var title_idle_exit_flag u8
+FF9F6A var frontend_ram_ff9f6a u32
+FF9F6E var frontend_ram_ff9f6e u32
+FF9F73 var frontend_ram_ff9f73 u8
+FF9F7A var frontend_ram_ff9f7a u32
+FF9F7E var frontend_ram_ff9f7e u32
+FF9F82 var frontend_ram_ff9f82 u32
+FF9F8A var frontend_ram_ff9f8a u32
+FF9F8E var frontend_ram_ff9f8e u32
+FF9F98 var frontend_ram_ff9f98 u16
+FF9FB2 var frontend_ram_ff9fb2 u32
+FF9FB6 var frontend_ram_ff9fb6 u32
+FF9FE2 var stages_ram_ff9fe2 u16
+FF9FE4 var stages_ram_ff9fe4 u16
+FF9FE6 var stages_ram_ff9fe6 u16
+FF9FE8 var stages_ram_ff9fe8 u16
+FF9FEA var stages_ram_ff9fea u16
+FF9FF2 var cycle_palette_step_counter u8
+FF9FF6 var cycle_palette_table_ptr u32
+FF9FFA var stages_ram_ff9ffa u16
+FF9FFC var frontend_ram_ff9ffc u16
+FF9FFE var frontend_ram_ff9ffe u16
+FFA184 var enemies_space_boss_ram_ffa184 u32
+FFA188 var enemies_space_boss_ram_ffa188 u32
+FFA18C var enemies_space_boss_ram_ffa18c u32
+FFA190 var enemies_space_boss_ram_ffa190 u32
+FFA194 var enemies_space_boss_ram_ffa194 u32
+FFA198 var enemies_space_boss_ram_ffa198 u32
+FFA19C var enemies_space_boss_ram_ffa19c u32
+FFA1A0 var name_entry_ram_ffa1a0 u16
+FFA1A4 var name_entry_ram_ffa1a4 u16
+FFA1A8 var name_entry_ram_ffa1a8 u16
+FFA1AC var name_entry_ram_ffa1ac u16
+FFA1AE var name_entry_ram_ffa1ae u16
+FFA1B2 var coin_chute_1_debounce u16
+FFA1B4 var coin_chute_2_debounce u16
+FFA1B8 var boot_io_ram_ffa1b8 u16
+FFA1BA var boot_io_ram_ffa1ba u16
+FFA1BE var boot_io_ram_ffa1be u16
+FFA1C0 var boot_io_ram_ffa1c0 u16
+FFA1C4 var boot_io_ram_ffa1c4 u16
+FFA1C6 var boot_io_ram_ffa1c6 u16
+FFA1D0 var credit_spend_hi_bcd u8
+FFA1D1 var credit_spend_lo_bcd u8
+FFA1DA var boot_io_ram_ffa1da u16
+FFA1E0 var boot_io_ram_ffa1e0 u16
+FFA1E2 var boot_io_ram_ffa1e2 u16
+FFA1E4 var boot_work_ptr_ffa1e4 u32
+FFA1E8 var boot_io_ram_ffa1e8 u32
+FFA1EC var boot_io_ram_ffa1ec u32
+FFA1F0 var nearest_player_alt_ptr u32
+FFA1F4 var boot_io_ram_ffa1f4 u32
+FFA1F8 var boot_io_ram_ffa1f8 u32
+FFA1FC var boot_io_ram_ffa1fc u32
+FFA200 var boot_io_ram_ffa200 u32
+FFA208 var boot_io_ram_ffa208 u32
+FFA20C var boot_io_ram_ffa20c u32
+FFA210 var boot_io_ram_ffa210 u32
+FFA214 var prop_034c_work_ptr u32
+FFA218 var boot_io_ram_ffa218 u32
+FFA21C var stage_script_spawn_ptr u32
+FFA220 var boot_io_ram_ffa220 u32
+
 # The main attract loop (000992: sets A7 = $0.w and calls 067A8C at 0009B8) and where 067BA8 ("move.l $0.w, D0;
 # subq.l #4, D0; movea.l D0, A7; rts") unwinds the attract demo's stack back to (0009BE)
 000992 code attract_loop
